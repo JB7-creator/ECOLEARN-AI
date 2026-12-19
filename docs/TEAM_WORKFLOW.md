@@ -57,7 +57,20 @@ A feature is **not accepted** simply because a screen renders. Check all 8 befor
 
 ---
 
-## 5. Key Governance Dates
+## 5. End-to-End Acceptance Journeys (Pre-Freeze QA Sign-Off)
+
+Before tagging `v1.0-esd2027` on **9 Jan 2027**, the team must execute and pass all six connected journeys against a clean PostgreSQL database (**React UI → FastAPI → PostgreSQL → UI**):
+
+- [ ] **Journey A (Learning):** `student` opens approved lesson → submits assessment → sees score & recommendation persisted.
+- [ ] **Journey B (Waste):** User captures/uploads image → sees class, confidence, disposal rule → record visible in activity history (`classified ≠ recovered`).
+- [ ] **Journey C (Resources):** `facilities_staff` logs water/electricity reading → trend updates → anomaly opens investigation alert (student blocked with `403`).
+- [ ] **Journey D (Carbon):** User enters activity → sees formula-based `kg CO₂e`, factor version & assumptions, recommendations, and saved history.
+- [ ] **Journey E (Participation):** `student` joins challenge & submits (`self_reported`, 0 verified points) → authorized staff verifies → points ledger & badge awarded.
+- [ ] **Journey F (Decision-Making):** `management` opens dashboard → sees traceable KPIs across modules with missing data labeled clearly (never silent `0`) & exports report.
+
+---
+
+## 6. Key Governance Dates
 
 - **20 Dec 2026:** Verify official ESD World Conference 2027 concept note & exhibition guidelines.
 - **28 Dec 2026:** Internal + Supervisor EOI review.

@@ -138,8 +138,9 @@ A feature is **not** accepted merely because a screen renders. Every feature mus
 
 ---
 
-## 8. Data & Integration Inputs (Partial — Append Further Sections as Provided)
+## 8. Data & Integration Requirements
 
+EcoLearn AI must be capable of receiving and managing:
 - User and institutional records (buildings, departments, roles)
 - Approved sustainability learning content & assessment banks
 - Waste images and classification records
@@ -147,3 +148,59 @@ A feature is **not** accepted merely because a screen renders. Every feature mus
 - Water-meter readings (manual first; IoT-ready schema)
 - Electricity-meter readings (manual first; IoT-ready schema)
 - Documented, versioned emissions factors & calculation assumptions
+- Environmental activity records
+- Verification records
+- Institutional reporting information
+
+### Supported Future Integrations (All Optional)
+- Smart meters and IoT sensors
+- Moodle or other learning management systems (LMS)
+- Institutional information systems
+- Authorized waste collection and recycling partners
+- Approved AI model providers
+
+All external integrations must be **optional** where the core product can operate without them. **Manual data entry** must be supported wherever automated data sources are unavailable.
+
+---
+
+## 9. Required End-to-End Connected User Journeys
+
+Every journey below must work **end-to-end across frontend, backend, and PostgreSQL database** — never as isolated mockups:
+
+| Journey | Required End-to-End Flow |
+|---|---|
+| **Journey A — Student sustainability learning** | A student accesses a lesson, completes an assessment, receives a result, and gets a relevant learning recommendation. |
+| **Journey B — Waste identification** | A user captures/uploads an image, receives a classification (with confidence), gets locally appropriate disposal instructions, and can view the resulting activity record. |
+| **Journey C — Resource monitoring** | A facilities user records water or electricity consumption. The system updates relevant trends, identifies unusual patterns where appropriate, and provides an actionable investigation alert. |
+| **Journey D — Carbon footprint** | A user enters activity information, receives a formula-based emissions estimate, understands the calculation assumptions, and sees reduction recommendations. |
+| **Journey E — Environmental participation** | A student joins a challenge, completes an activity (`self_reported`), and receives points only after the appropriate authorized verification process (`verified`). |
+| **Journey F — Institutional decision-making** | Management accesses the dashboard and reviews resource trends, waste records, learning participation, environmental activities, and available sustainability indicators (with traceable sources & no silent zeroes). |
+
+---
+
+## 10. Scope & Implementation Priorities (Controlled Staging)
+
+All six modules remain visible in the platform architecture, while implementation progresses in controlled, testable stages:
+
+| Priority Stage | Required Functionality |
+|---|---|
+| **1. Core Foundation** | Authentication, 6-role RBAC, PostgreSQL database, modular FastAPI structure, audit logging, and administration. |
+| **2. First Product Capabilities** | Education (M1), waste classification (M2), carbon calculator (M4), and dashboard skeleton/KPIs (M6). |
+| **3. Resource-Management Capabilities** | Water & electricity manual readings, trends, and basic anomaly detection (M3). |
+| **4. Engagement Capabilities** | Green challenges, activity records, and staff verification workflows (M5). |
+| **5. Advanced Intelligence** | Forecasting (when history suffices), personalized recommendations, and expanded analytics. |
+| **6. Extended Integrations** | IoT sensors, external institutional systems (e.g., Moodle), and recovery-partner integrations. |
+
+---
+
+## 11. Definition of Success
+
+EcoLearn AI is considered a successful implementation when:
+- [ ] All six modules exist as integrated parts of one platform.
+- [ ] Each module has clearly defined and functioning capabilities.
+- [ ] Students, staff, and administrators can perform their authorized activities (and are blocked from unauthorized ones).
+- [ ] The platform has consistent data management and reliable APIs.
+- [ ] AI functions are **evaluated** on held-out data rather than assumed accurate.
+- [ ] Institutional records can be monitored and reported with full source traceability.
+- [ ] The system handles errors, uncertainty, and missing information responsibly.
+- [ ] Security, privacy, performance, and usability requirements are tested.
