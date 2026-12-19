@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Databases (local dev DBs)
+*.db
+*.sqlite
+*.sqlite3
+
+# Large ML datasets & scratch artifacts (keep code + eval JSONs tracked)
+ml/data/raw/
+ml/data/processed/
+*.h5
+*.ckpt
+*.pth.tmp
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Node / frontend tooling (if added later)
+node_modules/
+dist/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
