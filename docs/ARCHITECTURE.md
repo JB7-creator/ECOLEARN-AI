@@ -1,7 +1,7 @@
-# EcoLearn AI — System Architecture & API Contract (v2)
+# EcoLearn AI — System Architecture & API Contract (v2.1)
 
 > **Architecture Style:** Three-tier **Modular Monolith** (not distributed microservices).  
-> **Status:** Target design baseline — implementation starts in Sprint 0.
+> **Status:** Hardened target design baseline — Sprint 0 freezes `openapi.json` → `frontend/src/api/schema.d.ts` before parallel feature work begins.
 
 ---
 
@@ -11,25 +11,27 @@
 flowchart TB
     subgraph Presentation["PRESENTATION LAYER — React + TypeScript (Vite)"]
         S_UI["Student Interface\n(Learn, Waste, Carbon, Challenges)"]
-        ST_UI["Staff Interface\n(Educator, Waste Staff, Facilities)"]
-        AD_UI["Admin & Management Dashboard\n(RBAC Admin, SDG KPIs, Reports)"]
+        E_UI["Educator Interface\n(Content, Cohort Progress, Verify Edu)"]
+        W_UI["Waste Staff Interface\n(Collections, Recovery Evidence)"]
+        F_UI["Facilities Staff Interface\n(Meters, Readings, Investigations)"]
+        AD_UI["Admin & Management Dashboard\n(RBAC, Config, SDG KPIs, Reports)"]
     end
 
     subgraph App["APPLICATION & INTELLIGENCE LAYER — Python + FastAPI (Modular Monolith)"]
-        AUTH["Auth, RBAC & Audit Logging"]
-        M1["education"]
-        M2["waste"]
-        M3["resources"]
-        M4["carbon"]
-        M5["challenges"]
-        M6["analytics / reporting"]
-        SHARED["Shared Intelligence\nai_services · recommendations · grounded LLM"]
+        AUTH["Auth, DB-Checked RBAC & Same-Tx Audit Logging"]
+        M1["modules/education"]
+        M2["modules/waste"]
+        M3["modules/resources"]
+        M4["modules/carbon (formulas.py)"]
+        M5["modules/challenges"]
+        M6["modules/analytics & reporting"]
+        SHARED["backend/app/services/\nwaste_cv · forecasting · recommendations · grounded_ai"]
     end
 
     subgraph Data["DATA LAYER"]
-        PG[("PostgreSQL\n(Users, Roles, Readings, Records,\nAssessments, Rules, Audit Logs)")]
-        OBJ[("File / Object Storage\n(Waste Images, Evidence, Reports)\nLocal Disk or S3-compatible")]
-        EVAL[("ML Artifacts & Held-Out Evals\n(ml/waste, ml/resources, ml/eval)")]
+        PG[("PostgreSQL 16+\n(Users, Roles, Meters, Readings,\nRecords, Assessments, Factors, Audit Logs)")]
+        OBJ[("Private File / Object Storage\n(Waste Images, Evidence, Reports)\nLocal Disk or S3-compatible")]
+        EVAL[("ML Artifacts & Held-Out Evals\n(weights gitignored; eval JSONs tracked)")]
     end
 
     subgraph Future["Future Controlled Integrations"]
@@ -49,53 +51,53 @@ flowchart TB
 
 ---
 
-## 2. Target Monorepo Layout
+## 2. Canonical Monorepo Layout
 
 ```text
 ECOLEARN-AI/
-├── docker-compose.yml              # PostgreSQL + FastAPI + React (1-command parity & offline demo)
+├── .github/workflows/ci.yml        # pytest (Postgres) + tsc --noEmit + vite build + openapi drift check
+├── docker-compose.yml              # PostgreSQL (healthcheck) + FastAPI (CPU-only PyTorch) + React/Vite
 ├── backend/
-│   ├── alembic/                    # Database migrations
+│   ├── alembic/                    # Single migration owner: Member 3
 │   ├── app/
-│   │   ├── main.py                 # FastAPI entrypoint, CORS, startup loader
-│   │   ├── core/                   # config.py, database.py, security.py (JWT+RBAC), audit.py, storage.py
+│   │   ├── main.py                 # FastAPI lifespan preload, CORS, rate limiting, error handlers
+│   │   ├── core/
+│   │   │   ├── config.py           # Pydantic settings; fail-fast on CHANGE_ME/DEMO_MODE outside dev
+│   │   │   ├── database.py         # SQLAlchemy 2.0 engine (psycopg v3)
+│   │   │   ├── security.py         # Password hashing, JWT, get_current_user() re-checks DB role/is_active
+│   │   │   ├── audit.py            # Same-transaction audit writer + secret field denylist
+│   │   │   └── storage.py          # Private local disk / S3 abstraction (UUID keys, never publicly mounted)
 │   │   ├── modules/
-│   │   │   ├── auth/               # Users, roles, login, profile
-│   │   │   ├── education/          # Topics, lessons, quizzes, pre/post assessments, assistant
-│   │   │   ├── waste/              # Image upload, CV inference, disposal rules, collection/recovery logs
-│   │   │   ├── resources/          # Buildings, meters, manual readings, anomalies, forecasts
-│   │   │   ├── carbon/             # Documented emission factors, formulas, history, institutional calc
-│   │   │   ├── challenges/         # Campaigns, submissions (self-reported vs verified), points, badges
-│   │   │   ├── analytics/          # Cross-module KPIs, SDG indicators, traceability metadata
-│   │   │   └── reporting/          # Authorized CSV/PDF report export
+│   │   │   ├── auth/               # Users, roles, login, profile, admin user PATCH
+│   │   │   ├── education/          # Topics, lessons, questions, assessments, cohort progress, assistant
+│   │   │   ├── waste/              # Image classify, configurable disposal rules, collections & recovery
+│   │   │   ├── resources/          # Buildings, meters, cumulative/interval readings, anomalies, forecasts
+│   │   │   ├── carbon/             # formulas.py (deterministic!), emission_factors, calculations, history
+│   │   │   ├── challenges/         # Campaigns, submissions (no self-verify!), verification queue, ledger
+│   │   │   ├── analytics/          # Cross-module KPIs, SDG indicators, traceability + synthetic flags
+│   │   │   └── reporting/          # Authorized CSV/PDF report export (formula-injection safe)
 │   │   └── services/
-│   │       ├── waste_cv.py         # PyTorch MobileNetV3-Small inference + uncertainty flag
-│   │       ├── forecasting.py      # Statistical / XGBoost + anomaly detection + SHAP
+│   │       ├── waste_cv.py         # CPU MobileNetV3-Small (weights=None, sync def, EXIF transpose, margin flag)
+│   │       ├── forecasting.py      # Tiered: <14d none, 14–59d statistical anomaly, ≥60d XGBoost (.json/.ubj) + SHAP
 │   │       ├── recommendations.py  # Rule/score-based learning & conservation guidance
-│   │       └── grounded_ai.py      # Grounded LLM wrapper (approved sources only; optional fallback)
-│   ├── tests/                      # pytest: RBAC, validation, carbon formulas, API integration
-│   ├── seed.py                     # Seed roles, sample buildings, emission factors, disposal rules
-│   └── requirements.txt
+│   │       └── grounded_ai.py      # Postgres tsvector over approved lessons; verified lesson_id citations only
+│   ├── tests/                      # pytest against PostgreSQL: negative RBAC matrix, formulas, API flows
+│   ├── seed.py                     # Strictly idempotent; fails fast outside dev on default admin password
+│   └── requirements.txt            # Pinned Python 3.11/3.12 + CPU-only torch wheel
 ├── frontend/
 │   ├── src/
-│   │   ├── api/                    # Typed API client (shared contracts)
+│   │   ├── api/schema.d.ts         # Auto-generated from backend openapi.json via openapi-typescript
 │   │   ├── auth/                   # Auth context & RBAC route guards
-│   │   ├── components/             # Shared UI, TraceabilityBadge, EmptyDataState ("No data", not 0)
-│   │   ├── features/
-│   │   │   ├── education/
-│   │   │   ├── waste/
-│   │   │   ├── resources/
-│   │   │   ├── carbon/
-│   │   │   ├── challenges/
-│   │   │   ├── dashboard/
-│   │   │   └── admin/
+│   │   ├── components/             # TraceabilityBadge, EmptyDataState ("No data", never 0), ErrorBanner
+│   │   ├── features/               # education/, waste/, resources/, carbon/, challenges/, dashboard/, admin/
 │   │   └── App.tsx
 │   ├── package.json
 │   └── tsconfig.json
 ├── ml/
-│   ├── waste/                      # Dataset prep, MobileNetV3 training, labels, held-out eval
-│   ├── resources/                  # Synthetic demo generator, forecasting/anomaly trainer, SHAP
-│   └── eval/                       # Committed JSON/CSV evaluation reports (P/R/F1, MAE/RMSE/R²)
+│   ├── waste/                      # Dataset prep, train_mobilenet.py, calibration; weights gitignored
+│   │                               # Committed metadata: labels.json, preprocess_config.json
+│   ├── resources/                  # Synthetic demo generator, temporal train/eval, XGBoost .json/.ubj + SHAP
+│   └── eval/                       # Committed JSON/CSV evaluation reports (P/R/F1, ECE, MAE/RMSE/R², anomaly F1)
 ├── docs/
 │   ├── PRODUCT_SPEC.md
 │   ├── MVP_PLAN.md
@@ -103,57 +105,90 @@ ECOLEARN-AI/
 │   ├── TEAM_WORKFLOW.md
 │   └── EOI_DRAFT.md
 ├── .env.example
+├── .gitattributes
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 3. Core PostgreSQL Data Model (Summary)
+## 3. Hardened PostgreSQL Data Model & Integrity Constraints
 
-| Domain | Tables | Key Traceability / Integrity Fields |
+| Domain | Tables | Mandatory Integrity / Traceability Rules |
 |---|---|---|
-| **Identity & Audit** | `users`, `roles`, `institutions`, `buildings`, `departments`, `audit_logs` | `role`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `before_json`, `after_json`, `created_at` |
-| **Education (M1)** | `topics`, `lessons`, `learning_pathways`, `assessments`, `assessment_attempts` | `source_ref` (approved material citation), `is_approved`, `attempt_type` (`pre`/`post`/`quiz`) |
-| **Waste (M2)** | `waste_disposal_rules`, `waste_classifications`, `waste_collections`, `waste_recovery_records` | `confidence`, `needs_human_review`, `image_storage_key`, `classification_vs_recovery` status, `evidence_storage_key`, `verified_by` |
-| **Resources (M3)** | `meters`, `resource_readings`, `resource_anomalies`, `resource_forecasts` | `source_type` (`manual`/`iot`/`synthetic_demo`), `anomaly_status` (`open_investigation`/`resolved`), `min_history_met` |
-| **Carbon (M4)** | `emission_factors`, `carbon_calculations` | `factor_version`, `source_citation`, `assumptions_json`, `formula_version`, `scope` (`individual`/`institutional`) |
-| **Challenges (M5)** | `challenges`, `challenge_submissions`, `point_ledger`, `badges`, `user_badges`, `certificates` | `verification_status` (`self_reported`/`pending`/`verified`/`rejected`), `verified_by`, `evidence_key`, `rule_reason` |
-| **Reporting (M6)** | `generated_reports` | `generated_by`, `period_start`, `period_end`, `filters_json`, `storage_key` |
+| **Identity, Org & Audit** | `institutions`, `buildings`, `departments`, `roles`, `users`, `audit_logs` | Single seeded MNUC `institution_id` (extensible later). Case-insensitive unique `email` (`CITEXT` or `lower(email)` index). Soft-delete users (`is_active=false`). `audit_logs` written **in the same DB transaction**, `ON DELETE RESTRICT` on `actor_user_id`, DB trigger/revoke blocks `UPDATE`/`DELETE`, secret denylist strips `password_hash`/tokens. |
+| **Education (M1)** | `topics`, `lessons`, `questions`, `question_options`, `user_lesson_progress`, `pathway_items`, `assessments`, `assessment_attempts` | `is_approved`, `source_ref` citation, PostgreSQL `tsvector` GIN index on approved lessons. **Never expose `is_correct` in student GET payloads.** |
+| **Waste (M2)** | `waste_disposal_rules`, `waste_classifications`, `waste_collections`, `waste_recovery_records` | **Item guesses decoupled from bulk weight logs.** `waste_classifications`: `confidence`, `top2_margin`, `needs_human_review`, `image_storage_key`, nullable `reviewed_by`. `waste_disposal_rules` keyed by `category_key` matching `labels.json`. `waste_recovery_records`: `weight_kg > 0` + DB `CHECK (verified_by IS NULL OR evidence_storage_key IS NOT NULL)`. |
+| **Resources (M3)** | `meters`, `resource_readings`, `resource_anomalies`, `resource_forecasts` | `meters(building_id, unit, reading_kind ['cumulative'\|'interval_delta'], is_active)`. `resource_readings(meter_id, recorded_at TIMESTAMPTZ, value NUMERIC(14,4), delta_value NUMERIC(14,4), source_type ['manual'\|'iot'\|'synthetic_demo'], is_meter_reset, idempotency_key, voided_at, replaces_reading_id)` with `UNIQUE(meter_id, recorded_at)`. UTC stored; daily/monthly bucketing in **`Africa/Nairobi`**. Reject decreasing cumulative readings unless `is_meter_reset=true`. Corrections use non-destructive void/replace + audit log. |
+| **Carbon (M4)** | `emission_factors`, `carbon_calculations` | `emission_factors` is **append-only versioned** (`factor_version`, `source_citation`, `unit`, `value`). `carbon_calculations` snapshots **`factor_value_used`**, `factor_version`, `formula_version`, `assumptions_json`, and `scope` (`individual` \| `institutional`). |
+| **Challenges (M5)** | `challenges`, `challenge_submissions`, `point_ledger`, `badges`, `user_badges`, `certificates` | `challenges.allowed_verifier_roles` restricts who can verify. Verification runs inside a transaction with **`SELECT ... FOR UPDATE`** on submission row. `point_ledger` enforces **`UNIQUE(source_type, source_id, user_id)`** to prevent double awards. |
+| **Reporting (M6)** | `generated_reports` | `generated_by`, `period_start`, `period_end`, `filters_json`, `storage_key`. |
+
+### Explicit State Machines
+- **`challenge_submissions.verification_status`:** `self_reported` → `verified` \| `rejected` *(optional resubmission creates a new row referencing prior attempt; no silent overwrite).*
+- **`resource_anomalies.anomaly_status`:** `open_investigation` → `confirmed_issue` \| `false_positive` \| `resolved`.
 
 ---
 
-## 4. Authenticated REST API Surface (v2 Contract)
+## 4. Universal Security, RBAC & File Handling Rules
 
-All non-public endpoints require a valid **Bearer JWT** and enforce role permissions server-side.
-
-| Module | Endpoint | Allowed Roles | Notes |
-|---|---|---|---|
-| **Health** | `GET /api/health` | Public | DB status, storage status, loaded model status |
-| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Public / Authenticated | Returns user + role claims (`student` default on self-signup) |
-| **Education (M1)** | `GET /api/education/topics`, `GET /api/education/lessons/{id}` | All authenticated | Returns approved content + citations |
-| **Education (M1)** | `POST /api/education/assessments/{id}/submit` | `student`, `educator`, `admin` | Grades, updates progress & returns pathway recommendations |
-| **Education (M1)** | `POST /api/education/assistant` | All authenticated | Grounded RAG/context over **approved** lessons only; cites lesson IDs |
-| **Waste (M2)** | `POST /api/waste/classify` | All authenticated | Image upload → CV class, confidence, `needs_human_review`, configurable disposal rule |
-| **Waste (M2)** | `POST /api/waste/collections`, `POST /api/waste/recovery` | `waste_staff`, `admin` | Tracks actual collection & evidence-backed recovery (distinct from classification!) |
-| **Waste (M2)** | `GET/PUT /api/waste/rules` | Read: all; Write: `admin` | Configurable bins, categories, collectors & local rules |
-| **Resources (M3)** | `POST /api/resources/readings` | `facilities_staff`, `admin` | Manual meter reading (audit-logged; `source_type="manual"`) |
-| **Resources (M3)** | `GET /api/resources/summary`, `GET /api/resources/forecast` | `facilities_staff`, `management`, `admin` | Forecast returns `status: "insufficient_history"` if data < threshold; anomalies flagged for investigation |
-| **Resources (M3)** | `POST /api/resources/anomalies/{id}/investigate` | `facilities_staff`, `admin` | Record investigation outcome |
-| **Carbon (M4)** | `GET /api/carbon/factors` | All authenticated | Versioned emission factors + sources |
-| **Carbon (M4)** | `POST /api/carbon/calculate`, `GET /api/carbon/history` | All (`institutional` scope: `facilities_staff`/`management`/`admin`) | Deterministic formula only; returns `assumptions` & `factor_version` |
-| **Challenges (M5)** | `GET /api/challenges`, `POST /api/challenges/{id}/submit` | All authenticated | Submission starts as `self_reported` (never self-verified!) |
-| **Challenges (M5)** | `POST /api/challenges/submissions/{id}/verify` | `educator`, `waste_staff`, `facilities_staff`, `admin` | Transitions to `verified`/`rejected`, writes `point_ledger` & audit log |
-| **Challenges (M5)** | `POST /api/challenges` | `admin` | Create/manage campaigns & transparent point rules |
-| **Dashboard (M6)** | `GET /api/analytics/dashboard` | `educator`, `management`, `admin` | Returns KPIs with `{ value \| null, status, source, period, method }` — **never silent `0`!** |
-| **Reports (M6)** | `POST /api/reports/export` | `management`, `admin` | Generates traceable CSV/PDF report stored via `storage.py` |
-| **Admin** | `/api/admin/users`, `/api/admin/audit-logs` | `admin` | Role management & read-only audit trail |
+1. **DB-Backed JWT Verification:** Keep JWT TTL short (`60m`); `get_current_user()` queries `users.role` and `users.is_active` from PostgreSQL on every request (prevents stale 8-hour revoked/demoted tokens).
+2. **Universal No-Self-Verification:** `submission.user_id != current_user.id` is enforced for **ALL roles** (`student`, `educator`, `waste_staff`, `facilities_staff`, `admin`) — `403` on self-approval.
+3. **Domain-Scoped Verification:** Only roles listed in `challenges.allowed_verifier_roles` (or audit-logged `admin` override) may verify a submission.
+4. **Strict Owner Scoping (IDOR Prevention):** Personal list endpoints (`/waste/classifications`, `/carbon/history`, `/challenges/submissions/mine`, `/education/progress`) filter `WHERE user_id = current_user.id` unless caller holds explicit staff/admin scope.
+5. **Private Storage & Upload Hardening:**
+   - **Never** mount `LOCAL_STORAGE_PATH` via `StaticFiles`. Serve images/evidence/reports strictly via authenticated FastAPI endpoints with RBAC checks + `X-Content-Type-Options: nosniff` + `Content-Disposition: attachment` for reports.
+   - Enforce `MAX_UPLOAD_SIZE_MB=5`, PIL `Image.MAX_IMAGE_PIXELS` cap, magic-byte MIME verification (`JPEG`/`PNG`/`WEBP`), `ImageOps.exif_transpose()` + strip EXIF/GPS metadata, store under random UUID keys.
+6. **CSV Formula-Injection Protection:** Prefix any exported CSV cell starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with `'`.
+7. **Rate Limiting:** Protect `/api/auth/login`, `/api/auth/register`, `/api/waste/classify`, `/api/education/assistant`, and `/api/reports/export`.
 
 ---
 
-## 5. Missing-Data Envelope Standard (Dashboard Honesty Rule)
+## 5. Runtime AI, CV & Forecasting Standards
 
-Every dashboard metric object uses this consistent envelope:
+- **Waste CV (`waste_cv.py`):**
+  - Install **CPU-only PyTorch wheels** (`--index-url https://download.pytorch.org/whl/cpu`).
+  - Use `weights=None` at inference (no hidden offline downloads!). Load `.pt` + `labels.json` + `preprocess_config.json` once in FastAPI **`lifespan`**.
+  - Execute inference in **sync `def` route** (or `run_in_threadpool`) with `model.eval()` + `torch.inference_mode()`.
+  - Apply temperature-scaled confidence calibration + **top-2 margin check** (`top1 - top2 < WASTE_REVIEW_MARGIN_THRESHOLD` → `needs_human_review = true`).
+  - When model file is absent, `/api/health` reports `waste_model_status: "unavailable"` and `/api/waste/classify` returns **`503`** (never fake guesses!).
+- **Resource Forecasting & Anomalies (`forecasting.py`):**
+  - Tiered strictly by history length:
+    - `< 14 days` → `status: "insufficient_history"`
+    - `14–59 days` → **statistical anomaly detection only** (rolling IQR/MAD/z-score) + naive baseline
+    - `>= 60 days` → **XGBoost (`.json`/`.ubj`, never `.pkl`)** with **temporal train/test split** (never random shuffle!) + SHAP attribution
+  - All anomalies are marked `open_investigation` (indication for investigation, not proof of fault/leak).
+- **Grounded Assistant (`grounded_ai.py`):**
+  - Uses **PostgreSQL `tsvector` FTS** over `lessons WHERE is_approved = true` returning verified `lesson_id` citations.
+  - When `LLM_PROVIDER=none`, returns deterministic extractive snippets from approved lessons. When an LLM is enabled, verify every cited `lesson_id` exists in the retrieved set (otherwise decline).
+
+---
+
+## 6. REST API Surface (v2.1 Contract — Frozen via `openapi.json`)
+
+**Conventions:** `snake_case` JSON, cursor/page pagination (`page`, `page_size`, `total`), `Authorization: Bearer <jwt>` on protected routes.  
+**Standard Error Envelope:**
+```json
+{ "code": "FORBIDDEN", "message": "Students cannot verify submissions.", "detail": null, "request_id": "req_01j..." }
+```
+
+| Module | Endpoints | Allowed Roles |
+|---|---|---|
+| **Health** | `GET /api/health` | Public (`db`, `storage`, `waste_model_status`, `forecast_model_status`) |
+| **Auth / Admin** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Public / All auth (`register` assigns `student` only) |
+| **Admin / Org** | `GET/PATCH /api/admin/users/{id}`, `GET /api/admin/audit-logs`, `GET/POST/PATCH /api/org/{buildings\|departments}` | `admin` (org reads: staff/`management`) |
+| **Education (M1)** | `GET /api/education/topics`, `GET /api/education/lessons/{id}`, `GET /api/education/assessments/{id}`, `POST /api/education/assessments/{id}/submit`, `GET /api/education/progress`, `GET /api/education/pathways`, `GET /api/education/recommendations`, `POST /api/education/assistant` | All auth (owner-scoped; student DTOs redact `is_correct`) |
+| **Education Cohort** | `GET /api/education/cohort-progress`, `POST/PATCH /api/education/lessons` (approval flag) | Cohort: `educator`, `admin`; Content write/approve: `admin` |
+| **Waste (M2)** | `POST /api/waste/classify`, `GET /api/waste/classifications`, `GET /api/waste/files/{id}` | All auth (owner-scoped for `student`; full for `waste_staff`/`admin`) |
+| **Waste Rules** | `GET /api/waste/rules`, `POST/PATCH /api/waste/rules/{category_key}` | Read: all auth; Write: `admin` |
+| **Waste Ops** | `GET/POST /api/waste/collections`, `GET/POST /api/waste/recovery` | `waste_staff`, `admin` (`management` read-only) |
+| **Resources (M3)** | `GET/POST /api/resources/meters`, `GET/POST /api/resources/readings`, `POST /api/resources/readings/{id}/void`, `GET /api/resources/summary`, `GET /api/resources/anomalies`, `POST /api/resources/anomalies/{id}/investigate`, `GET /api/resources/forecast` | Write/investigate: `facilities_staff`, `admin`; Read: `facilities_staff`, `management`, `admin` |
+| **Carbon (M4)** | `GET /api/carbon/factors`, `POST /api/carbon/factors` (new version), `POST /api/carbon/calculate`, `GET /api/carbon/history` | Factor write: `admin`; `individual` calc/history: owner-scoped all auth; `institutional` calc/history: `facilities_staff`, `management`, `admin` |
+| **Challenges (M5)** | `GET /api/challenges`, `POST /api/challenges`, `POST /api/challenges/{id}/submit`, `GET /api/challenges/submissions/mine`, `GET /api/challenges/submissions?status=self_reported`, `POST /api/challenges/submissions/{id}/verify`, `GET /api/challenges/leaderboard`, `GET /api/challenges/badges` | Create: `admin`; Verify: `allowed_verifier_roles` (no self-verify!); Queue: verifier roles + `admin` |
+| **Dashboard (M6)** | `GET /api/analytics/dashboard?include_synthetic=false` | `management`, `admin` *(NOT `educator` — use `/education/cohort-progress`!)* |
+| **Reports (M6)** | `GET /api/reports`, `POST /api/reports/export`, `GET /api/reports/{id}/download` | `management`, `admin` |
+
+### Standard Dashboard KPI Envelope (Honesty Rule)
 ```json
 {
   "key": "verified_waste_recovery_kg",
@@ -161,8 +196,9 @@ Every dashboard metric object uses this consistent envelope:
   "unit": "kg",
   "status": "no_verified_data",
   "data_source": "waste_recovery_records",
-  "period": "2026-12-01 to 2026-12-31",
-  "calculation_method": "SUM(weight_kg) WHERE evidence_storage_key IS NOT NULL AND verified_by IS NOT NULL"
+  "period": "2026-12-01 to 2026-12-31 (Africa/Nairobi)",
+  "calculation_method": "SUM(weight_kg) WHERE evidence_storage_key IS NOT NULL AND verified_by IS NOT NULL",
+  "contains_synthetic_data": false
 }
 ```
-The React frontend renders `status: "no_verified_data"` or `"insufficient_history"` clearly as an informative empty state — **never `0 kg`**.
+When `DEMO_MODE=true` or `include_synthetic=true` surfaces simulated records, `contains_synthetic_data` is **`true`** and the React UI must display a prominent banner. Missing values (`null`) render explicit empty states — **never `0`**.

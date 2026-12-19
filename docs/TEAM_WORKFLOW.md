@@ -1,36 +1,48 @@
-# EcoLearn AI — Team of 3 Workflow & Engineering Quality Gates (v2)
+# EcoLearn AI — Team of 3 Workflow & Engineering Quality Gates (v2.1)
 
 **Repository:** `https://github.com/JB7-creator/ECOLEARN-AI`  
-**Branch Protection Goal:** Keep `main` **always buildable, RBAC-safe, and demo-ready**.
+**Branch Protection Goal:** Keep `main` **always buildable, RBAC-safe, CI-green, and demo-ready**.
 
 ---
 
-## 1. Team Assignments (Fill In Names on Day 1)
+## 1. Team Assignments (Fill In Names & GitHub Handles on Day 1)
 
-| Lane | Assigned Member | Primary Ownership | Core Deliverables |
+| Lane | Member / Handle | Primary Ownership | Core Deliverables |
 |---|---|---|---|
-| **Member 1 — Frontend & UX Lead** | _TBD_ | `frontend/` | React + TypeScript + Vite app, role-aware Student/Staff/Admin/Management interfaces, Camera/Upload Waste UI, Dashboard charts with traceability & empty states, responsive/accessible polish, **Scientific Poster layout** |
-| **Member 2 — AI / ML, CV & Intelligence Lead** | _TBD_ | `ml/`, `backend/app/services/` | Waste CV dataset + MobileNetV3-Small training & held-out `P/R/F1`, synthetic campus dataset + forecasting/anomaly detection + SHAP, deterministic carbon formula + cited emission factors, recommendations & grounded AI assistant |
-| **Member 3 — Backend, Data, Security & EOI Lead** | _TBD_ | `backend/`, `docker-compose.yml`, `docs/` | FastAPI modular monolith, PostgreSQL + Alembic schema, JWT + 6-role RBAC, `audit_logs`, `storage.py`, pytest suite, Docker Compose offline demo kit, **Dec 30 EOI**, brochure/QR, 2-min demo video, SUS pilot & booth script |
+| **Member 1 — Frontend & UX Lead** | _TBD_ | `frontend/` | React + TS + Vite app consuming `schema.d.ts`, separate role views (`student`, `educator`, `waste_staff`, `facilities_staff`, `admin`, `management`), Camera + `<input capture="environment">` UI, Dashboard charts + `contains_synthetic_data` banner, empty states (never silent `0`), **Scientific Poster layout** |
+| **Member 2 — AI / ML, CV & Carbon Lead** | _TBD_ | `ml/`, `backend/app/services/`, `backend/app/modules/carbon/` | Waste CV dataset + CPU `MobileNetV3-Small` training/calibration (`labels.json`, `preprocess_config.json`, `P/R/F1`, ECE), synthetic campus dataset + tiered anomaly/forecast (`.json`/`.ubj`, temporal split) + SHAP, **`carbon/` module + deterministic `formulas.py` + cited emission factors + tests**, recommendations, grounded `tsvector` assistant |
+| **Member 3 — Backend Core, Data, Security & EOI Lead** | _TBD_ | `backend/app/core/`, remaining `backend/app/modules/`, `backend/alembic/`, `docker-compose.yml`, `docs/` | PostgreSQL + Alembic (**single migration owner**), JWT + DB-checked 6-role RBAC, immutable same-tx `audit_logs`, private `storage.py`, `auth`/`education`/`waste`/`resources`/`challenges`/`analytics`/`reporting`, negative RBAC `pytest` matrix, Docker Compose offline kit, **Dec 30 EOI**, brochure/QR, 2-min video, SUS pilot & booth script |
 
 ---
 
-## 2. Git & Branching Rules
+## 2. Parallel Collaboration Rules (Prevent Conflicts & Broken Migrations)
 
-1. **Never push untested or broken code directly to `main`.**
-2. Short-lived feature branches with clear prefixes:
-   - `feat/fe-<task>` (React + TS)
-   - `feat/ml-<task>` (CV / Forecasting / XAI / Calc engine)
-   - `feat/be-<task>` (FastAPI / PostgreSQL / RBAC / Storage)
-   - `docs/<task>` / `fix/<task>` / `test/<task>`
-3. Always pull latest `main` before branching.
-4. Keep PRs small (merge every **1–2 days**); at least 1 teammate reviews against the **8 Quality Gates** below.
-5. **Never commit** `.env`, secrets, JWT keys, raw image datasets, or uploaded runtime files (`storage/`).
-6. Any API contract change updates `docs/ARCHITECTURE.md` **in the same PR**.
+1. **Single Alembic Migration Owner:** Only **Member 3** creates/edits files under `backend/alembic/versions/` to prevent multi-head migration conflicts. Other lanes submit schema requests inside PR descriptions.
+2. **Contract-First Shared Files:** `backend/app/core/config.py`, `backend/requirements.txt`, and `docs/ARCHITECTURE.md` changes require a quick mention to both teammates and PR review.
+3. **OpenAPI Drift Prevention:** After changing any FastAPI Pydantic DTO or route, regenerate `openapi.json` and `frontend/src/api/schema.d.ts` (`npx openapi-typescript`). CI fails if they drift.
+4. **Heavy ML Isolation:** Keep `torch` **CPU-only** in `requirements.txt` (`--index-url https://download.pytorch.org/whl/cpu`); never commit `*.pt`, `*.pth`, `*.pkl`, `*.ubj`, or raw datasets (`ml/data/raw/`). Commit lightweight `labels.json`, `preprocess_config.json`, and `ml/eval/*.json`.
+5. **Git & Branching:** Short-lived branches (`feat/fe-*`, `feat/ml-*`, `feat/be-*`, `docs/*`, `fix/*`, `test/*`). Never push broken code to `main`. Never commit `.env`, `*.pem`, `*.key`, `secrets/`, or `storage/`.
 
 ---
 
-## 3. Daily Sync Rhythm (10 Minutes Max)
+## 3. Standard Check Commands (Windows Note: Use `python`, Not `python3`)
+
+*(Will become active once Sprint 0 scaffolds `backend/` & `frontend/`.)*
+```bash
+# Backend checks (run against PostgreSQL via Docker Compose or local PG)
+python -m pytest backend/tests/
+python -m alembic -c backend/alembic.ini upgrade head
+
+# Frontend checks
+cd frontend && npx tsc --noEmit && npm run build
+
+# Full local stack (offline-safe parity)
+docker compose up --build
+```
+
+---
+
+## 4. Daily Sync Rhythm (10 Minutes Max)
 
 1. **Shipped since yesterday** (commit / PR link)
 2. **Next 24 hours** (exact module/file)
@@ -38,42 +50,45 @@
 
 ---
 
-## 4. Mandatory 8 Engineering Quality Gates (Definition of Done)
+## 5. Mandatory 8 Engineering Quality Gates (Definition of Done)
 
 A feature is **not accepted** simply because a screen renders. Check all 8 before merging to `main`:
 
 1. [ ] **Expected behaviour implemented** per `docs/PRODUCT_SPEC.md`
-2. [ ] **Inputs validated** (both frontend UX and backend Pydantic/schema checks)
-3. [ ] **Failure scenarios handled** (API errors, missing files, low CV confidence, insufficient history, missing data)
-4. [ ] **Permissions (RBAC) enforced server-side** (verify unauthorized roles get `403`, e.g., student cannot access admin, edit readings, or verify own submission)
-5. [ ] **Relevant tests pass** (`pytest` for backend/RBAC/carbon formulas; frontend build/typecheck passes)
-6. [ ] **API & PostgreSQL interactions work cleanly** (including audit log entry for institutional mutations)
-7. [ ] **Interface is usable & accessible** (responsive at `1280px` & `390px`; clear empty states — never silent `0`)
+2. [ ] **Inputs validated** (frontend UX + backend Pydantic/size/MIME checks)
+3. [ ] **Failure scenarios handled** (API errors, `503` when CV unavailable, low CV confidence, `insufficient_history`, missing data)
+4. [ ] **Permissions (RBAC) enforced server-side** (negative `pytest` confirms `403` — no self-verification for ANY role, no cross-domain verify, owner scoping on personal reads)
+5. [ ] **Relevant tests & CI pass** (`pytest` on PostgreSQL, `tsc --noEmit`, `vite build`, OpenAPI sync)
+6. [ ] **API & PostgreSQL interactions work cleanly** (same-transaction `audit_logs`, `FOR UPDATE` + `UNIQUE` ledger lock where applicable)
+7. [ ] **Interface is usable & accessible** (responsive at `1280px` & `390px`; clear empty states — never silent `0`; prominent synthetic-data banner when applicable)
 8. [ ] **Documentation reflects implementation** (API contract, env vars, setup instructions)
 
-### Additional AI Feature Gate
-- [ ] **Held-out evaluation documented & committed** in `ml/eval/` (e.g., **Precision, Recall, F1-score, Confusion Matrix** for waste classification; **MAE, RMSE, R²** for forecasting).
-- [ ] **Groundedness / honesty verified** (no LLM-invented emission factors; uncertainty & data-source labels visible in UI).
+### Additional AI & Analytics Evaluation Gate
+- [ ] **Waste CV:** Held-out **Precision, Recall, F1-score, Confusion Matrix**, confidence calibration/ECE, and top-2 margin threshold committed in `ml/eval/`.
+- [ ] **Resource Anomalies & Forecasting:** Held-out **anomaly detection metrics** (precision/recall/F1 on labeled spikes for `14–59d` tier) and temporal-split **MAE, RMSE, R²** (for `≥60d` XGBoost tier) committed in `ml/eval/`.
+- [ ] **Carbon Calculator:** Deterministic unit tests verifying every formula against cited `emission_factors` versions (zero LLM math).
+- [ ] **Grounded AI Assistant:** Retrieval/citation faithfulness check confirming 100% of cited `lesson_id`s exist in approved lessons (or declines cleanly when ungrounded).
 
 ---
 
-## 5. End-to-End Acceptance Journeys (Pre-Freeze QA Sign-Off)
+## 6. End-to-End Acceptance Journeys (Pre-Freeze QA Sign-Off)
 
-Before tagging `v1.0-esd2027` on **9 Jan 2027**, the team must execute and pass all six connected journeys against a clean PostgreSQL database (**React UI → FastAPI → PostgreSQL → UI**):
+Before tagging `v1.0-esd2027` on **9 Jan 2027**, execute and pass all six journeys against clean **PostgreSQL** (with named verifier):
 
-- [ ] **Journey A (Learning):** `student` opens approved lesson → submits assessment → sees score & recommendation persisted.
-- [ ] **Journey B (Waste):** User captures/uploads image → sees class, confidence, disposal rule → record visible in activity history (`classified ≠ recovered`).
-- [ ] **Journey C (Resources):** `facilities_staff` logs water/electricity reading → trend updates → anomaly opens investigation alert (student blocked with `403`).
-- [ ] **Journey D (Carbon):** User enters activity → sees formula-based `kg CO₂e`, factor version & assumptions, recommendations, and saved history.
-- [ ] **Journey E (Participation):** `student` joins challenge & submits (`self_reported`, 0 verified points) → authorized staff verifies → points ledger & badge awarded.
-- [ ] **Journey F (Decision-Making):** `management` opens dashboard → sees traceable KPIs across modules with missing data labeled clearly (never silent `0`) & exports report.
+- [ ] **Journey A (Learning + Educator View):** `student` opens approved lesson → submits assessment → sees score & recommendation persisted; `educator` views cohort progress via `/api/education/cohort-progress` (blocked from full `/api/analytics/dashboard` with `403`).
+- [ ] **Journey B (Waste Classification + Staff Recovery):** User captures/uploads image → sees class, confidence, human-review flag (if uncertain), disposal rule → item appears in owner-scoped history; `waste_staff` separately logs collection & **evidence-backed** recovery (`classified ≠ recovered`).
+- [ ] **Journey C (Resources):** `facilities_staff` logs cumulative/interval water or electricity reading → trend updates (`Africa/Nairobi` buckets) → anomaly opens `open_investigation` alert (`student` blocked with `403`; bad reading corrected via void/replace + audit log).
+- [ ] **Journey D (Carbon):** User enters activity → sees formula-based `kg CO₂e`, factor version, assumptions, recommendations, and saved owner-scoped history.
+- [ ] **Journey E (Participation + No Self-Verify):** `student` submits challenge (`self_reported`, 0 points) → verifier attempts self-verify (`403`) → authorized domain verifier approves → single `point_ledger` entry + badge awarded (double-submit guarded).
+- [ ] **Journey F (Decision-Making):** `management` opens `/api/analytics/dashboard` → sees traceable KPIs across modules with missing data labeled clearly (never silent `0`), `contains_synthetic_data` flagged prominently, and exports formula-safe CSV report.
 
 ---
 
-## 6. Key Governance Dates
+## 7. Key Governance Dates
 
 - **20 Dec 2026:** Verify official ESD World Conference 2027 concept note & exhibition guidelines.
+- **26 Dec 2026:** Cut-Line checkpoint (defer non-core stretch items cleanly if behind).
 - **28 Dec 2026:** Internal + Supervisor EOI review.
 - **30 Dec 2026:** **Submit Expression of Interest (EOI).**
-- **09 Jan 2027:** **Strict Feature Freeze** — tag `v1.0-esd2027`. Bug fixes, offline packaging, print/video materials & rehearsals only after this date.
+- **09 Jan 2027:** **Strict Feature Freeze** — tag `v1.0-esd2027`.
 - **13–15 Jan 2027:** Exhibition & live demos in Nairobi.

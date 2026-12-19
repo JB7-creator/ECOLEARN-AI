@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+secrets/
+docker-compose.override.yml
 
 # Python
 __pycache__/
@@ -9,10 +13,13 @@ __pycache__/
 *$py.class
 .venv/
 venv/
-env/
+/env/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Databases & local runtime storage
 *.db
@@ -21,12 +28,20 @@ env/
 storage/
 pgdata/
 
-# Large ML datasets & scratch artifacts (keep code + eval JSONs tracked)
+# Large ML datasets, weights & scratch artifacts (keep code + eval JSONs tracked)
 ml/data/raw/
 ml/data/processed/
+*.pt
+*.pth
+*.pth.tmp
+*.pkl
+*.joblib
+*.onnx
+*.safetensors
+*.bin
+*.ubj
 *.h5
 *.ckpt
-*.pth.tmp
 
 # Notebooks checkpoints
 .ipynb_checkpoints/

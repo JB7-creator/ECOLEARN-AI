@@ -1,72 +1,72 @@
-# EcoLearn AI — Signed MVP Execution Plan & Approach (v2)
+# EcoLearn AI — MVP Execution Plan & Approach (v2.1)
 
 **Institution:** Mama Ngina University College (MNUC) — Department of Computing & Information Technology  
 **Event:** Education for Sustainable Development (ESD) World Conference 2027, Nairobi (**13–15 January 2027**)  
-**Plan Updated:** **19 December 2026** (Realigned to `docs/PRODUCT_SPEC.md`)  
+**Plan Updated:** **19 December 2026** (Hardened after Pre-Sprint 0 Architecture & Ops Audit)  
 **Team Size:** 3 Developers  
-**Status:** **Signed Baseline Plan — Implementation Not Yet Started**
+**Status:** **Baseline Draft — Ready for Team Assignment (No application code committed yet)**
 
 > **Important Scope & Integrity Notice**  
 > This plan is based on the Ministry of Education invitation letter and the team's Product Specification. Because the official conference concept note and exhibition guidelines are not attached, **eligibility requirements, submission rules, and exhibition rubrics must be verified before the 30 December 2026 EOI submission.** All system features and metrics below are **development targets**, not claims of completed or validated capabilities.
 
 ---
 
-## 1. Team Lead's Recommended Approach for Shipping This Spec in 25 Days
+## 1. Team Lead's Approach (Shipping Cleanly in 25 Days Without Rework)
 
-Your Product Specification is strong, realistic, and academically rigorous — especially its **right-tool-for-the-job AI rules**, **RBAC**, **auditability**, and **no-silent-zeroes honesty standards**. With a **team of 3** hitting **Dec 30 (EOI)** and **Jan 13–15 (Nairobi)**, here is how we execute it cleanly **without over-engineering or cutting corners on integrity**:
-
-### 1. Build a True Modular Monolith (`React + TS` + `FastAPI` + `PostgreSQL`)
-- **Single FastAPI codebase** organized by module folders (`auth`, `education`, `waste`, `resources`, `carbon`, `challenges`, `analytics`, `reporting`). Zero microservices overhead.
-- **Single React + TypeScript + Vite + Tailwind app** with clean RBAC route guards presenting tailored workspaces for **Student, Staff (Educator / Waste / Facilities), Admin, and Management**.
-- **PostgreSQL** via SQLAlchemy 2.0 + Alembic migrations, plus a clean `storage.py` abstraction (local disk for MVP/offline demos, S3-compatible interface ready for production).
-- **Docker Compose** (`postgres` + `backend` + `frontend`) so all 3 teammates and the conference booth laptop run **identical environments** with one command.
-
-### 2. Enforce Domain Integrity Rules in Code From Day 1 (Not as an Afterthought)
-- **RBAC + Audit Log Middleware:** Built in Sprint 0 before module features, so every protected route and institutional mutation is safe by default.
-- **Waste (`M2`):** Separate `waste_classifications` (AI guess + confidence + `needs_human_review`) from `waste_collections` / `waste_recovery_records` (staff-entered + evidence file).
-- **Resources (`M3`):** Mark every reading with `source_type` (`manual` / `iot` / `synthetic_demo`). Flag anomalies strictly as **`open_investigation`**. Return **`insufficient_history`** if data < minimum window.
-- **Carbon (`M4`):** Pure Python **deterministic formula module** reading versioned rows from `emission_factors` table, returning explicit `assumptions`. Zero LLM arithmetic.
-- **Challenges (`M5`):** Every submission starts as `self_reported`; points/certificates for verified activities only trigger when an authorized role calls `/verify`.
-- **Dashboard (`M6`):** Every KPI returns `{ value | null, status, data_source, period, calculation_method }`. Frontend **never** coerces `null` to `0`.
-- **Grounded Assistant (`M1`):** Retrieves snippets only from **approved DB lessons** and cites lesson titles; declines unsupported claims cleanly.
-
-### 3. Dual-Readiness for EOI (Dec 30) & Nairobi Booth (Jan 13–15)
-- **By Dec 28 (EOI Gate):** Core RBAC + Postgres + **working end-to-end thin slices** of all 6 modules running locally, real initial MobileNetV3 evaluation run, real screenshots clearly captioned *Development Prototype*.
-- **By Jan 9 (Feature Freeze):** All 8 quality gates passing across the 6 modules, held-out CV & forecasting eval tables saved in `ml/eval/`, peer **SUS usability pilot** complete, cloud preview + **100% offline Docker laptop backup** tested.
+1. **Contract-Freeze First (Before Parallel Coding):**
+   - **PR #1:** `docker-compose.yml` (PostgreSQL w/ healthcheck, CPU-only Python 3.12 FastAPI, React/Vite), `core/` primitives (`config.py` fail-fast secrets, DB-checked JWT + 6-role RBAC, immutable same-tx `audit_logs`, private `storage.py`).
+   - **PR #2:** Single Alembic migration (hardened schema: cumulative/interval `meters` + `resource_readings`, M1 child tables, decoupled waste item vs bulk weight tables, append-only `emission_factors`, `FOR UPDATE` + `UNIQUE` point ledger) + idempotent `seed.py` + Postgres `pytest` fixture.
+   - **PR #3:** Stubbed FastAPI routers with real Pydantic v2 DTOs → export `openapi.json` → auto-generate `frontend/src/api/schema.d.ts` + GitHub Actions CI (`pytest` + `tsc --noEmit` + `vite build`).
+2. **Enforce Honesty & Security Rules in Code (Not Afterthoughts):**
+   - Universal **no-self-verify** (`submission.user_id != current_user.id`) + domain `allowed_verifier_roles`.
+   - Separate `/api/education/cohort-progress` (`educator`) from `/api/analytics/dashboard` (`management`/`admin`).
+   - Strict owner scoping on personal reads (`WHERE user_id = current_user.id`).
+   - Private file serving (never mount `storage/` publicly) + upload cap/EXIF strip + CSV formula escaping.
+   - Honest tiered forecasting (`<14d` `insufficient_history`; `14–59d` statistical anomaly only; `≥60d` temporal XGBoost `.json`/`.ubj` + SHAP).
+   - Dashboard KPI envelope includes `contains_synthetic_data` and never coerces `null` to `0`.
+3. **Offline-Safe Exhibition Resilience:**
+   - **CPU-only PyTorch wheels**, `weights=None` at inference, `labels.json` + `preprocess_config.json` committed, sync `def` CV route, **both** `getUserMedia()` webcam **and** `<input type="file" capture="environment">` (works on HTTP LAN mobile!), zero external CDN fonts/assets.
 
 ---
 
-## 2. Team of 3 — Non-Overlapping Ownership Lanes
+## 2. Rebalanced Team of 3 Ownership (No Single Point of Failure)
 
-| Member | Lane | Primary Scope |
+| Member | Lane | Primary Ownership |
 |---|---|---|
-| **Member 1** | **Frontend & UX Lead** (`frontend/`) | React + TypeScript + Vite setup, auth/RBAC route guards, shared `TraceabilityBadge` & `EmptyDataState` components, all role workspaces (Student, Educator/Waste/Facilities Staff, Admin, Management), Camera capture UI, Dashboard charts & export triggers, **Scientific Poster** |
-| **Member 2** | **AI / ML, CV & Intelligence Lead** (`ml/`, `backend/app/services/`) | Waste image dataset prep + **MobileNetV3-Small** training & held-out `P/R/F1` + confusion matrix; labeled synthetic campus dataset + **XGBoost/statistical** forecast, anomaly detector & **SHAP**; deterministic carbon factor table & formula engine; recommendation logic; grounded AI assistant (no invented facts) |
-| **Member 3** | **Backend, Data, Security & EOI Lead** (`backend/`, `docker-compose.yml`, `docs/`) | PostgreSQL + Alembic schema, JWT + 6-role RBAC, `audit_logs`, `storage.py`, all 6 module FastAPI routers + pytest suite, Docker Compose / offline booth setup, **Dec 30 EOI**, brochure/QR, 2-min demo video, SUS pilot & booth script |
+| **Member 1** | **Frontend & UX Lead** (`frontend/`) | React + TypeScript + Vite app consuming `schema.d.ts`, role-aware views (`student`, `educator`, `waste_staff`, `facilities_staff`, `admin`, `management`), `TraceabilityBadge` + `EmptyDataState`, Camera/Capture UI, Dashboard charts + synthetic banner, **Scientific Poster layout** |
+| **Member 2** | **AI / ML, CV & Carbon Module Lead** (`ml/`, `backend/app/services/`, `backend/app/modules/carbon/`) | MobileNetV3-Small waste classifier (`labels.json`, `preprocess_config.json`, calibration, margin check, held-out `P/R/F1` + ECE), tiered anomaly/forecast (`.json`/`.ubj` + temporal split + SHAP), **`carbon/` FastAPI module + deterministic `formulas.py` + cited factors + tests**, recommendations, grounded `tsvector` assistant |
+| **Member 3** | **Backend Core, Data, Security & EOI Lead** (`backend/app/core/`, remaining `backend/app/modules/`, `docker-compose.yml`, `docs/`) | PostgreSQL + Alembic (**single migration owner**), JWT + 6-role RBAC, immutable `audit_logs`, private `storage.py`, `auth`/`education`/`waste`/`resources`/`challenges`/`analytics`/`reporting`, negative RBAC `pytest` matrix, Docker Compose / offline booth kit, **Dec 30 EOI**, brochure/QR, 2-min demo video, SUS pilot & booth script |
 
 ---
 
-## 3. Master Calendar (19 Dec 2026 → 15 Jan 2027)
+## 3. Master Calendar (19 Dec 2026 → 15 Jan 2027) — Holiday-Aware
 
 ### Phase A — Sprint to Expression of Interest (19 Dec – 30 Dec)
 
-| Dates | Days | Sprint / Focus | Member 1 (React/TS) | Member 2 (ML / AI / Calc) | Member 3 (FastAPI / PG / EOI) | Exit Gate |
-|---|---|---|---|---|---|---|
-| **19–20 Dec** | 1–2 | **Sprint 0: Foundation & Guidelines Check** | Vite + React + TS + Tailwind shell, login & RBAC guard scaffold | Waste dataset prep, emission factor research (with citations!), synthetic meter script | `docker-compose.yml`, PostgreSQL + Alembic, JWT + 6-role RBAC, `audit_logs`, `storage.py`, verify conference guidelines | All 3 boot stack locally; `/api/health` green |
-| **21–24 Dec** | 3–6 | **Sprint 1: Core Vertical Slices** | Student UI (`M1` learn/quiz, `M2` camera/upload, `M4` carbon, `M5` challenges) | Train MobileNetV3 v1; implement deterministic carbon formula & anomaly detector | Routers for `auth`, `education`, `waste` (incl. configurable rules), `carbon`, `challenges` (self-report vs verify) + seed data | Student flow works end-to-end against real Postgres |
-| **25–27 Dec** | 7–9 | **Sprint 2: Staff, Admin, M3 & M6** | Staff UI (`waste_staff` recovery, `facilities_staff` readings/alerts) + Management Dashboard (`M6`) | Export held-out `P/R/F1` & `MAE/RMSE/R²` + SHAP JSON; grounded assistant service | `resources`, `analytics` (traceability envelope, no silent 0s), `reporting` export, pytest RBAC tests | All 6 modules connected & role-enforced |
-| **28–29 Dec** | 10–11 | **EOI Review & Prototype Capture** | Capture real UI screenshots (labeled *Development Prototype*) | Verify all metrics/citations are strictly reproducible & honest | Finalize `EOI_DRAFT.md` with supervisor review & official guideline check | Supervisor approves EOI package |
-| **30 Dec** | **12** | **GATE 1: SUBMIT EOI** | Standby for visual fixes | Verify technical accuracy | **Submit Expression of Interest** & archive confirmation | **EOI Submitted** |
+| Dates | Days | Focus | Key Deliverables | Exit Gate |
+|---|---|---|---|---|
+| **19–20 Dec** | 1–2 | **Sprint 0: Verify & Contract Freeze** | Assign names/handles; verify official conference concept note & guidelines; PR #1–#3 (`docker-compose.yml`, Alembic, RBAC, DTOs, `openapi.json` → `schema.d.ts`, CI); check `shap` wheel build on CPU | CI green; all 3 run `/api/health` locally |
+| **21–24 Dec** | 3–6 | **Sprint 1: Core Vertical Slices** | **M1:** Student UI (`M1`, `M2` w/ `capture="environment"`, `M4`, `M5`)<br>**M2:** `carbon/` module + deterministic formulas + MobileNetV3 v1<br>**M3:** `auth`, `education`, `waste` (rules + ops), `challenges` (no self-verify) + seed | Journeys A, B, D work end-to-end on Postgres |
+| **25–26 Dec** | 7–8 | **Holiday Buffer + Dec 26 Cut-Line** | Reduced pace planned (Dec 25–26). Evaluate progress against Cut-Line below before Sprint 2! | Red items cleanly deferred (no panic coding) |
+| **27–28 Dec** | 9–10 | **Sprint 2: Staff, M3, M6 & EOI Capture** | **M1:** `educator`, `waste_staff`, `facilities_staff`, `management` dashboards<br>**M2:** Held-out `P/R/F1`, anomaly eval, `tsvector` assistant<br>**M3:** `resources` (cumulative/interval), `analytics`, CSV `reporting`, RBAC tests + **prototype screenshots** | All 6 modules connected; supervisor EOI review |
+| **29 Dec** | 11 | **EOI Finalization** | Address supervisor edits; verify no planned capability is overstated; finalize submission format | EOI sign-off complete |
+| **30 Dec** | **12** | **GATE 1: SUBMIT EOI** | Submit Expression of Interest & archive receipt | **EOI Submitted** |
+
+### Explicit Dec 26 Cut-Line (If Behind Schedule — Defer Gracefully, Never Fake)
+- **PDF report export** → Ship **CSV export** (formula-injection escaped) + browser print stylesheet.
+- **Printable certificates** → Ship **digital badges & verified point ledger**.
+- **Live XGBoost forecast** → Ship **statistical anomaly detection (`14–59d` tier)** + honest `insufficient_history` UI while continuing temporal XGBoost eval in Sprint 3.
+- **External LLM API** → Ship **PostgreSQL `tsvector` extractive grounded assistant** citing approved `lesson_id`s.
 
 ### Phase B — Hardening, Quality Gates & Exhibition Prep (31 Dec – 15 Jan)
 
 | Dates | Days | Focus | Key Deliverables | Exit Gate |
 |---|---|---|---|---|
-| **31 Dec – 4 Jan** | 13–17 | **Sprint 3: Polish, Accessibility & Field CV** | Test/refine waste classifier with real indoor Kenyan bottle/can/paper/e-waste photos; polish low-confidence `needs_human_review` UX; accessible responsive pass (`1280px` & `390px`); complete Admin CRUD screens | Usable across laptops, tablets & phones |
-| **5–7 Jan** | 18–20 | **Sprint 4: 8 Quality Gates & Peer SUS Pilot** | Complete full pytest + RBAC negative tests (verify student **cannot** call admin/verify/reading APIs); validate missing-data UI (never `0`); run **SUS usability pilot** (5–10 peers); fix bugs | All 8 gates + AI eval JSONs verified |
-| **8–9 Jan** | 21–22 | **FEATURE FREEZE & Dual Deploy** | **No new features after 9 Jan.** Verify cloud demo URL **and** offline Docker Compose setup on primary + backup laptops; generate QR codes | Feature-frozen release tagged `v1.0-esd2027` |
-| **10–12 Jan** | 23–25 | **Sprint 5: Materials & Rehearsal** | Finalize all 7 exhibition materials below; pack physical waste props; run 3 timed rehearsals (3-min & 5-min scripts, including RBAC & honesty highlights) | Smooth live demo under 3 minutes |
-| **13–15 Jan** | **26–28** | **GATE 2: NAIROBI EXHIBITION** | Live demos, optional anonymized delegate SUS & pre/post feedback, multidisciplinary networking | Successful showcase & documented feedback |
+| **31 Dec – 4 Jan** | 13–17 | **Sprint 3: Polish, Accessibility & Field CV** | Test/refine waste classifier with real indoor Kenyan bottle/can/paper/e-waste photos; polish low-confidence `needs_human_review` UX; accessible responsive pass (`1280px` & `390px`); complete Admin CRUD | Usable on desktop, tablet & phone |
+| **5–7 Jan** | 18–20 | **Sprint 4: 8 Quality Gates & Peer SUS Pilot** | Full negative RBAC `pytest` matrix on Postgres; validate missing-data UI (never `0`); run **SUS usability pilot** (5–10 peers — verify ethics/consent rules first!); fix bugs | All 8 gates + AI eval JSONs verified |
+| **8–9 Jan** | 21–22 | **FEATURE FREEZE & Dual Deploy** | **No new features after 9 Jan.** Verify cloud preview **and** offline Docker Compose setup on primary + backup laptops (zero external CDNs); generate QR codes | Release tagged `v1.0-esd2027` |
+| **10–12 Jan** | 23–25 | **Sprint 5: Materials & Rehearsal** | Finalize all 7 exhibition materials; pack physical waste props; run 3 timed rehearsals (3-min & 5-min scripts) | Smooth live demo under 3 minutes |
+| **13–15 Jan** | **26–28** | **GATE 2: NAIROBI EXHIBITION** | Live booth demos, optional anonymized delegate feedback, multidisciplinary networking | Successful showcase & learnings |
 
 ---
 
@@ -88,9 +88,10 @@ Your Product Specification is strong, realistic, and academically rigorous — e
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Official conference guidelines not yet verified | High | Verify on **Day 1–2 (Dec 20)** before locking final EOI formatting/claims. |
-| Scope too big for 3 devs in 25 days | High | Keep **modular monolith**, clean RBAC tables, and pragmatic UI (shadcn/Tailwind). Defer real IoT hardware, Moodle LTI, and multi-tenant billing to Phase 2. |
-| Venue Wi-Fi fails in Nairobi | High | Run entire Docker Compose stack (PostgreSQL + FastAPI + React + weights) **locally offline** on primary & backup laptops. |
-| Poor booth lighting confuses waste CV | High | Support **both camera & upload**, flag low confidence as **`needs_human_review`**, and pack clean physical props. |
-| LLM hallucination on facts or emissions | High | **Deterministic formulas** for carbon; **approved lesson context only** for assistant; explicit fallback/decline when source is missing. |
-| Overstating unverified data or outcomes | High | Explicit `source_type` tags (`manual` / `synthetic_demo`), `self_reported` vs `verified`, `classified` vs `recovered`, and `null` envelopes (never silent `0`). |
+| Official conference guidelines not yet verified | High | Verify on **Dec 20** before finalizing EOI formatting/claims. |
+| Docker / PostgreSQL not yet installed on local dev PC | High | Install **Docker Desktop** (or Postgres 16+) before Sprint 0 coding so CI & local parity match from Day 1. |
+| Dec 25–26 holiday compression | High | Rebalanced Member 2/3 ownership + explicit **Dec 26 Cut-Line**. |
+| Venue Wi-Fi fails in Nairobi | High | Run entire Docker Compose stack offline locally with CPU-only PyTorch, `weights=None`, and zero external CDNs. |
+| Mobile camera blocked on HTTP LAN IP | High | Always provide `<input type="file" accept="image/*" capture="environment">` alongside `getUserMedia()`. |
+| Uncalibrated CV false positives in booth lighting | High | Temperature scaling + top-2 margin check → `needs_human_review`, plus clean physical props. |
+| Overstating unverified data or outcomes | High | `source_type` tags (`manual` / `synthetic_demo`), `contains_synthetic_data` banner, `self_reported` vs `verified`, `classified` vs `recovered`, `null` envelopes (never silent `0`). |
