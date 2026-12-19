@@ -1,56 +1,50 @@
-# EcoLearn AI — System Architecture & Frozen API Contract
+# EcoLearn AI — System Architecture & API Contract (v2)
 
-> **Notice:** This document defines the **target architecture and API contract** for the EcoLearn AI MVP. Components will be built progressively across Sprints 0–3.
+> **Architecture Style:** Three-tier **Modular Monolith** (not distributed microservices).  
+> **Status:** Target design baseline — implementation starts in Sprint 0.
 
 ---
 
-## 1. High-Level Architecture
+## 1. Three-Tier Architecture Diagram
 
 ```mermaid
 flowchart TB
-    subgraph Client["Client Layer — Progressive Web App (Bootstrap 5 + Chart.js)"]
-        UI1["Education & Adaptive Pathway"]
-        UI2["AI Waste Scanner (Camera/Upload)"]
-        UI3["Carbon Footprint & Challenges"]
-        UI4["Institutional SDG & XAI Dashboard"]
+    subgraph Presentation["PRESENTATION LAYER — React + TypeScript (Vite)"]
+        S_UI["Student Interface\n(Learn, Waste, Carbon, Challenges)"]
+        ST_UI["Staff Interface\n(Educator, Waste Staff, Facilities)"]
+        AD_UI["Admin & Management Dashboard\n(RBAC Admin, SDG KPIs, Reports)"]
     end
 
-    subgraph API["Application Layer — Python FastAPI"]
-        R_EDU["/api/education/*"]
-        R_WASTE["/api/waste/*"]
-        R_RES["/api/resources/*"]
-        R_CARB["/api/carbon/*"]
-        R_GAME["/api/gamification/*"]
-        R_DASH["/api/dashboard/*"]
+    subgraph App["APPLICATION & INTELLIGENCE LAYER — Python + FastAPI (Modular Monolith)"]
+        AUTH["Auth, RBAC & Audit Logging"]
+        M1["education"]
+        M2["waste"]
+        M3["resources"]
+        M4["carbon"]
+        M5["challenges"]
+        M6["analytics / reporting"]
+        SHARED["Shared Intelligence\nai_services · recommendations · grounded LLM"]
     end
 
-    subgraph AI["AI / Analytics Services (Preloaded at Startup)"]
-        CV["PyTorch MobileNetV3-Small\n(Waste Classifier)"]
-        FC["XGBoost / Scikit-learn\n(Water & Energy Forecast)"]
-        XAI["SHAP Explainer\n(Feature Attribution)"]
-        REC["Carbon & Pathway Engine\n(Rule + Score Logic)"]
+    subgraph Data["DATA LAYER"]
+        PG[("PostgreSQL\n(Users, Roles, Readings, Records,\nAssessments, Rules, Audit Logs)")]
+        OBJ[("File / Object Storage\n(Waste Images, Evidence, Reports)\nLocal Disk or S3-compatible")]
+        EVAL[("ML Artifacts & Held-Out Evals\n(ml/waste, ml/resources, ml/eval)")]
     end
 
-    subgraph Data["Persistence Layer (SQLAlchemy ORM)"]
-        DB["MySQL (Target / Production)\nSQLite (Fast Local Dev)"]
-        FS["Model Weights & Eval JSON\n(ml/waste, ml/resources, ml/eval)"]
+    subgraph Future["Future Controlled Integrations"]
+        IOT["Smart Meters / ESP32 IoT"]
+        LMS["Moodle / External LMS"]
     end
 
-    subgraph Future["Phase 2 Extensions (Post-Conference Roadmap)"]
-        IOT["ESP32 Environmental Sensors"]
-        LMS["Moodle LTI Integration"]
-    end
-
-    Client <-->|"REST JSON / Multipart Image"| API
-    R_EDU --> REC
-    R_CARB --> REC
-    R_WASTE --> CV
-    R_RES --> FC
-    FC --> XAI
-    API <--> DB
-    AI --- FS
-    IOT -.->|"Future Ingest API"| R_RES
-    LMS -.->|"Future LTI Sync"| R_EDU
+    Presentation <-->|"Authenticated REST JSON / Multipart"| AUTH
+    AUTH --> M1 & M2 & M3 & M4 & M5 & M6
+    M1 & M2 & M3 & M4 & M5 & M6 <--> SHARED
+    M1 & M2 & M3 & M4 & M5 & M6 <--> PG
+    M2 & M5 & M6 <--> OBJ
+    SHARED --- EVAL
+    IOT -.->|"Controlled Ingest API"| M3
+    LMS -.->|"Controlled Sync API"| M1
 ```
 
 ---
@@ -59,131 +53,116 @@ flowchart TB
 
 ```text
 ECOLEARN-AI/
+├── docker-compose.yml              # PostgreSQL + FastAPI + React (1-command parity & offline demo)
 ├── backend/
-│   ├── main.py                 # FastAPI app, CORS, startup model preload, static mount
-│   ├── config.py               # .env settings (DATABASE_URL, DEMO_MODE, etc.)
-│   ├── database.py             # SQLAlchemy engine (MySQL or SQLite)
-│   ├── models.py               # ORM tables
-│   ├── schemas.py              # Pydantic request/response schemas
-│   ├── seed.py                 # Lessons, badges, sample/synthetic campus data
-│   ├── routers/
-│   │   ├── education.py
-│   │   ├── waste.py
-│   │   ├── resources.py
-│   │   ├── carbon.py
-│   │   ├── gamification.py
-│   │   └── dashboard.py
-│   └── services/
-│       └── ai_service.py       # Wraps ML models + safe fallback handling
-├── ml/
-│   ├── waste/                  # Dataset prep, train_mobilenet.py, model weights, labels.json
-│   ├── resources/              # generate_synthetic_data.py, train_forecast.py, shap_export.py
-│   └── eval/                   # Reproducible Precision/Recall/F1, MAE/RMSE/R², plots
+│   ├── alembic/                    # Database migrations
+│   ├── app/
+│   │   ├── main.py                 # FastAPI entrypoint, CORS, startup loader
+│   │   ├── core/                   # config.py, database.py, security.py (JWT+RBAC), audit.py, storage.py
+│   │   ├── modules/
+│   │   │   ├── auth/               # Users, roles, login, profile
+│   │   │   ├── education/          # Topics, lessons, quizzes, pre/post assessments, assistant
+│   │   │   ├── waste/              # Image upload, CV inference, disposal rules, collection/recovery logs
+│   │   │   ├── resources/          # Buildings, meters, manual readings, anomalies, forecasts
+│   │   │   ├── carbon/             # Documented emission factors, formulas, history, institutional calc
+│   │   │   ├── challenges/         # Campaigns, submissions (self-reported vs verified), points, badges
+│   │   │   ├── analytics/          # Cross-module KPIs, SDG indicators, traceability metadata
+│   │   │   └── reporting/          # Authorized CSV/PDF report export
+│   │   └── services/
+│   │       ├── waste_cv.py         # PyTorch MobileNetV3-Small inference + uncertainty flag
+│   │       ├── forecasting.py      # Statistical / XGBoost + anomaly detection + SHAP
+│   │       ├── recommendations.py  # Rule/score-based learning & conservation guidance
+│   │       └── grounded_ai.py      # Grounded LLM wrapper (approved sources only; optional fallback)
+│   ├── tests/                      # pytest: RBAC, validation, carbon formulas, API integration
+│   ├── seed.py                     # Seed roles, sample buildings, emission factors, disposal rules
+│   └── requirements.txt
 ├── frontend/
-│   ├── index.html              # Landing + demo view switcher (Student / Delegate / Manager)
-│   ├── learn.html              # Module 1: Lessons, pre/post test & pathway
-│   ├── waste.html              # Module 2: Live webcam + upload classifier
-│   ├── carbon.html             # Module 4: Carbon calculator & tips
-│   ├── challenges.html         # Module 5: Badges, challenges & leaderboard
-│   ├── dashboard.html          # Modules 3 & 6: Forecast, SHAP XAI & SDG dashboard
-│   ├── manifest.json           # PWA manifest
-│   ├── sw.js                   # Service worker (offline shell caching)
-│   └── assets/                 # css/, js/api.js, js/charts.js, img/
+│   ├── src/
+│   │   ├── api/                    # Typed API client (shared contracts)
+│   │   ├── auth/                   # Auth context & RBAC route guards
+│   │   ├── components/             # Shared UI, TraceabilityBadge, EmptyDataState ("No data", not 0)
+│   │   ├── features/
+│   │   │   ├── education/
+│   │   │   ├── waste/
+│   │   │   ├── resources/
+│   │   │   ├── carbon/
+│   │   │   ├── challenges/
+│   │   │   ├── dashboard/
+│   │   │   └── admin/
+│   │   └── App.tsx
+│   ├── package.json
+│   └── tsconfig.json
+├── ml/
+│   ├── waste/                      # Dataset prep, MobileNetV3 training, labels, held-out eval
+│   ├── resources/                  # Synthetic demo generator, forecasting/anomaly trainer, SHAP
+│   └── eval/                       # Committed JSON/CSV evaluation reports (P/R/F1, MAE/RMSE/R²)
 ├── docs/
+│   ├── PRODUCT_SPEC.md
 │   ├── MVP_PLAN.md
 │   ├── ARCHITECTURE.md
 │   ├── TEAM_WORKFLOW.md
 │   └── EOI_DRAFT.md
 ├── .env.example
 ├── .gitignore
-├── requirements.txt            # Added in Sprint 0
 └── README.md
 ```
 
 ---
 
-## 3. Core Database Schema (SQLAlchemy — MySQL & SQLite Compatible)
+## 3. Core PostgreSQL Data Model (Summary)
 
-| Table | Key Columns | Purpose |
+| Domain | Tables | Key Traceability / Integrity Fields |
 |---|---|---|
-| `users` | `id`, `display_name`, `role` (`student`/`delegate`/`manager`), `points`, `created_at` | Lightweight profile for demo & leaderboard (no SSO bloat in MVP) |
-| `lessons` | `id`, `slug`, `topic`, `title`, `content_md`, `sdg_tags`, `quiz_json` | Curated ESD learning modules |
-| `assessments` | `id`, `user_id`, `assessment_type` (`pre`/`post`/`quiz`), `lesson_id`, `score`, `max_score`, `created_at` | Tracks learning gain (pre vs. post) |
-| `waste_logs` | `id`, `user_id`, `predicted_class`, `confidence`, `recyclable`, `is_demo_sample`, `created_at` | Aggregated waste classification activity |
-| `resource_readings` | `id`, `reading_date`, `water_liters`, `energy_kwh`, `occupancy_index`, `temp_c`, `is_synthetic` | Water & electricity series (`is_synthetic` explicitly tracked!) |
-| `carbon_logs` | `id`, `user_id`, `transport_kg`, `energy_kg`, `diet_kg`, `waste_kg`, `total_kg`, `created_at` | Delegate/student footprint estimates |
-| `badges` | `id`, `code`, `title`, `description`, `criteria_key` | Eco-badge catalog |
-| `user_badges` | `id`, `user_id`, `badge_id`, `awarded_at` | Earned badges |
+| **Identity & Audit** | `users`, `roles`, `institutions`, `buildings`, `departments`, `audit_logs` | `role`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `before_json`, `after_json`, `created_at` |
+| **Education (M1)** | `topics`, `lessons`, `learning_pathways`, `assessments`, `assessment_attempts` | `source_ref` (approved material citation), `is_approved`, `attempt_type` (`pre`/`post`/`quiz`) |
+| **Waste (M2)** | `waste_disposal_rules`, `waste_classifications`, `waste_collections`, `waste_recovery_records` | `confidence`, `needs_human_review`, `image_storage_key`, `classification_vs_recovery` status, `evidence_storage_key`, `verified_by` |
+| **Resources (M3)** | `meters`, `resource_readings`, `resource_anomalies`, `resource_forecasts` | `source_type` (`manual`/`iot`/`synthetic_demo`), `anomaly_status` (`open_investigation`/`resolved`), `min_history_met` |
+| **Carbon (M4)** | `emission_factors`, `carbon_calculations` | `factor_version`, `source_citation`, `assumptions_json`, `formula_version`, `scope` (`individual`/`institutional`) |
+| **Challenges (M5)** | `challenges`, `challenge_submissions`, `point_ledger`, `badges`, `user_badges`, `certificates` | `verification_status` (`self_reported`/`pending`/`verified`/`rejected`), `verified_by`, `evidence_key`, `rule_reason` |
+| **Reporting (M6)** | `generated_reports` | `generated_by`, `period_start`, `period_end`, `filters_json`, `storage_key` |
 
 ---
 
-## 4. Frozen REST API Contract (v1)
+## 4. Authenticated REST API Surface (v2 Contract)
 
-> **Rule:** Changes to request/response shapes require quick agreement across Member 1, 2, and 3 and an update to this table in the same PR.
+All non-public endpoints require a valid **Bearer JWT** and enforce role permissions server-side.
 
-### `GET /api/health`
-Returns runtime status so all teammates verify setup in seconds:
+| Module | Endpoint | Allowed Roles | Notes |
+|---|---|---|---|
+| **Health** | `GET /api/health` | Public | DB status, storage status, loaded model status |
+| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Public / Authenticated | Returns user + role claims (`student` default on self-signup) |
+| **Education (M1)** | `GET /api/education/topics`, `GET /api/education/lessons/{id}` | All authenticated | Returns approved content + citations |
+| **Education (M1)** | `POST /api/education/assessments/{id}/submit` | `student`, `educator`, `admin` | Grades, updates progress & returns pathway recommendations |
+| **Education (M1)** | `POST /api/education/assistant` | All authenticated | Grounded RAG/context over **approved** lessons only; cites lesson IDs |
+| **Waste (M2)** | `POST /api/waste/classify` | All authenticated | Image upload → CV class, confidence, `needs_human_review`, configurable disposal rule |
+| **Waste (M2)** | `POST /api/waste/collections`, `POST /api/waste/recovery` | `waste_staff`, `admin` | Tracks actual collection & evidence-backed recovery (distinct from classification!) |
+| **Waste (M2)** | `GET/PUT /api/waste/rules` | Read: all; Write: `admin` | Configurable bins, categories, collectors & local rules |
+| **Resources (M3)** | `POST /api/resources/readings` | `facilities_staff`, `admin` | Manual meter reading (audit-logged; `source_type="manual"`) |
+| **Resources (M3)** | `GET /api/resources/summary`, `GET /api/resources/forecast` | `facilities_staff`, `management`, `admin` | Forecast returns `status: "insufficient_history"` if data < threshold; anomalies flagged for investigation |
+| **Resources (M3)** | `POST /api/resources/anomalies/{id}/investigate` | `facilities_staff`, `admin` | Record investigation outcome |
+| **Carbon (M4)** | `GET /api/carbon/factors` | All authenticated | Versioned emission factors + sources |
+| **Carbon (M4)** | `POST /api/carbon/calculate`, `GET /api/carbon/history` | All (`institutional` scope: `facilities_staff`/`management`/`admin`) | Deterministic formula only; returns `assumptions` & `factor_version` |
+| **Challenges (M5)** | `GET /api/challenges`, `POST /api/challenges/{id}/submit` | All authenticated | Submission starts as `self_reported` (never self-verified!) |
+| **Challenges (M5)** | `POST /api/challenges/submissions/{id}/verify` | `educator`, `waste_staff`, `facilities_staff`, `admin` | Transitions to `verified`/`rejected`, writes `point_ledger` & audit log |
+| **Challenges (M5)** | `POST /api/challenges` | `admin` | Create/manage campaigns & transparent point rules |
+| **Dashboard (M6)** | `GET /api/analytics/dashboard` | `educator`, `management`, `admin` | Returns KPIs with `{ value \| null, status, source, period, method }` — **never silent `0`!** |
+| **Reports (M6)** | `POST /api/reports/export` | `management`, `admin` | Generates traceable CSV/PDF report stored via `storage.py` |
+| **Admin** | `/api/admin/users`, `/api/admin/audit-logs` | `admin` | Role management & read-only audit trail |
+
+---
+
+## 5. Missing-Data Envelope Standard (Dashboard Honesty Rule)
+
+Every dashboard metric object uses this consistent envelope:
 ```json
 {
-  "status": "ok",
-  "database": "sqlite",
-  "models": { "waste_cv": "loaded", "resource_forecast": "loaded" },
-  "data_notice": "resource_readings uses labeled synthetic data for MVP demo"
+  "key": "verified_waste_recovery_kg",
+  "value": null,
+  "unit": "kg",
+  "status": "no_verified_data",
+  "data_source": "waste_recovery_records",
+  "period": "2026-12-01 to 2026-12-31",
+  "calculation_method": "SUM(weight_kg) WHERE evidence_storage_key IS NOT NULL AND verified_by IS NOT NULL"
 }
 ```
-
-### `GET /api/education/lessons`
-Query: `?user_id=<int>` (optional)  
-Response: List of lessons with topic, SDG tags, quiz questions (without exposing correct answers until graded if preferred), and completion state.
-
-### `POST /api/education/assess`
-Request: `{ "user_id": 1, "assessment_type": "pre" | "post" | "quiz", "lesson_id": null, "answers": { "q1": 2 } }`  
-Response: `{ "score": 4, "max_score": 6, "percentage": 66.7, "recommended_lesson_ids": [2, 5], "points_earned": 20, "new_badges": [] }`
-
-### `POST /api/waste/classify`
-Request: `multipart/form-data` with field `file` (JPEG/PNG/WEBP, max 5 MB) + optional `user_id`.  
-Response:
-```json
-{
-  "label": "plastic",
-  "confidence": 0.91,
-  "top3": [
-    { "label": "plastic", "confidence": 0.91 },
-    { "label": "glass", "confidence": 0.06 },
-    { "label": "metal", "confidence": 0.03 }
-  ],
-  "recyclable": true,
-  "disposal_instructions": "Rinse, crush lightly, and place in the blue plastics recycling bin.",
-  "sdgs": ["SDG 12", "SDG 11"],
-  "source": "mobilenetv3",
-  "points_earned": 10
-}
-```
-
-### `GET /api/resources/forecast`
-Query: `?resource=energy|water&days=14`  
-Response:
-```json
-{
-  "resource": "energy",
-  "data_source": "synthetic_campus_demo",
-  "dates": ["2027-01-01", "..."],
-  "actual": [1240, 1180],
-  "predicted": [1210, 1205],
-  "anomalies": [{ "date": "2027-01-03", "value": 1620, "expected": 1220, "note": "Spike > 20% above forecast" }],
-  "metrics": { "mae": null, "rmse": null, "r2": null },
-  "shap_features": [{ "feature": "occupancy_index", "importance": 0.42 }]
-}
-```
-*(Metric values remain `null` until populated directly by Member 2's reproducible evaluation script!)*
-
-### `POST /api/carbon/estimate`
-Request: `{ "user_id": 1, "transport_km_day": 12, "transport_mode": "matatu", "electricity_kwh_month": 90, "diet": "mixed", "waste_recycled_pct": 40 }`  
-Response: `{ "total_kg_co2e_month": 112.4, "breakdown": { "transport": 41.2, "energy": 32.0, "diet": 29.8, "waste": 9.4 }, "rating": "moderate", "tips": ["..."], "sdgs": ["SDG 13", "SDG 12"], "points_earned": 15 }`
-
-### `GET /api/gamification/profile`
-Query: `?user_id=<int>`  
-Response: `{ "display_name": "...", "points": 85, "level": "Eco Explorer", "badges": [], "leaderboard": [] }`
-
-### `GET /api/dashboard/summary`
-Response: Aggregated KPIs for the Institutional Sustainability Dashboard (`data_source_flags`, resource totals, waste scans by class, average pre/post delta, total delegate CO₂e logged, and SDG 4/6/7/9/11/12/13 indicator cards).
+The React frontend renders `status: "no_verified_data"` or `"insufficient_history"` clearly as an informative empty state — **never `0 kg`**.

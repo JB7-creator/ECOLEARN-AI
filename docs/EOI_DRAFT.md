@@ -1,9 +1,9 @@
-# Expression of Interest (EOI) — Draft
+# Expression of Interest (EOI) — Draft (v2)
 
 > [!WARNING]
 > **Pre-Submission Verification Required (Deadline: 30 December 2026)**  
-> This draft is compiled from the Ministry of Education invitation letter and team concept note. The referenced **official conference concept note and exhibition guidelines were not attached**; verify exact eligibility requirements, word limits, formatting rules, institutional endorsement steps, and submission portal details **before submitting**.  
-> All proposed capabilities and evaluation metrics are written as **development targets** — not claims of an already implemented or validated system.
+> This draft reflects the Ministry of Education invitation letter, team concept note, and Product Specification (`docs/PRODUCT_SPEC.md`). The referenced **official conference concept note and exhibition guidelines were not attached**; verify eligibility requirements, word limits, formatting rules, institutional endorsement steps, and submission portal details **before submitting**.  
+> All proposed capabilities and evaluation metrics are stated strictly as **development targets**, not claims of an already implemented or validated system.
 
 ---
 
@@ -15,7 +15,7 @@
 - **Expression of Interest Deadline:** **30 December 2026**
 - **Institution:** Mama Ngina University College (MNUC)
 - **Department:** Department of Computing and Information Technology
-- **Development Status:** Early prototype / MVP development phase (targeting exhibition-ready functional prototype for January 2027)
+- **Development Status:** Active MVP design & prototype development (targeting exhibition-ready prototype by January 2027)
 
 ---
 
@@ -49,22 +49,30 @@ Despite increased awareness of sustainable development, many educational institu
 To design and develop a prototype AI-powered education and decision-support platform that promotes sustainable practices, environmental literacy, and efficient resource utilization within educational institutions and surrounding communities.
 
 ### Specific Objectives
-1. To develop an interactive digital learning module for Education for Sustainable Development with pre/post assessment and personalized pathways.
-2. To develop and evaluate machine learning models for predicting institutional water and energy consumption (using representative/synthetic demonstration datasets pending institutional meter access).
-3. To implement and evaluate a computer vision prototype for intelligent waste identification and classification.
-4. To build a carbon footprint estimator and personalized sustainability recommendation engine.
-5. To design an interactive decision-support dashboard for monitoring and evaluating sustainability performance against selected SDGs.
+1. To develop an interactive digital learning platform for Education for Sustainable Development with assessments, grounded learning assistance, and personalized pathways.
+2. To develop and evaluate machine learning models for predicting institutional water and electricity consumption and flagging unusual patterns for investigation (using labeled sample/synthetic data pending live utility meter feeds).
+3. To implement and evaluate a computer vision prototype for intelligent waste identification and classification, linked to configurable local disposal guidance and recovery tracking.
+4. To build a transparent, formula-based carbon footprint estimator and personalized sustainability recommendation engine.
+5. To design a role-based, traceable institutional sustainability dashboard for monitoring performance against selected SDGs.
 
 ---
 
-## 3. Proposed System Modules *(Restored & Aligned)*
+## 3. Proposed System Modules & Architecture
 
-1. **Module 1 — Sustainability Education:** Interactive lessons covering climate change, renewable energy, biodiversity, food security, waste management, and sustainable consumption, incorporating quizzes, pre/post knowledge checks, and personalized learning pathways.
-2. **Module 2 — AI Waste Classification:** Users capture or upload images of waste materials; a computer vision model (target: MobileNetV3-Small / EfficientNet) classifies the material and provides appropriate disposal or recycling instructions.
-3. **Module 3 — Intelligent Resource Management:** Targets water and electricity consumption forecasting, anomaly detection, and interpretable driver analysis using Explainable AI (SHAP). For the initial MVP demonstration, clearly labeled simulated/institutional sample data will be used pending live sensor or utility data integration.
-4. **Module 4 — Carbon Footprint Estimation & Personalized Recommendations:** Enables users to enter daily transport, energy, diet, and waste habits to estimate their carbon footprint and receive actionable, SDG-linked reduction strategies.
-5. **Module 5 — Green Challenge & Gamification:** Awards points, digital badges, and activity recognition for completing sustainability learning modules, waste scans, carbon assessments, and conservation challenges.
-6. **Module 6 — Institutional Sustainability Dashboard:** Enables university management to monitor resource indicators, waste activity, sustainability competencies, and progress toward selected SDGs with exportable summaries.
+EcoLearn AI is designed as a **three-tier modular monolith** connecting **six integrated modules** with **role-based access control** across students, educators, waste-management staff, facilities personnel, administrators, and institutional management:
+
+1. **Module 1 — Sustainability Education:** Structured lessons, quizzes, pre/post assessments, personalized pathways, and a grounded AI learning assistant anchored to approved learning content.
+2. **Module 2 — AI Waste Classification & Management:** Image capture/upload classification communicating confidence and human-review flags, configurable local disposal rules, and distinct tracking of **classified recyclable items** versus **evidence-backed collection/recovery**.
+3. **Module 3 — Intelligent Water & Electricity Management:** Manual meter readings (IoT-ready schema), historical trends, anomaly alerts treated as **indicators for investigation**, and consumption forecasting when sufficient history exists.
+4. **Module 4 — Carbon Footprint Calculator:** Deterministic calculations using documented, versioned formulas and emissions factors with transparent assumptions and actionable reduction recommendations.
+5. **Module 5 — Green Challenge & Gamification:** Environmental campaigns, rule-based points, badges, certificates, and strict separation between **self-reported** and **staff-verified** participation.
+6. **Module 6 — Institutional Sustainability Dashboard:** Centralized, filterable view integrating all modules with traceable data sources, measurement periods, calculation methods, explicit missing-data handling (never silently displaying missing records as zero), and exportable reports.
+
+### Planned Technical Stack
+- **Presentation Layer:** React + TypeScript
+- **Application & Intelligence Layer:** Python + FastAPI (modular monolith), PyTorch (`MobileNetV3-Small` / `EfficientNet`), Scikit-learn / XGBoost + SHAP, deterministic formula engine, grounded LLM assistance
+- **Data Layer:** PostgreSQL + File/Object Storage (with audit logging for institutional actions)
+- **Future Extensions (Post-Conference):** Smart meters / ESP32 IoT sensors, Moodle LMS integration
 
 ---
 
@@ -73,44 +81,33 @@ To design and develop a prototype AI-powered education and decision-support plat
 | SDG | Target Contribution |
 |---|---|
 | **SDG 4 — Quality Education** | Sustainability literacy, lifelong learning, and practical competencies (Target 4.7). |
-| **SDG 6 — Clean Water & Sanitation** | Water consumption awareness, forecasting, and conservation support. |
-| **SDG 7 — Affordable & Clean Energy** | Energy efficiency monitoring and responsible electricity use. |
-| **SDG 9 — Industry, Innovation & Infrastructure** | Applied AI/ML innovation addressing real institutional sustainability needs. |
-| **SDG 11 — Sustainable Cities & Communities** | Encouraging environmentally responsible campuses and local communities. |
-| **SDG 12 — Responsible Consumption & Production** | Waste segregation, recycling guidance, and carbon footprint awareness. |
+| **SDG 6 — Clean Water & Sanitation** | Water consumption tracking, anomaly investigation, and conservation support. |
+| **SDG 7 — Affordable & Clean Energy** | Energy efficiency monitoring and responsible electricity consumption. |
+| **SDG 9 — Industry, Innovation & Infrastructure** | Applied, explainable AI innovation addressing institutional sustainability challenges. |
+| **SDG 11 — Sustainable Cities & Communities** | Encouraging environmentally responsible campuses and surrounding communities. |
+| **SDG 12 — Responsible Consumption & Production** | Waste segregation, evidence-based recovery tracking, and transparent carbon estimation. |
 | **SDG 13 — Climate Action** | Climate education, emissions awareness, and mitigation practices. |
 
 ---
 
-## 5. Planned Technology Stack (MVP Target)
-
-- **Frontend:** HTML5, CSS3, Bootstrap 5, JavaScript, Chart.js (Progressive Web Application)
-- **Backend:** Python FastAPI
-- **Database:** MySQL (via SQLAlchemy ORM; SQLite supported for rapid local development/offline demo)
-- **Machine Learning & XAI:** Scikit-learn, XGBoost, SHAP
-- **Computer Vision:** PyTorch with MobileNetV3-Small (transfer learning)
-- **Future Roadmap (Post-Conference):** ESP32 IoT sensor integration, Moodle LTI integration, live institutional utility feeds
-
----
-
-## 6. Planned Research & Evaluation Framework
+## 5. Planned Research & Evaluation Framework
 
 Proposed research title: *An Explainable Artificial Intelligence Framework for Sustainability Education and Intelligent Resource Management in Higher Education Institutions.*
 
 | Evaluation Dimension | Target Metrics |
 |---|---|
-| Waste classification | Precision, Recall, F1-score, Confusion Matrix |
-| Resource prediction | MAE, RMSE, R² |
+| Waste classification | Precision, Recall, F1-score, Confusion Matrix (held-out dataset) |
+| Resource prediction | MAE, RMSE, R² (when sufficient historical data is available) |
 | Sustainability education | Pre-test and post-test score comparison |
 | System usability | System Usability Scale (SUS) |
-| AI interpretability | SHAP-based feature attribution |
-| Behavioural & environmental impact | *Planned for post-conference longitudinal study (subject to institutional ethics clearance)* |
+| AI interpretability | SHAP-based feature attribution & transparent assumptions |
+| Behavioural & environmental impact | *Planned post-conference longitudinal evaluation (subject to ethics clearance)* |
 
 ---
 
-## 7. Planned Exhibition Materials (13–15 January 2027)
+## 6. Planned Exhibition Materials (13–15 January 2027)
 
-1. Functional web-based prototype (PWA)
+1. Functional web-based prototype
 2. Scientific project poster
 3. Live AI waste classification demonstration
 4. Interactive sustainability dashboard
@@ -120,11 +117,11 @@ Proposed research title: *An Explainable Artificial Intelligence Framework for S
 
 ---
 
-## 8. Pre-Submission Checklist (Complete Before 30 Dec 2026)
+## 7. Pre-Submission Checklist (Complete Before 30 Dec 2026)
 
 - [ ] Obtain and verify official ESD World Conference 2027 **concept note** and **exhibition guidelines**.
-- [ ] Confirm abstract word count limit, team member eligibility, and required university sign-off/endorsement letter.
-- [ ] Fill in full names, student/staff IDs, contact emails, and department supervisor details.
-- [ ] Review wording to confirm no planned capability is phrased as already validated/deployed.
-- [ ] Attach genuine prototype v0.1 screenshot(s) once Sprint 2 is complete (clearly captioned *Development Prototype*).
-- [ ] Convert finalized EOI to required submission format (PDF/Word/portal form) and save confirmation receipt.
+- [ ] Confirm abstract word limit, team eligibility, and institutional endorsement requirements.
+- [ ] Insert full team member names, affiliations, contact emails, and faculty supervisor details.
+- [ ] Audit every paragraph to ensure target capabilities are never misrepresented as completed/validated.
+- [ ] Attach genuine development prototype screenshots (clearly captioned *Development Prototype*).
+- [ ] Convert to required submission format and archive submission confirmation.

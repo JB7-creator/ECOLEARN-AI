@@ -14,10 +14,12 @@ env/
 .pytest_cache/
 .mypy_cache/
 
-# Databases (local dev DBs)
+# Databases & local runtime storage
 *.db
 *.sqlite
 *.sqlite3
+storage/
+pgdata/
 
 # Large ML datasets & scratch artifacts (keep code + eval JSONs tracked)
 ml/data/raw/
@@ -29,8 +31,10 @@ ml/data/processed/
 # Notebooks checkpoints
 .ipynb_checkpoints/
 
-# Node / frontend tooling (if added later)
+# Frontend (React + TypeScript + Vite)
 node_modules/
+frontend/dist/
+frontend/.vite/
 dist/
 
 # OS & Editors

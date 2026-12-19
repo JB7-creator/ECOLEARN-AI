@@ -1,78 +1,66 @@
-# EcoLearn AI — Team of 3 Workflow & Operating Manual
+# EcoLearn AI — Team of 3 Workflow & Engineering Quality Gates (v2)
 
 **Repository:** `https://github.com/JB7-creator/ECOLEARN-AI`  
-**Branch Protection Goal:** Keep `main` **always runnable and demo-safe**.
+**Branch Protection Goal:** Keep `main` **always buildable, RBAC-safe, and demo-ready**.
 
 ---
 
 ## 1. Team Assignments (Fill In Names on Day 1)
 
-| Lane | Assigned Member | Folder Ownership | Core Responsibilities |
+| Lane | Assigned Member | Primary Ownership | Core Deliverables |
 |---|---|---|---|
-| **Member 1 — Frontend, UX & Visualization Lead** | _TBD_ | `frontend/` | Bootstrap 5 PWA shell, role switcher, Education/Quiz UI, live Camera/Upload Waste UI, Carbon UI, Badges/Leaderboard UI, Institutional Chart.js + SHAP Dashboard, printable report, Scientific Poster layout |
-| **Member 2 — AI / ML, Computer Vision & XAI Lead** | _TBD_ | `ml/` | Waste dataset prep & MobileNetV3-Small training/eval (`Precision/Recall/F1`, confusion matrix), labeled synthetic campus dataset, XGBoost/Scikit-learn forecast + `MAE/RMSE/R²`, SHAP feature importance export, disposal & recommendation rules |
-| **Member 3 — Backend, Database, DevOps & EOI Lead** | _TBD_ | `backend/`, `docs/` | FastAPI routers, SQLAlchemy/MySQL schema + SQLite dev toggle, `seed.py`, `ai_service.py` integration, cloud deployment + offline `start_demo.bat`, **EOI submission (Dec 30)**, Brochure/QR, 2-min demo video, SUS survey & booth script |
+| **Member 1 — Frontend & UX Lead** | _TBD_ | `frontend/` | React + TypeScript + Vite app, role-aware Student/Staff/Admin/Management interfaces, Camera/Upload Waste UI, Dashboard charts with traceability & empty states, responsive/accessible polish, **Scientific Poster layout** |
+| **Member 2 — AI / ML, CV & Intelligence Lead** | _TBD_ | `ml/`, `backend/app/services/` | Waste CV dataset + MobileNetV3-Small training & held-out `P/R/F1`, synthetic campus dataset + forecasting/anomaly detection + SHAP, deterministic carbon formula + cited emission factors, recommendations & grounded AI assistant |
+| **Member 3 — Backend, Data, Security & EOI Lead** | _TBD_ | `backend/`, `docker-compose.yml`, `docs/` | FastAPI modular monolith, PostgreSQL + Alembic schema, JWT + 6-role RBAC, `audit_logs`, `storage.py`, pytest suite, Docker Compose offline demo kit, **Dec 30 EOI**, brochure/QR, 2-min demo video, SUS pilot & booth script |
 
 ---
 
-## 2. Git & Branching Rules (Zero Merge Chaos)
+## 2. Git & Branching Rules
 
-1. **Never push unfinished or broken work directly to `main`.**
-2. Create short-lived branches per task using clear prefixes:
-   - `feat/fe-<task>` (e.g., `feat/fe-waste-camera`)
-   - `feat/ml-<task>` (e.g., `feat/ml-mobilenet-v1`)
-   - `feat/be-<task>` (e.g., `feat/be-carbon-router`)
-   - `docs/<task>` (e.g., `docs/eoi-final`)
-   - `fix/<task>` (e.g., `fix/cors-mobile-camera`)
-3. **Pull before starting work:** `git checkout main && git pull origin main`
-4. **Small Pull Requests (every 1–2 days):** At least 1 teammate glances at the PR before merging to `main` (checks it doesn't break `/api/health` or another person's folder).
-5. **Commit hygiene:**
-   - **NEVER commit** `.env`, API keys, passwords, raw image datasets, or multi-hundred-MB scratch checkpoints unless tracked cleanly.
-   - Commit **reproducible code + compact evaluation JSONs** (`ml/eval/*.json`) so everyone can verify metrics.
-6. **Contract changes:** If an endpoint payload changes, update `docs/ARCHITECTURE.md` **in the same PR** and tag both affected teammates.
+1. **Never push untested or broken code directly to `main`.**
+2. Short-lived feature branches with clear prefixes:
+   - `feat/fe-<task>` (React + TS)
+   - `feat/ml-<task>` (CV / Forecasting / XAI / Calc engine)
+   - `feat/be-<task>` (FastAPI / PostgreSQL / RBAC / Storage)
+   - `docs/<task>` / `fix/<task>` / `test/<task>`
+3. Always pull latest `main` before branching.
+4. Keep PRs small (merge every **1–2 days**); at least 1 teammate reviews against the **8 Quality Gates** below.
+5. **Never commit** `.env`, secrets, JWT keys, raw image datasets, or uploaded runtime files (`storage/`).
+6. Any API contract change updates `docs/ARCHITECTURE.md` **in the same PR**.
 
 ---
 
 ## 3. Daily Sync Rhythm (10 Minutes Max)
 
-Every day (in person, Google Meet, or WhatsApp voice/text):
-1. **Done since yesterday:** 1–2 bullet points linked to commits/PRs.
-2. **Next 24 hours:** The exact Deliverable/File I'm touching.
-3. **Blockers:** Flag anything stuck for **> 60 minutes** immediately so we pair and unblock.
+1. **Shipped since yesterday** (commit / PR link)
+2. **Next 24 hours** (exact module/file)
+3. **Blockers** (anything stuck > 60 minutes gets immediate pairing)
 
 ---
 
-## 4. Definition of Done (DoD)
+## 4. Mandatory 8 Engineering Quality Gates (Definition of Done)
 
-A feature is only marked **Done** when:
-- [ ] Works end-to-end against `main` with no console/server errors.
-- [ ] Uses real backend responses (or clearly labeled fallback/synthetic flags — never silent fake claims).
-- [ ] Verified on both **desktop (`1280px+`)** and **mobile (`390px`)** widths (for UI tasks).
-- [ ] Includes setup/test notes if a new dependency or `.env` key was added.
-- [ ] Any ML metric reported comes straight from a committed evaluation script output.
+A feature is **not accepted** simply because a screen renders. Check all 8 before merging to `main`:
+
+1. [ ] **Expected behaviour implemented** per `docs/PRODUCT_SPEC.md`
+2. [ ] **Inputs validated** (both frontend UX and backend Pydantic/schema checks)
+3. [ ] **Failure scenarios handled** (API errors, missing files, low CV confidence, insufficient history, missing data)
+4. [ ] **Permissions (RBAC) enforced server-side** (verify unauthorized roles get `403`, e.g., student cannot access admin, edit readings, or verify own submission)
+5. [ ] **Relevant tests pass** (`pytest` for backend/RBAC/carbon formulas; frontend build/typecheck passes)
+6. [ ] **API & PostgreSQL interactions work cleanly** (including audit log entry for institutional mutations)
+7. [ ] **Interface is usable & accessible** (responsive at `1280px` & `390px`; clear empty states — never silent `0`)
+8. [ ] **Documentation reflects implementation** (API contract, env vars, setup instructions)
+
+### Additional AI Feature Gate
+- [ ] **Held-out evaluation documented & committed** in `ml/eval/` (e.g., **Precision, Recall, F1-score, Confusion Matrix** for waste classification; **MAE, RMSE, R²** for forecasting).
+- [ ] **Groundedness / honesty verified** (no LLM-invented emission factors; uncertainty & data-source labels visible in UI).
 
 ---
 
 ## 5. Key Governance Dates
 
 - **20 Dec 2026:** Verify official ESD World Conference 2027 concept note & exhibition guidelines.
-- **28 Dec 2026:** Internal + Supervisor EOI review (screenshot prototype v0.1).
+- **28 Dec 2026:** Internal + Supervisor EOI review.
 - **30 Dec 2026:** **Submit Expression of Interest (EOI).**
-- **09 Jan 2027:** **STRICT FEATURE FREEZE.** After Jan 9, only bug fixes, offline packaging, printed materials, and rehearsal.
+- **09 Jan 2027:** **Strict Feature Freeze** — tag `v1.0-esd2027`. Bug fixes, offline packaging, print/video materials & rehearsals only after this date.
 - **13–15 Jan 2027:** Exhibition & live demos in Nairobi.
-
----
-
-## 6. Quick Setup Commands (Once Scaffolded in Sprint 0)
-
-```bash
-# Clone the repo
-git clone https://github.com/JB7-creator/ECOLEARN-AI.git
-cd ECOLEARN-AI
-
-# Create feature branch
-git checkout -b feat/fe-initial-shell
-
-# Copy environment template (never commit .env!)
-cp .env.example .env
-```
