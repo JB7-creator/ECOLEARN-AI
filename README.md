@@ -74,6 +74,7 @@
 - **[System Architecture & API Contract (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — Three-tier modular monolith Mermaid diagram, hardened PostgreSQL schema, RBAC rules, security/upload hardening, error & KPI envelopes, and v2.1 REST contracts.
 - **[Team Workflow & Quality Gates (`docs/TEAM_WORKFLOW.md`)](docs/TEAM_WORKFLOW.md)** — Ownership, Git/Alembic rules, CI commands, full AI eval gate, Journeys A–F QA sign-off, and 8-point Definition of Done.
 - **[Expression of Interest Draft (`docs/EOI_DRAFT.md`)](docs/EOI_DRAFT.md)** — Cleaned Dec 30 EOI draft (pending official guideline verification).
+- **[Step-by-Step Build & Verification Playbook (`docs/BUILD_PLAYBOOK.md`)](docs/BUILD_PLAYBOOK.md)** — Reusable open-source building blocks, Kenya EPRA factor reference, exact logic & verification checks for every module (Steps 1–9).
 
 ---
 
