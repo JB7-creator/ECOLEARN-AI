@@ -204,3 +204,7 @@ EcoLearn AI is considered a successful implementation when:
 - [ ] Institutional records can be monitored and reported with full source traceability.
 - [ ] The system handles errors, uncertainty, and missing information responsibly.
 - [ ] Security, privacy, performance, and usability requirements are tested.
+- [ ] The platform can be deployed, maintained, and extended.
+- [ ] A pilot can demonstrate measurable outcomes using a documented baseline.
+
+> **North Star Standard:** Ultimately, EcoLearn AI must qualify as a **reliable, modular, secure, maintainable, and evidence-driven sustainability platform** — not merely an attractive demonstration of AI technologies.
