@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Database (Supabase PostgreSQL 16+ or local Docker PG via psycopg v3)
-    database_url: str = "postgresql+psycopg://ecolearn:CHANGE_ME@localhost:5432/ecolearn_db"
+    database_url: str = "postgresql+psycopg://localhost:5432/ecolearn_db"
 
     # Authentication (ADR-001)
     auth_provider: AuthProviderKind = "supabase"

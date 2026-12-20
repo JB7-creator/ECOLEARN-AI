@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ecolearn}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your untracked .env file}
       POSTGRES_DB: ${POSTGRES_DB:-ecolearn_db}
     ports:
       - "5432:5432"
@@ -29,7 +29,7 @@ services:
     environment:
       # Override DATABASE_URL to point at local Postgres when using compose profile;
       # set DATABASE_URL explicitly in .env when targeting Supabase Postgres instead.
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://ecolearn:CHANGE_ME@db:5432/ecolearn_db}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in your untracked .env file}
       LOCAL_STORAGE_PATH: /app/storage
     ports:
       - "8000:8000"
