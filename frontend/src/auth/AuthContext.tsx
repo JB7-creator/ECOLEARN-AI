@@ -4,6 +4,12 @@ import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export type OAuthProviderKey = "google" | "azure" | "github";
 
+/** Minimal profile collected during registration and stored as Supabase user_metadata.
+ *  The backend consumes `full_name`; roles are never accepted from client metadata. */
+export interface SignUpProfile {
+  fullName: string;
+}
+
 export interface SessionUser {
   id: string;
   email: string;
@@ -30,7 +36,7 @@ interface AuthContextValue {
   supabaseReady: boolean;
   signInWithOAuth: (provider: OAuthProviderKey) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string) => Promise<string | null>;
+  signUpWithEmail: (email: string, password: string, profile: SignUpProfile) => Promise<string | null>;
   signInPreview: (role: UserRole, provider: SessionUser["authProvider"], email?: string) => void;
   signOut: () => Promise<void>;
   clearError: () => void;
@@ -132,18 +138,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      setAuthError(error.message);
+      // Supabase returns the same opaque message for unknown users and wrong
+      // passwords; guide first-time users toward registration instead.
+      setAuthError(
+        error.message === "Invalid login credentials"
+          ? "Invalid email or password. If you are new to EcoLearn, create your account first — registration takes under a minute."
+          : error.message
+      );
       setLoading(false);
     }
   };
 
-  const signUpWithEmail = async (email: string, password: string): Promise<string | null> => {
+  const signUpWithEmail = async (
+    email: string,
+    password: string,
+    profile: SignUpProfile
+  ): Promise<string | null> => {
     if (!supabase) {
       setAuthError("Supabase Auth is not configured in frontend/.env yet.");
       return null;
     }
     setAuthError(null);
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: profile.fullName } },
+    });
     if (error) {
       setAuthError(error.message);
       return null;

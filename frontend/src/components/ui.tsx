@@ -3,20 +3,33 @@ import type { ReactNode } from "react";
 
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
-    <svg
+    <img
+      src="/brand/ecolearn-icon.png"
+      alt=""
+      aria-hidden="true"
       width={size}
       height={size}
-      viewBox="0 0 36 36"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect width="36" height="36" rx="8" fill="#1B4332" stroke="#E87A33" strokeWidth="1.2" />
-      <path d="M9 24.5L18 9L27 24.5H9Z" stroke="#FFFFFF" strokeWidth="1.75" strokeLinejoin="round" />
-      <path d="M18 9V24.5" stroke="#EADBD0" strokeWidth="1.4" />
-      <path d="M13.5 24.5L18 17L22.5 24.5" fill="#3B2418" />
-      <circle cx="18" cy="14" r="2.3" fill="#E87A33" />
-    </svg>
+      className="shrink-0 rounded-[6px] object-cover"
+    />
+  );
+}
+
+export function BrandWordmark({
+  width = 220,
+  tone = "dark",
+  className = "",
+}: {
+  width?: number;
+  tone?: "dark" | "light";
+  className?: string;
+}) {
+  return (
+    <img
+      src={tone === "light" ? "/brand/ecolearn-wordmark-light.png" : "/brand/ecolearn-wordmark.png"}
+      alt="EcoLearn AI — Learn. Measure. Improve."
+      width={width}
+      className={`h-auto max-w-full object-contain ${tone === "light" ? "mix-blend-multiply" : ""} ${className}`}
+    />
   );
 }
 

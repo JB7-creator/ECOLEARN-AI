@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { AuthProvider, ROLE_LABELS, useAuth } from "./auth/AuthContext";
 import type { UserRole } from "./api/client";
-import { BrandMark, StatusPill } from "./components/ui";
+import { BrandWordmark, StatusPill } from "./components/ui";
 import { AuthEntry } from "./features/AuthEntry";
 import {
   ChallengesModule,
@@ -140,12 +140,9 @@ function WorkspaceShell() {
     <div className="flex min-h-screen bg-[#0C241B] text-[#EDF3EF]">
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#2B624A] bg-[#0C241B] lg:flex">
         <div>
-          <div className="flex items-center gap-3 border-b border-[#2B624A] px-5 py-5">
-            <BrandMark size={34} />
-            <div className="min-w-0">
-              <p className="truncate font-display text-base font-bold text-white">EcoLearn AI</p>
-              <p className="truncate text-xs text-[#B7CBC0]">MNUC Campus</p>
-            </div>
+          <div className="flex flex-col items-start gap-2 border-b border-[#2B624A] px-4 py-5">
+            <BrandWordmark width={200} />
+            <p className="pl-1 text-xs text-[#B7CBC0]">MNUC Campus</p>
           </div>
           <nav aria-label={`${ROLE_LABELS[user.role]} navigation`} className="space-y-1.5 p-3">
             {navButtons()}
@@ -181,10 +178,7 @@ function WorkspaceShell() {
           <div className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between border-r border-[#2B624A] bg-[#0C241B] p-4">
             <div>
               <div className="flex items-center justify-between border-b border-[#2B624A] pb-4">
-                <div className="flex items-center gap-2.5">
-                  <BrandMark size={28} />
-                  <span className="font-display text-base font-bold text-white">EcoLearn AI</span>
-                </div>
+                <BrandWordmark width={178} />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
