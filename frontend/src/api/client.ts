@@ -61,6 +61,18 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL as string | undefined
 )?.replace(/\/+$/, "") || "http://localhost:8000";
 
+/** Error carrying the HTTP status so callers can distinguish
+ *  401 (session invalid) from 403 (role not permitted) from 5xx (server down). */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -87,11 +99,22 @@ export async function apiRequest<T>(
     } catch {
       // Keep HTTP fallback message
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   return (await res.json()) as T;
 }
 
 export function fetchHealth(): Promise<HealthResponse> {
   return apiRequest<HealthResponse>("/api/health");
+}
+
+/** Institutional sustainability dashboard. Backend enforces MANAGEMENT/ADMIN
+ *  only (HTTP 403 otherwise) and returns null values — never fabricated zeros —
+ *  for indicators without verified records. */
+export function fetchDashboard(
+  token: string,
+  includeSynthetic: boolean = false
+): Promise<DashboardResponse> {
+  const query = includeSynthetic ? "?include_synthetic=true" : "";
+  return apiRequest<DashboardResponse>(`/api/analytics/dashboard${query}`, {}, token);
 }
