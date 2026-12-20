@@ -37,6 +37,21 @@ export function WasteModule() {
         <StatusPill tone="burnt" label="CV weights unavailable (503 honest mode)" />
       </div>
 
+      <figure className="relative isolate overflow-hidden rounded-[8px] border border-[#2B624A] bg-[#143628]">
+        <img
+          src="/images/waste-recovery.jpg"
+          alt=""
+          aria-hidden="true"
+          className="h-36 w-full object-cover sm:h-44"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0C241B]/90 via-[#0C241B]/55 to-transparent" />
+        <figcaption className="absolute inset-y-0 left-0 flex max-w-xl flex-col justify-center px-5 py-4 sm:px-7">
+          <span className="text-xs font-semibold text-[#F6B384]">Campus waste workflow</span>
+          <span className="mt-1 font-display text-lg font-bold text-white sm:text-xl">Sort carefully. Verify recovery separately.</span>
+          <span className="mt-1.5 text-xs text-[#D3E1D8]">Illustrative photo only; confirm actual MNUC bin labels before operational use.</span>
+        </figcaption>
+      </figure>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <section className="rounded-[8px] border border-[#E5884A] bg-gradient-to-br from-[#B84E10] to-[#9E3F0B] p-5 lg:col-span-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">

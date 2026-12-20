@@ -247,7 +247,7 @@ export function DashboardModule({
             onChange={onToggleSynthetic}
             className="accent-[#E87A33]"
           />
-          <span>Include simulated demo data</span>
+          <span>Show simulated-data notice</span>
         </label>
       </div>
 
