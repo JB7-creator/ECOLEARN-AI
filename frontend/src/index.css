@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* 50% Deep Forest Green (Dominant) */
+  --color-forest-abyss: #0c241b;
+  --color-canopy-surface: #143628;
+  --color-canopy-deep: #1b4332;
+  --color-canopy-border: #2b624a;
+
+  /* 20% Roasted Coffee Brown (Grounded Evidence) */
+  --color-espresso-roast: #3b2418;
+  --color-espresso-deep: #29170e;
+  --color-espresso-border: #6b4531;
+
+  /* 30% Burnt Orange (High-Energy Signal & Panels) */
+  --color-burnt-deep: #9e3f0b;
+  --color-burnt-orange: #b84e10;
+  --color-burnt-orange-hover: #cf5e18;
+  --color-burnt-glow: #e87a33;
+
+  /* Accessible Ink */
+  --color-parchment-mist: #edf3ef;
+  --color-lichen-muted: #b7cbc0;
+  --color-coffee-cream: #eadbd0;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-forest-abyss);
+    color: var(--color-parchment-mist);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-forest-abyss);
+    background-image:
+      radial-gradient(58rem 36rem at 12% 0%, rgba(27, 67, 50, 0.85), transparent 64%),
+      radial-gradient(46rem 32rem at 92% 90%, rgba(184, 78, 16, 0.24), transparent 62%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-burnt-glow);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom slider matching 50/30/20 Forest + Burnt Orange palette */
+input[type="range"].brand-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-forest-abyss);
+  border: 1px solid var(--color-canopy-border);
+}
+
+input[type="range"].brand-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--color-burnt-glow);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--color-burnt-deep);
+  cursor: pointer;
+}
+
+input[type="range"].brand-slider::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--color-burnt-glow);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--color-burnt-deep);
+  cursor: pointer;
+}
+
+.canopy-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+}

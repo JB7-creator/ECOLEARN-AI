@@ -1,0 +1,46 @@
+# EcoLearn AI Backend Dependencies (Python 3.11 / 3.12)
+# Install CPU-only PyTorch first to avoid multi-GB CUDA downloads:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+# Then install the rest:
+#   pip install -r backend/requirements.txt
+
+# Web framework & config
+fastapi>=0.115.0,<1.0
+uvicorn[standard]>=0.30.0,<1.0
+pydantic>=2.7.0,<3.0
+pydantic-settings>=2.3.0,<3.0
+python-dotenv>=1.0.1,<2.0
+python-multipart>=0.0.9,<1.0
+
+# Database & migrations (Supabase PostgreSQL 16+ / local PG via psycopg v3)
+SQLAlchemy>=2.0.30,<3.0
+alembic>=1.13.2,<2.0
+psycopg[binary]>=3.2.0,<4.0
+
+# Auth (OIDC/JWKS RS256/ES256 + HS256 JWT verification)
+PyJWT[crypto]>=2.9.0,<3.0
+cryptography>=42.0.0
+
+# Dual-tier private storage (ADR-002)
+cloudinary>=1.41.0,<2.0
+boto3>=1.35.0,<2.0
+Pillow>=10.4.0,<14.0
+
+# Task-routed multi-provider AI gateway (OpenAI-compatible REST)
+openai>=1.50.0,<4.0
+httpx>=0.27.0,<1.0
+
+# Core ML & forecasting (evaluated models)
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+statsforecast>=1.7.0,<3.0
+xgboost>=2.1.0
+shap>=0.46.0
+# torch & torchvision installed from PyTorch CPU index (see header comment)
+
+# Observability (GitHub Student Pack: Sentry Student Tier)
+sentry-sdk[fastapi]>=2.14.0,<3.0
+
+# Testing
+pytest>=8.3.0,<9.0

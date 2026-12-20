@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%231B4332' stroke='%23E0702B'/%3E%3Cpath d='M9 24.5L18 9L27 24.5H9Z' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='14' r='2.4' fill='%23E0702B'/%3E%3C/svg%3E"
+    />
+    <title>EcoLearn AI — Interactive System Simulation</title>
+    <style>
+      :root {
+        /* 50% Deep Forest Green (Dominant) */
+        --forest-abyss: #0c241b;
+        --forest-deep: #143628;
+        --forest-surface: #1b4332;
+        --forest-border: #2b624a;
+
+        /* 30% Burnt Orange (High-Energy Signal & Anchor Panels) */
+        --burnt-deep: #9e3f0b;
+        --burnt: #b84e10;
+        --burnt-bright: #cf5e18;
+        --burnt-glow: #e87a33;
+        --burnt-border: #e5884a;
+
+        /* 20% Roasted Coffee Brown (Grounded Richness & Evidence) */
+        --coffee-deep: #29170e;
+        --coffee: #3b2418;
+        --coffee-mid: #4f3122;
+        --coffee-border: #6b4531;
+        --coffee-cream: #eadbd0;
+
+        --white: #ffffff;
+        --mist: #edf3ef;
+        --sage-muted: #b7cbc0;
+
+        --display: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--forest-abyss);
+        color: var(--mist);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--forest-abyss);
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--display);
+        letter-spacing: -0.025em;
+        margin: 0;
+        color: var(--white);
+      }
+
+      p { margin: 0; }
+      .tabular { font-variant-numeric: tabular-nums; }
+
+      .container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* 20% Roasted Coffee Top Banner */
+      .sim-banner {
+        background: var(--coffee-deep);
+        border-bottom: 1px solid var(--burnt-glow);
+        color: var(--coffee-cream);
+        font-size: 12.5px;
+        padding: 9px 16px;
+        text-align: center;
+      }
+      .sim-banner strong { color: var(--white); }
+      .sim-banner code {
+        color: #f6b384;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+      }
+
+      /* Sticky Deep Forest Header */
+      header.topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(12, 36, 27, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--forest-border);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 66px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--white);
+      }
+      .brand-title { font-family: var(--display); font-size: 17px; font-weight: 700; line-height: 1.15; }
+      .brand-sub { font-size: 11.5px; color: var(--sage-muted); }
+
+      nav.topnav { display: flex; align-items: center; gap: 6px; }
+      nav.topnav a {
+        color: var(--mist);
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 7px 12px;
+        border-radius: 5px;
+        transition: background 0.15s, color 0.15s;
+      }
+      nav.topnav a:hover { background: var(--forest-surface); color: var(--white); }
+
+      .btn {
+        font-family: var(--sans);
+        font-size: 13.5px;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 11px 19px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, transform 0.12s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-orange {
+        background: var(--burnt);
+        color: var(--white);
+        border-color: var(--burnt-border);
+      }
+      .btn-orange:hover { background: var(--burnt-bright); }
+
+      .btn-coffee {
+        background: var(--coffee);
+        color: var(--white);
+        border-color: var(--coffee-border);
+      }
+      .btn-coffee:hover { background: var(--coffee-mid); border-color: var(--burnt-glow); }
+
+      .btn-forest {
+        background: var(--forest-abyss);
+        color: var(--white);
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+      .btn-forest:hover { background: var(--forest-surface); border-color: var(--white); }
+
+      /* Hero — 50% Deep Forest canvas + Burnt Orange Focal Card + Roasted Coffee Pillars */
+      .hero {
+        position: relative;
+        background:
+          radial-gradient(56rem 34rem at 15% 10%, rgba(27, 67, 50, 0.9), transparent 65%),
+          radial-gradient(40rem 30rem at 92% 75%, rgba(184, 78, 16, 0.28), transparent 62%),
+          var(--forest-abyss);
+        padding: 54px 0 62px;
+        border-bottom: 2px solid var(--burnt-glow);
+        overflow: hidden;
+      }
+
+      .hero-grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+        background-size: 42px 42px;
+        pointer-events: none;
+      }
+
+      .hero-layout {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.04fr 0.96fr;
+        gap: 42px;
+        align-items: center;
+      }
+
+      .hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(184, 78, 16, 0.22);
+        border: 1px solid var(--burnt-glow);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #ffbe91;
+        margin-bottom: 18px;
+      }
+      .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--burnt-glow);
+        box-shadow: 0 0 0 4px rgba(232, 122, 51, 0.25);
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(0.86); opacity: 0.6; }
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 4.4vw, 3.65rem);
+        font-weight: 700;
+        line-height: 1.04;
+      }
+
+      .hero-lead {
+        margin-top: 18px;
+        font-size: 16px;
+        line-height: 1.62;
+        color: var(--mist);
+        max-width: 575px;
+      }
+
+      .hero-actions {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      /* 20% Roasted Coffee Pillars */
+      .hero-pillars {
+        margin-top: 32px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border: 1px solid var(--coffee-border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--coffee);
+      }
+      .pillar { padding: 15px; border-right: 1px solid var(--coffee-border); }
+      .pillar:last-child { border-right: none; }
+      .pillar-label { font-size: 11px; font-weight: 600; color: #f6b384; }
+      .pillar-title { font-family: var(--display); font-size: 16px; font-weight: 700; color: var(--white); margin-top: 3px; }
+      .pillar-desc { font-size: 12px; color: var(--coffee-cream); margin-top: 4px; line-height: 1.4; }
+
+      /* Eye-Catching 30% Burnt Orange Observatory Showcase */
+      .console-frame {
+        background: var(--burnt);
+        border: 1px solid var(--burnt-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 26px 56px -24px rgba(0, 0, 0, 0.55);
+      }
+      .console-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 18px;
+        background: var(--burnt-deep);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .console-title { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--white); }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 4px;
+        font-size: 11.5px;
+        font-weight: 600;
+        border: 1px solid;
+      }
+      .pill-forest { background: var(--forest-deep); border-color: var(--forest-border); color: var(--white); }
+      .pill-orange { background: var(--burnt); border-color: var(--burnt-border); color: var(--white); }
+      .pill-coffee { background: var(--coffee); border-color: var(--coffee-border); color: var(--coffee-cream); }
+      .pill-dark { background: rgba(12, 36, 27, 0.85); border-color: rgba(255, 255, 255, 0.3); color: var(--white); }
+
+      .console-body { padding: 18px; display: grid; gap: 14px; }
+
+      .role-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+      .console-frame .role-chip {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        background: rgba(12, 36, 27, 0.26);
+        color: var(--white);
+        cursor: pointer;
+      }
+      .console-frame .role-chip.active {
+        background: var(--forest-abyss);
+        border-color: var(--white);
+        color: var(--white);
+      }
+
+      .mini-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .mini-kpi {
+        background: var(--forest-abyss);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 7px;
+        padding: 12px 14px;
+      }
+      .mini-kpi-label { font-size: 11.5px; color: var(--sage-muted); }
+      .mini-kpi-val { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--white); margin-top: 3px; }
+      .mini-kpi-note { font-size: 11px; color: #f6b384; margin-top: 2px; }
+
+      .mini-chart-box {
+        background: var(--forest-abyss);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 7px;
+        padding: 12px 14px;
+      }
+      .mini-chart-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px 12px;
+        font-size: 12px;
+        margin-bottom: 8px;
+      }
+
+      .console-foot {
+        background: var(--coffee-deep);
+        padding: 10px 18px;
+        font-size: 11.5px;
+        color: var(--coffee-cream);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      /* 30% Burnt Orange Interactive Workspace Band */
+      section.workspace-band {
+        background:
+          linear-gradient(160deg, #b84e10 0%, #9e3f0b 100%);
+        padding: 58px 0 64px;
+        border-bottom: 2px solid var(--coffee-border);
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+      .section-head h2 { font-size: clamp(1.65rem, 2.9vw, 2.2rem); font-weight: 700; color: var(--white); }
+      .section-head p { margin-top: 6px; font-size: 14.5px; color: #fff0e5; max-width: 660px; line-height: 1.55; }
+
+      .tab-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .tab-btn {
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 14px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.36);
+        background: rgba(12, 36, 27, 0.32);
+        color: var(--white);
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .tab-btn:hover { background: rgba(12, 36, 27, 0.6); }
+      .tab-btn.active {
+        background: var(--forest-abyss);
+        border-color: var(--white);
+        color: var(--white);
+      }
+
+      .panel-grid {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .card-forest {
+        background: var(--forest-deep);
+        border: 1px solid var(--forest-border);
+        border-radius: 10px;
+        padding: 22px;
+        box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.45);
+      }
+      .card-coffee {
+        background: var(--coffee);
+        border: 1px solid var(--coffee-border);
+        border-radius: 10px;
+        padding: 22px;
+        box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.45);
+      }
+      .card-orange {
+        background: var(--burnt);
+        border: 1px solid var(--burnt-border);
+        border-radius: 10px;
+        padding: 22px;
+      }
+
+      .muted { color: var(--sage-muted); font-size: 13px; line-height: 1.55; }
+      .cream { color: var(--coffee-cream); font-size: 13px; line-height: 1.55; }
+      .hidden { display: none !important; }
+
+      code.inline {
+        color: #ffcaa5;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-size: 12px;
+      }
+
+      .sample-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .sample-item {
+        text-align: left;
+        background: var(--forest-abyss);
+        border: 1px solid var(--forest-border);
+        border-radius: 6px;
+        padding: 12px;
+        color: var(--white);
+        cursor: pointer;
+        font-family: var(--sans);
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .sample-item:hover { border-color: var(--burnt-glow); }
+      .sample-item.active {
+        border-color: var(--burnt-glow);
+        background: var(--burnt-deep);
+      }
+      .sample-item strong { display: block; font-size: 13px; margin-bottom: 4px; }
+      .sample-item span { font-size: 11.5px; color: var(--sage-muted); }
+      .sample-item.active span { color: #ffe3d1; }
+
+      .meter-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--coffee-deep);
+        border: 1px solid var(--coffee-border);
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .meter-fill { height: 100%; background: var(--burnt-glow); transition: width 0.25s ease; }
+
+      .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+      label.field { display: block; font-size: 12px; color: var(--sage-muted); font-weight: 500; }
+      label.field input[type="number"],
+      label.field select {
+        width: 100%;
+        margin-top: 5px;
+        padding: 8px 10px;
+        border-radius: 5px;
+        border: 1px solid var(--forest-border);
+        background: var(--forest-abyss);
+        color: var(--white);
+        font-family: var(--sans);
+        font-size: 13.5px;
+      }
+      input[type="range"].brand-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        margin-top: 10px;
+        border: 1px solid var(--forest-border);
+      }
+      input[type="range"].brand-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--burnt-glow);
+        border: 2px solid var(--white);
+        cursor: pointer;
+      }
+
+      .bar-row { display: grid; grid-template-columns: 92px 1fr 78px; align-items: center; gap: 10px; font-size: 12.5px; margin-top: 10px; }
+      .bar-track { height: 18px; background: var(--coffee-deep); border: 1px solid var(--coffee-border); border-radius: 4px; overflow: hidden; }
+      .bar-fill { height: 100%; transition: width 0.25s ease; }
+
+      .list-rows {
+        margin-top: 12px;
+        border: 1px solid var(--forest-border);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--forest-abyss);
+      }
+      .card-coffee .list-rows { border-color: var(--coffee-border); background: var(--coffee-deep); }
+      .list-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--forest-border);
+        font-size: 13px;
+      }
+      .card-coffee .list-row { border-bottom-color: var(--coffee-border); }
+      .list-row:last-child { border-bottom: none; }
+
+      .tier-btn {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 5px;
+        border: 1px solid var(--forest-border);
+        background: var(--forest-abyss);
+        color: var(--sage-muted);
+        cursor: pointer;
+      }
+      .tier-btn.active { background: var(--burnt); border-color: var(--burnt-border); color: var(--white); }
+
+      .notice {
+        margin-top: 12px;
+        padding: 10px 14px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        border: 1px solid var(--burnt-glow);
+        background: var(--coffee-deep);
+        color: var(--coffee-cream);
+      }
+
+      /* Architecture Section — 50% Forest Base featuring 1 Forest, 1 Burnt Orange, 1 Roasted Coffee */
+      section.arch-band {
+        background: var(--forest-abyss);
+        padding: 58px 0;
+        border-bottom: 1px solid var(--forest-border);
+      }
+      .arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+      footer {
+        background: var(--coffee-deep);
+        border-top: 2px solid var(--coffee-border);
+        padding: 30px 0 42px;
+        color: var(--coffee-cream);
+        font-size: 12.5px;
+      }
+      .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+
+      @media (max-width: 960px) {
+        .hero-layout, .panel-grid, .arch-grid { grid-template-columns: 1fr; }
+        nav.topnav { display: none; }
+      }
+      @media (max-width: 600px) {
+        .container { padding: 0 16px; }
+        .hero { padding: 36px 0 44px; }
+        .hero-pillars, .mini-kpis, .form-grid, .sample-grid { grid-template-columns: 1fr; }
+        .pillar { border-right: none; border-bottom: 1px solid var(--coffee-border); }
+        .pillar:last-child { border-bottom: none; }
+        .bar-row { grid-template-columns: 78px 1fr 70px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse-dot { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sim-banner" role="status">
+      <strong>Interactive visual simulation.</strong> All figures are <code>synthetic_demo</code>
+      mock values — never real Mama Ngina University College measurements.
+    </div>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#1B4332" stroke="#E87A33" stroke-width="1.2" />
+            <path d="M9 24.5L18 9L27 24.5H9Z" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round" />
+            <path d="M18 9V24.5" stroke="#EADBD0" stroke-width="1.4" />
+            <path d="M13.5 24.5L18 17L22.5 24.5" fill="#3B2418" />
+            <circle cx="18" cy="14" r="2.3" fill="#E87A33" />
+          </svg>
+          <div>
+            <div class="brand-title">EcoLearn AI</div>
+            <div class="brand-sub">Mama Ngina University College</div>
+          </div>
+        </a>
+
+        <nav class="topnav" aria-label="Page sections">
+          <a href="#workspace">Interactive modules</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#integrity">Honesty rules</a>
+        </nav>
+
+        <a href="#workspace" class="btn btn-orange">Explore demo</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- 50% DEEP FOREST HERO + 30% BURNT ORANGE CONSOLE + 20% ROASTED COFFEE PILLARS -->
+      <section class="hero">
+        <div class="hero-grid-bg" aria-hidden="true"></div>
+        <div class="container hero-layout">
+          <div>
+            <div class="hero-kicker">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>ESD World Conference 2027 · Nairobi Showcase</span>
+            </div>
+            <h1>Sustainability telemetry built for honest campus decisions.</h1>
+            <p class="hero-lead">
+              One connected university platform uniting approved sustainability education, evaluated
+              waste sorting, water and electricity anomaly alerts, deterministic carbon accounting,
+              and staff-verified participation records.
+            </p>
+            <div class="hero-actions">
+              <a href="#workspace" class="btn btn-orange">Launch module simulator</a>
+              <a href="#architecture" class="btn btn-coffee">View architecture</a>
+            </div>
+
+            <div class="hero-pillars">
+              <div class="pillar">
+                <div class="pillar-label">Pillar one</div>
+                <div class="pillar-title">Learn</div>
+                <div class="pillar-desc">Cited lessons &amp; Postgres-grounded assistant.</div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-label">Pillar two</div>
+                <div class="pillar-title">Act</div>
+                <div class="pillar-desc">Sorting separated from verified recovery.</div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-label">Pillar three</div>
+                <div class="pillar-title">Measure</div>
+                <div class="pillar-desc">Traceable KPIs where missing data stays blank.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-frame" aria-label="Simulated campus observatory">
+            <div class="console-head">
+              <div class="console-title">Campus observatory</div>
+              <span class="pill pill-dark">synthetic_demo</span>
+            </div>
+            <div class="console-body">
+              <div class="role-bar" id="hero-roles" role="tablist" aria-label="Preview role">
+                <button type="button" class="role-chip active" data-role="management">Management</button>
+                <button type="button" class="role-chip" data-role="student">Student</button>
+                <button type="button" class="role-chip" data-role="waste_staff">Waste staff</button>
+                <button type="button" class="role-chip" data-role="facilities_staff">Facilities</button>
+              </div>
+              <div class="mini-kpis" id="hero-kpis"></div>
+              <div class="mini-chart-box">
+                <div class="mini-chart-head">
+                  <span style="color:#ffffff; font-weight:600;" id="hero-chart-title">
+                    Simulated water demand &amp; AutoETS 95% band
+                  </span>
+                  <span style="color:#f6b384; font-size:11px;">1 spike flagged</span>
+                </div>
+                <svg viewBox="0 0 420 120" width="100%" height="120" role="img" aria-label="Simulated consumption chart">
+                  <polygon
+                    points="12,86 46,82 80,76 114,80 148,74 182,78 216,72 250,76 284,70 318,74 352,68 386,70 408,68 408,34 386,36 352,34 318,40 284,36 250,42 216,38 182,44 148,40 114,46 80,42 46,48 12,52"
+                    fill="rgba(79, 163, 124, 0.3)"
+                  />
+                  <line x1="12" y1="30" x2="408" y2="30" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 4" />
+                  <line x1="12" y1="62" x2="408" y2="62" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 4" />
+                  <line x1="12" y1="94" x2="408" y2="94" stroke="rgba(255,255,255,0.22)" />
+                  <polyline
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"
+                    points="12,72 46,66 80,58 114,64 148,55 182,61 216,52 250,59 284,54 318,22 352,51 386,54 408,49"
+                  />
+                  <circle cx="318" cy="22" r="5" fill="#E87A33" stroke="#0C241B" stroke-width="2" />
+                  <circle cx="318" cy="22" r="10" fill="none" stroke="rgba(232,122,51,0.55)" stroke-width="1.5" />
+                  <text x="275" y="14" fill="#ffbe91" font-size="10" font-family="sans-serif">open_investigation</text>
+                </svg>
+              </div>
+            </div>
+            <div class="console-foot">
+              <span id="hero-access-note">Role view: Management (full dashboard &amp; safe CSV export)</span>
+              <span>Africa/Nairobi</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 30% BURNT ORANGE INTERACTIVE WORKSPACE BAND -->
+      <section class="workspace-band" id="workspace">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Interactive workspace preview</h2>
+              <p>
+                Explore all six connected modules to experience how students, educators, staff, and
+                institutional leadership work together on one evidence-driven platform.
+              </p>
+            </div>
+            <span class="pill pill-dark">Client-side simulation</span>
+          </div>
+
+          <div class="tab-strip" role="tablist" aria-label="Module simulator tabs">
+            <button type="button" class="tab-btn active" data-tab="waste">M2 · Waste sorting</button>
+            <button type="button" class="tab-btn" data-tab="carbon">M4 · Carbon calculator</button>
+            <button type="button" class="tab-btn" data-tab="resources">M3 · Water &amp; power</button>
+            <button type="button" class="tab-btn" data-tab="education">M1 · Grounded assistant</button>
+            <button type="button" class="tab-btn" data-tab="challenges">M5 · Green challenges</button>
+          </div>
+
+          <div class="tab-panel panel-grid" id="tab-waste">
+            <div class="card-forest">
+              <h3>Select a sample campus waste item</h3>
+              <p class="muted" style="margin-top:6px;">
+                Simulates our fine-tuned <code class="inline">MobileNetV3-Small</code> output, top-2
+                margin uncertainty check, and configurable MNUC bin rules.
+              </p>
+              <div class="sample-grid" id="waste-samples"></div>
+            </div>
+            <div class="card-coffee" id="waste-result"></div>
+          </div>
+
+          <div class="tab-panel panel-grid hidden" id="tab-carbon">
+            <div class="card-forest">
+              <h3>Deterministic carbon inputs</h3>
+              <p class="muted" style="margin-top:6px;">
+                Mirrors backend <code class="inline">ecolearn-carbon-v1.0</code>. Adjust any slider
+                or number to see instant breakdown and reduction focus.
+              </p>
+              <div class="form-grid">
+                <label class="field">Period (days)
+                  <input type="number" id="c-days" min="1" max="366" value="30" />
+                </label>
+                <label class="field">Daily commute (km)
+                  <input type="number" id="c-km" min="0" value="10" />
+                </label>
+                <label class="field" style="grid-column: span 2;">Transport mode
+                  <select id="c-mode">
+                    <option value="0.105">Public bus / matatu (0.105 kg CO2e/km)</option>
+                    <option value="0.171">Petrol car (0.171 kg CO2e/km)</option>
+                    <option value="0.113">Motorcycle / boda (0.113 kg CO2e/km)</option>
+                    <option value="0">Walking / bicycle (0.000 kg CO2e/km)</option>
+                  </select>
+                </label>
+                <label class="field">Electricity (kWh)
+                  <input type="number" id="c-kwh" min="0" value="120" />
+                </label>
+                <label class="field">Waste generated (kg)
+                  <input type="number" id="c-waste" min="0" value="20" />
+                </label>
+              </div>
+              <label class="field" style="margin-top:14px;">
+                Diverted / recycled fraction: <strong id="c-rec-lbl" style="color:#fff" class="tabular">40%</strong>
+                <input type="range" id="c-rec" class="brand-slider" min="0" max="100" value="40" />
+              </label>
+            </div>
+            <div class="card-coffee">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                <div>
+                  <div class="cream" style="font-size:12px;">Estimated footprint (simulated)</div>
+                  <div id="c-total" class="tabular" style="font-family:var(--display); font-size:36px; font-weight:700; color:#fff; margin-top:2px;">43.51 kg CO2e</div>
+                </div>
+                <span class="pill pill-orange" id="c-largest">Largest: Transport</span>
+              </div>
+              <div id="c-bars" style="margin-top:16px;"></div>
+              <div class="notice" id="c-rec-note"></div>
+            </div>
+          </div>
+
+          <div class="tab-panel panel-grid hidden" id="tab-resources">
+            <div class="card-forest">
+              <h3>History-tiered intelligence (Nixtla statsforecast + XGBoost)</h3>
+              <p class="muted" style="margin-top:6px;">
+                Switch history length to see how EcoLearn AI refuses to invent fake curves when a
+                meter lacks data.
+              </p>
+              <div class="role-bar" style="margin-top:14px;" id="res-tiers">
+                <button type="button" class="tier-btn" data-tier="short">&lt; 14 days</button>
+                <button type="button" class="tier-btn active" data-tier="mid">14–59 days (AutoETS)</button>
+                <button type="button" class="tier-btn" data-tier="long">≥ 60 days (XGBoost + SHAP)</button>
+              </div>
+              <div id="res-view" style="margin-top:16px;"></div>
+            </div>
+            <div class="card-coffee">
+              <h3>Open investigation alert</h3>
+              <p class="cream" style="margin-top:6px;">
+                Spikes open an <code class="inline">open_investigation</code> ticket for facilities
+                staff — never auto-labeled as a confirmed leak.
+              </p>
+              <div class="list-rows">
+                <div class="list-row">
+                  <div>
+                    <strong style="color:#fff">WTR-HOSTEL-A · 2026-12-10</strong>
+                    <div class="cream">Observed 18.4 m³ vs median 9.8 m³ (upper 95%: 14.9 m³)</div>
+                  </div>
+                  <span class="pill pill-orange">open_investigation</span>
+                </div>
+                <div class="list-row">
+                  <div>
+                    <strong style="color:#fff">ELEC-LAB-CIT · 2026-12-08</strong>
+                    <div class="cream">Reviewed by facilities: weekend lab cooling schedule</div>
+                  </div>
+                  <span class="pill pill-forest">false_positive</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel panel-grid hidden" id="tab-education">
+            <div class="card-forest">
+              <h3>Try the grounded sustainability assistant</h3>
+              <p class="muted" style="margin-top:6px;">
+                Queries Postgres <code class="inline">tsvector</code> approved lessons first, then
+                routes through Gemini / OpenRouter / Groq (or extractive fallback).
+              </p>
+              <div class="sample-grid" style="grid-template-columns: 1fr;" id="edu-prompts"></div>
+            </div>
+            <div class="card-coffee" id="edu-response"></div>
+          </div>
+
+          <div class="tab-panel panel-grid hidden" id="tab-challenges">
+            <div class="card-forest">
+              <h3>Verification queue (simulated)</h3>
+              <p class="muted" style="margin-top:6px;">
+                Click <strong>Verify own entry</strong> vs. approving another student's entry to
+                test our universal no-self-verify rule.
+              </p>
+              <div class="list-rows">
+                <div class="list-row">
+                  <div>
+                    <strong style="color:#fff">Waste staff (You) · Plastics Sorting Drive</strong>
+                    <div class="muted">Status: self_reported · 0 points awarded</div>
+                  </div>
+                  <button type="button" class="btn btn-coffee" id="btn-self-verify">Verify own entry</button>
+                </div>
+                <div class="list-row">
+                  <div>
+                    <strong style="color:#fff">Student Amina · Plastics Sorting Drive</strong>
+                    <div class="muted" id="amina-status">Status: self_reported · 0 points awarded</div>
+                  </div>
+                  <button type="button" class="btn btn-orange" id="btn-peer-verify">Approve (+50 pts)</button>
+                </div>
+              </div>
+              <div id="challenge-msg" class="notice hidden"></div>
+            </div>
+            <div class="card-coffee">
+              <h3>Verified points leaderboard</h3>
+              <p class="cream" style="margin-top:6px;">
+                Counts verified ledger rows only — <code class="inline">UNIQUE(source_type, source_id, user_id)</code>
+                prevents double-awarding.
+              </p>
+              <div class="list-rows" id="sim-leaderboard"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE — SHOWCASING ALL 3 SIGNATURE SURFACES -->
+      <section class="arch-band" id="architecture">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Production architecture underneath this UI</h2>
+              <p style="color:var(--sage-muted);">
+                Three-tier modular monolith with multi-provider identity, split private storage,
+                and specialized AI routing.
+              </p>
+            </div>
+          </div>
+
+          <div class="arch-grid">
+            <div class="card-forest">
+              <h3>Multi-provider auth &amp; RBAC</h3>
+              <p class="muted" style="margin-top:8px;">
+                Supabase Auth supports Email, Google, Microsoft (campus Entra ID), and GitHub behind
+                standard JWKS verification. FastAPI always reloads <code class="inline">role</code>
+                and <code class="inline">is_active</code> from PostgreSQL on every request.
+              </p>
+            </div>
+            <div class="card-orange">
+              <h3>Task-routed AI + evaluated ML</h3>
+              <p style="margin-top:8px; font-size:13px; line-height:1.55; color:#fff5ed;">
+                Primary sorting uses evaluated <code class="inline">MobileNetV3-Small</code>;
+                utilities use <code class="inline">statsforecast</code> +
+                <code class="inline">XGBoost</code>; carbon uses pure Python. LLMs handle grounded
+                explanations only with automatic failover.
+              </p>
+            </div>
+            <div class="card-coffee">
+              <h3>Dual-tier private storage</h3>
+              <p class="cream" style="margin-top:8px;">
+                Waste photos route to Cloudinary (<code class="inline">authenticated</code> signed
+                URLs, EXIF/GPS stripped first). Recovery PDFs, receipts, and CSV reports route to
+                Cloudflare R2 (private S3 bucket, $0 egress).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="arch-band" id="integrity" style="border-bottom:none; padding-top:0;">
+        <div class="container">
+          <div class="card-coffee" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:20px; border-color:var(--burnt-glow);">
+            <div style="max-width:720px;">
+              <h3>Four non-negotiable honesty guarantees</h3>
+              <p class="cream" style="margin-top:8px; font-size:13.5px;">
+                1. Classified as recyclable ≠ actually recycled without evidence. &nbsp;
+                2. Meter anomaly = indicator for investigation, not automatic proof of a leak. &nbsp;
+                3. Self-reported participation ≠ verified points. &nbsp;
+                4. Missing dashboard KPI = <strong style="color:#ffbe91;">No data</strong>, never silent <strong style="color:#ffbe91;">0</strong>.
+              </p>
+            </div>
+            <a href="#top" class="btn btn-orange">Back to top</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <span>EcoLearn AI · Mama Ngina University College · ESD World Conference 2027</span>
+        <span>Department of Computing &amp; Information Technology · Kenya</span>
+      </div>
+    </footer>
+
+    <script>
+      const ROLE_DATA = {
+        management: {
+          note: "Role view: Management (full dashboard & formula-safe CSV export)",
+          chartTitle: "Simulated water demand & AutoETS 95% band",
+          kpis: [
+            { label: "Verified recovery", val: "418.5 kg", note: "evidence attached (demo)" },
+            { label: "Waste items scanned", val: "1,284", note: "advisory ≠ recycled" },
+            { label: "Carbon estimate", val: "3.42 t", note: "deterministic CO2e" },
+            { label: "Open alerts", val: "2", note: "indicators to inspect" },
+          ],
+        },
+        student: {
+          note: "Role view: Student (personal owner-scoped data, self-report only)",
+          chartTitle: "Simulated personal learning & footprint pace",
+          kpis: [
+            { label: "Lessons completed", val: "6 / 7", note: "1 recommended pathway" },
+            { label: "Latest quiz score", val: "85%", note: "+20% post-test gain" },
+            { label: "My carbon footprint", val: "43.5 kg", note: "monthly estimate" },
+            { label: "Verified points", val: "150 pts", note: "50 pending review" },
+          ],
+        },
+        waste_staff: {
+          note: "Role view: Waste staff (collections, evidence uploads, waste verify queue)",
+          chartTitle: "Simulated weekly recovery vs. collected mass",
+          kpis: [
+            { label: "Logged collections", val: "612 kg", note: "across 3 buildings" },
+            { label: "Verified recovery", val: "418.5 kg", note: "receipts stored in R2" },
+            { label: "Pending proof", val: "3 lots", note: "blocked until uploaded" },
+            { label: "Verify queue", val: "4 entries", note: "no self-verify allowed" },
+          ],
+        },
+        facilities_staff: {
+          note: "Role view: Facilities staff (meter readings, void/replace, investigations)",
+          chartTitle: "Simulated Hostel A daily water flow (m³)",
+          kpis: [
+            { label: "Active meters", val: "12", note: "water & electricity" },
+            { label: "History coverage", val: "46 days", note: "AutoETS tier active" },
+            { label: "Open alerts", val: "2", note: "awaiting site check" },
+            { label: "Voided corrections", val: "1", note: "audit-logged history" },
+          ],
+        },
+      };
+
+      function renderHeroRole(roleKey) {
+        const d = ROLE_DATA[roleKey];
+        document.getElementById("hero-access-note").textContent = d.note;
+        document.getElementById("hero-chart-title").textContent = d.chartTitle;
+        document.getElementById("hero-kpis").innerHTML = d.kpis
+          .map(
+            (k) => `
+            <div class="mini-kpi">
+              <div class="mini-kpi-label">${k.label}</div>
+              <div class="mini-kpi-val tabular">${k.val}</div>
+              <div class="mini-kpi-note">${k.note}</div>
+            </div>`
+          )
+          .join("");
+      }
+      document.querySelectorAll("#hero-roles .role-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#hero-roles .role-chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderHeroRole(btn.dataset.role);
+        });
+      });
+      renderHeroRole("management");
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+          document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+        });
+      });
+
+      const WASTE_SAMPLES = [
+        {
+          id: "pet", name: "Clean PET Bottle", hint: "Plastic · high confidence",
+          category: "Plastic", conf: 92, margin: 78, review: false,
+          bin: "Blue bin — Clean plastics",
+          action: "Empty, rinse, and flatten. Hand over to authorized plastics recycler.",
+          advisory: null,
+        },
+        {
+          id: "cardboard", name: "Dry Delivery Box", hint: "Cardboard · high confidence",
+          category: "Cardboard", conf: 88, margin: 64, review: false,
+          bin: "Green bin — Flattened cardboard",
+          action: "Remove tape where practical and stack flat inside the paper bay.",
+          advisory: null,
+        },
+        {
+          id: "ewaste", name: "Old Phone Battery", hint: "E-waste · special handling",
+          category: "Electronic waste", conf: 81, margin: 51, review: false,
+          bin: "Designated e-waste drop-off",
+          action: "Never place batteries in general bins. Deliver to IT/facilities NEMA handler.",
+          advisory: null,
+        },
+        {
+          id: "blurry", name: "Greasy Foil Wrapper", hint: "Low margin · human review",
+          category: "Plastic / Metal (uncertain)", conf: 54, margin: 8, review: true,
+          bin: "Human review requested",
+          action: "Contaminated composite packaging cannot be recycled cleanly. Confirm before binning.",
+          advisory: "Advisory multimodal second opinion (Gemini): likely general waste due to oil contamination.",
+        },
+      ];
+
+      function renderWaste(item) {
+        document.getElementById("waste-result").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h3>${item.category}</h3>
+            <span class="pill ${item.review ? "pill-orange" : "pill-forest"}">
+              ${item.review ? "needs_human_review = true" : "Calibrated prediction"}
+            </span>
+          </div>
+          <div style="margin-top:14px; font-size:12.5px; color:var(--coffee-cream);">
+            Confidence: <strong class="tabular" style="color:#fff">${item.conf}%</strong> ·
+            Top-2 margin: <strong class="tabular" style="color:#fff">${item.margin}%</strong>
+            <div class="meter-bar"><div class="meter-fill" style="width:${item.conf}%"></div></div>
+          </div>
+          <div class="list-rows" style="margin-top:16px;">
+            <div class="list-row">
+              <div>
+                <div class="cream" style="font-size:11px;">Configured MNUC bin</div>
+                <strong style="color:#fff">${item.bin}</strong>
+              </div>
+              <span class="pill pill-orange">Simulated</span>
+            </div>
+            <div class="list-row"><div class="cream">${item.action}</div></div>
+          </div>
+          ${item.advisory ? `<div class="notice">${item.advisory}</div>` : ""}
+          <p class="cream" style="margin-top:14px; font-size:11.5px;">
+            Note: Photo classification never adds to recycled weight until waste staff attach recovery evidence.
+          </p>
+        `;
+      }
+      const wsGrid = document.getElementById("waste-samples");
+      WASTE_SAMPLES.forEach((s, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sample-item" + (idx === 0 ? " active" : "");
+        b.innerHTML = `<strong>${s.name}</strong><span>${s.hint}</span>`;
+        b.addEventListener("click", () => {
+          wsGrid.querySelectorAll(".sample-item").forEach((el) => el.classList.remove("active"));
+          b.classList.add("active");
+          renderWaste(s);
+        });
+        wsGrid.appendChild(b);
+      });
+      renderWaste(WASTE_SAMPLES[0]);
+
+      function updateCarbon() {
+        const days = Math.max(1, Number(document.getElementById("c-days").value) || 1);
+        const km = Math.max(0, Number(document.getElementById("c-km").value) || 0);
+        const tf = Number(document.getElementById("c-mode").value);
+        const kwh = Math.max(0, Number(document.getElementById("c-kwh").value) || 0);
+        const waste = Math.max(0, Number(document.getElementById("c-waste").value) || 0);
+        const recPct = Number(document.getElementById("c-rec").value);
+
+        document.getElementById("c-rec-lbl").textContent = recPct + "%";
+        document.getElementById("c-rec").style.background =
+          `linear-gradient(to right, #B84E10 0%, #E87A33 ${recPct}%, #0C241B ${recPct}%, #0C241B 100%)`;
+
+        const transport = km * days * tf;
+        const electricity = kwh * 0.052;
+        const frac = recPct / 100;
+        const wasteEm = waste * ((1 - frac) * 0.467 + frac * 0.021);
+        const total = transport + electricity + wasteEm;
+
+        document.getElementById("c-total").textContent = total.toFixed(2) + " kg CO2e";
+
+        const series = [
+          { label: "Transport", val: transport, color: "#E87A33" },
+          { label: "Electricity", val: electricity, color: "#3B8F6A" },
+          { label: "Waste", val: wasteEm, color: "#B88463" },
+        ];
+        const maxV = Math.max(1, ...series.map((x) => x.val));
+        const largest = [...series].sort((a, b) => b.val - a.val)[0].label;
+        document.getElementById("c-largest").textContent = "Largest: " + largest;
+
+        document.getElementById("c-bars").innerHTML = series
+          .map(
+            (s) => `
+            <div class="bar-row">
+              <strong style="color:#fff">${s.label}</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${(s.val / maxV) * 100}%; background:${s.color};"></div></div>
+              <span class="tabular" style="text-align:right; color:var(--coffee-cream); font-weight:600;">${s.val.toFixed(2)} kg</span>
+            </div>`
+          )
+          .join("");
+
+        const tips = {
+          Transport: "Recommendation: Shift short daily trips to walking, cycling, or higher-occupancy public transit.",
+          Electricity: "Recommendation: Audit idle lab/office equipment during off-peak hours and verify kWh spikes.",
+          Waste: "Recommendation: Increase clean source segregation so less mass reaches landfill (and log proof).",
+        };
+        document.getElementById("c-rec-note").textContent =
+          tips[largest] + " (Starter KE/DEFRA factors — verify primary PDF before publication.)";
+      }
+      ["c-days", "c-km", "c-mode", "c-kwh", "c-waste", "c-rec"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateCarbon);
+      });
+      updateCarbon();
+
+      const RES_TIERS = {
+        short: {
+          pill: "status: insufficient_history",
+          body: "Only 6 daily buckets recorded for this meter. EcoLearn AI displays no forecast line and opens no automated alert until at least 14 days exist.",
+        },
+        mid: {
+          pill: "AutoETS + SeasonalNaive (95% band)",
+          body: "46 daily buckets available. Weekly seasonal cycle (season_length=7) detects abnormal spikes while respecting normal weekend vs. lecture-day swings.",
+        },
+        long: {
+          pill: "XGBoost (.json) + SHAP vs. SeasonalNaive",
+          body: "92 daily buckets available. Temporal-split XGBoost forecasts are promoted ONLY when held-out MAE/RMSE beats SeasonalNaive. SHAP explains key drivers.",
+        },
+      };
+      function renderTier(key) {
+        const t = RES_TIERS[key];
+        document.getElementById("res-view").innerHTML = `
+          <span class="pill pill-coffee">${t.pill}</span>
+          <p class="muted" style="margin-top:12px;">${t.body}</p>
+        `;
+      }
+      document.querySelectorAll("#res-tiers .tier-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#res-tiers .tier-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderTier(btn.dataset.tier);
+        });
+      });
+      renderTier("mid");
+
+      const EDU_QA = [
+        {
+          q: "Why doesn't classifying a bottle count as recycling?",
+          grounded: true,
+          mode: "grounded_llm (Gemini → citation verified)",
+          a: "Classifying an item as recyclable only guides source sorting. Actual recovery is counted only after collected material reaches an authorized recycler with verifiable weight and receipt evidence.",
+          cite: "Source Segregation: Why Classification Is Not Recycling (approved lesson)",
+        },
+        {
+          q: "What should facilities check when water use spikes?",
+          grounded: true,
+          mode: "grounded_llm (citation verified)",
+          a: "An anomaly is an indicator for physical investigation, not proof of a leak. Check open taps, irrigation schedules, tank refills, cleaning days, or manual reading typos first.",
+          cite: "Understanding Water Meter Anomalies (approved lesson)",
+        },
+        {
+          q: "What is the capital city of Mars?",
+          grounded: false,
+          mode: "declined_no_approved_source",
+          a: "I don't have an approved EcoLearn AI lesson covering that topic yet.",
+          cite: null,
+        },
+      ];
+      function renderEdu(item) {
+        document.getElementById("edu-response").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h3>Assistant response</h3>
+            <span class="pill ${item.grounded ? "pill-forest" : "pill-orange"}">${item.mode}</span>
+          </div>
+          <p style="margin-top:14px; font-size:14.5px; line-height:1.6; color:#fff;">${item.a}</p>
+          ${
+            item.cite
+              ? `<div class="notice" style="border-color:var(--forest-border); background:var(--forest-abyss); color:var(--mist);">Verified citation: ${item.cite}</div>`
+              : `<div class="notice">Zero fabricated facts — off-topic questions are politely declined.</div>`
+          }
+        `;
+      }
+      const eduBox = document.getElementById("edu-prompts");
+      EDU_QA.forEach((item, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sample-item" + (idx === 0 ? " active" : "");
+        b.innerHTML = `<strong>${item.q}</strong><span>${item.grounded ? "Approved lesson match" : "Off-topic refusal test"}</span>`;
+        b.addEventListener("click", () => {
+          eduBox.querySelectorAll(".sample-item").forEach((el) => el.classList.remove("active"));
+          b.classList.add("active");
+          renderEdu(item);
+        });
+        eduBox.appendChild(b);
+      });
+      renderEdu(EDU_QA[0]);
+
+      let aminaPoints = 100;
+      let aminaVerified = false;
+      function renderLeaderboard() {
+        const rows = [
+          { name: "Student Amina", pts: aminaPoints },
+          { name: "Student Brian", pts: 120 },
+          { name: "Student Chebet", pts: 75 },
+        ].sort((a, b) => b.pts - a.pts);
+        document.getElementById("sim-leaderboard").innerHTML = rows
+          .map(
+            (r, i) => `
+            <div class="list-row">
+              <span><strong style="color:#f6b384">#${i + 1}</strong> &nbsp;${r.name}</span>
+              <strong class="tabular" style="color:#fff">${r.pts} pts</strong>
+            </div>`
+          )
+          .join("");
+      }
+      renderLeaderboard();
+
+      const msgEl = document.getElementById("challenge-msg");
+      document.getElementById("btn-self-verify").addEventListener("click", () => {
+        msgEl.classList.remove("hidden");
+        msgEl.textContent = "HTTP 403 FORBIDDEN — Self-verification is strictly blocked for ALL roles (student, staff, and admin).";
+      });
+      document.getElementById("btn-peer-verify").addEventListener("click", () => {
+        msgEl.classList.remove("hidden");
+        if (aminaVerified) {
+          msgEl.textContent = "HTTP 409 CONFLICT — Points already awarded once (UNIQUE point_ledger guard blocked duplicate award).";
+          return;
+        }
+        aminaVerified = true;
+        aminaPoints += 50;
+        document.getElementById("amina-status").textContent = "Status: verified · 50 points awarded";
+        msgEl.textContent = "Verified in locked transaction (SELECT FOR UPDATE). +50 points added to Student Amina's verified ledger.";
+        renderLeaderboard();
+      });
+    </script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 # EcoLearn AI — System Architecture & API Contract (v2.1)
 
-> **Architecture Style:** Three-tier **Modular Monolith** (not distributed microservices).  
+> **Architecture Style:** Three-tier **Modular Monolith** (not distributed microservices).
+> **Architecture Decisions:** See [`docs/ARCHITECTURE_DECISIONS.md`](ARCHITECTURE_DECISIONS.md) for finalized Auth (Supabase Auth w/ Google + Microsoft/Entra ID + GitHub + Email), Dual-Tier Storage (`Cloudinary authenticated` images + `Cloudflare R2` private docs/evidence), Task-Routed Multi-Provider AI Gateway (Gemini / Groq / OpenRouter / NVIDIA NIM), and verified Dec 2026 GitHub Student Developer Pack hosting.
 > **Status:** Hardened target design baseline — Sprint 0 freezes `openapi.json` → `frontend/src/api/schema.d.ts` before parallel feature work begins.
 
 ---
@@ -166,7 +167,7 @@ ECOLEARN-AI/
 
 ## 6. REST API Surface (v2.1 Contract — Frozen via `openapi.json`)
 
-**Conventions:** `snake_case` JSON, cursor/page pagination (`page`, `page_size`, `total`), `Authorization: Bearer <jwt>` on protected routes.  
+**Conventions:** `snake_case` JSON, cursor/page pagination (`page`, `page_size`, `total`), `Authorization: Bearer <jwt>` on protected routes.
 **Standard Error Envelope:**
 ```json
 { "code": "FORBIDDEN", "message": "Students cannot verify submissions.", "detail": null, "request_id": "req_01j..." }

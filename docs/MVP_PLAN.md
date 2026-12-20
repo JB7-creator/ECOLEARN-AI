@@ -4,7 +4,7 @@
 **Event:** Education for Sustainable Development (ESD) World Conference 2027, Nairobi (**13–15 January 2027**)  
 **Plan Updated:** **19 December 2026** (Hardened after Pre-Sprint 0 Architecture & Ops Audit)  
 **Team Size:** 3 Developers  
-**Status:** **Baseline Draft — Ready for Team Assignment (No application code committed yet)**
+**Status:** **Implementation in progress — backend foundation and module tests, frontend shell, initial migration/seed, and ML training pipeline are present. Local backend unit tests and frontend production build pass; live PostgreSQL integration, module UI/API wiring, trained waste-model evaluation, and deployment remain open.**
 
 > **Important Scope & Integrity Notice**  
 > This plan is based on the Ministry of Education invitation letter and the team's Product Specification. Because the official conference concept note and exhibition guidelines are not attached, **eligibility requirements, submission rules, and exhibition rubrics must be verified before the 30 December 2026 EOI submission.** All system features and metrics below are **development targets**, not claims of completed or validated capabilities.

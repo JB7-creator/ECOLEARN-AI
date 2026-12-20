@@ -8,7 +8,7 @@
 
 > [!IMPORTANT]
 > **Project Status & Verification Notice**  
-> This repository currently holds the **Draft Baseline** (product spec, MVP plan, architecture, workflow, and EOI draft — **no application code committed yet**). All system capabilities are **development targets**, not claims of an already implemented or validated system. Because the referenced official conference concept note and exhibition guidelines were not attached to the initial invitation letter, **specific eligibility requirements, formatting rules, and exhibition criteria must be verified before the 30 December 2026 submission.**
+> The repository now includes a working application foundation: FastAPI backend modules and tests, a React/Vite frontend, database migration/seed code, and a waste-classification training pipeline. Local verification: backend unit suite **33/33 passed** and frontend production build passed. **Live PostgreSQL integration, frontend-to-module API integration, trained/evaluated waste-model weights, and deployment are not yet verified or complete**; this is an MVP in active development, not a production-ready system. Because the official conference concept note and exhibition guidelines were not attached to the initial invitation letter, **eligibility, formatting, and exhibition criteria still need verification before the 30 December 2026 EOI submission.**
 
 ---
 

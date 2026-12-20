@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "architecture": "mobilenet_v3_small",
+  "model_version": "untrained-template",
+  "input_size": [224, 224],
+  "resize_size": 256,
+  "center_crop": true,
+  "color_mode": "RGB",
+  "exif_transpose": true,
+  "normalize_mean": [0.485, 0.456, 0.406],
+  "normalize_std": [0.229, 0.224, 0.225],
+  "temperature": 1.0,
+  "confidence_review_threshold": 0.65,
+  "margin_review_threshold": 0.15,
+  "calibration_status": "uncalibrated_template",
+  "notes": "Updated automatically by ml/waste/train_mobilenet.py after validation temperature scaling."
+}

@@ -1,0 +1,1 @@
+"""EcoLearn AI backend package."""

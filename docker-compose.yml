@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ecolearn_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ecolearn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+      POSTGRES_DB: ${POSTGRES_DB:-ecolearn_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ecolearn_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecolearn} -d ${POSTGRES_DB:-ecolearn_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ecolearn_backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Override DATABASE_URL to point at local Postgres when using compose profile;
+      # set DATABASE_URL explicitly in .env when targeting Supabase Postgres instead.
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://ecolearn:CHANGE_ME@db:5432/ecolearn_db}
+      LOCAL_STORAGE_PATH: /app/storage
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./ml:/app/ml:ro
+      - ecolearn_storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ecolearn_pgdata:
+  ecolearn_storage:

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "dataset_baseline": "trashnet-6class",
+  "labels": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "general_waste"
+  ],
+  "source_aliases": {
+    "trash": "general_waste",
+    "residual": "general_waste",
+    "other": "general_waste",
+    "cardboard": "cardboard",
+    "glass": "glass",
+    "metal": "metal",
+    "paper": "paper",
+    "plastic": "plastic"
+  },
+  "notes": "Keys match backend waste_disposal_rules.category_key. When local e_waste photos are added to training, append 'e_waste' and retrain so labels.json and checkpoint stay locked."
+}
