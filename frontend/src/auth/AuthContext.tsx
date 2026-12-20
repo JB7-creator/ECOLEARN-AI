@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { apiRequest, type UserRole } from "../api/client";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
@@ -35,8 +35,9 @@ interface AuthContextValue {
   authError: string | null;
   supabaseReady: boolean;
   signInWithOAuth: (provider: OAuthProviderKey) => Promise<void>;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<"signed_in" | "confirmation_required" | "error">;
   signUpWithEmail: (email: string, password: string, profile: SignUpProfile) => Promise<string | null>;
+  resendSignupConfirmation: (email: string) => Promise<boolean>;
   signInPreview: (role: UserRole, provider: SessionUser["authProvider"], email?: string) => void;
   signOut: () => Promise<void>;
   clearError: () => void;
@@ -57,8 +58,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [authError, setAuthError] = useState<string | null>(null);
+  // Supabase fires INITIAL_SESSION and SIGNED_IN back-to-back after signup,
+  // and TOKEN_REFRESHED later. Hydrating once per token avoids paying the
+  // backend round-trip several times in a row (noticeable on high-latency
+  // links to the managed database region).
+  const lastHydratedToken = useRef<string | null>(null);
 
   const hydrateFromBackend = async (accessToken: string, fallbackEmail: string) => {
+    if (lastHydratedToken.current === accessToken) return;
+    lastHydratedToken.current = accessToken;
+    setLoading(true);
     try {
       const profile = await apiRequest<BootstrapResponse>(
         "/api/auth/bootstrap",
@@ -79,6 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const msg = err instanceof Error ? err.message : "Could not load account profile from API.";
       setAuthError(msg);
       setUser(null);
+      // Allow a later auth event with the same token to retry hydration.
+      lastHydratedToken.current = null;
     } finally {
       setLoading(false);
     }
@@ -129,23 +140,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) setAuthError(error.message);
   };
 
-  const signInWithEmail = async (email: string, password: string) => {
+  const signInWithEmail = async (
+    email: string,
+    password: string
+  ): Promise<"signed_in" | "confirmation_required" | "error"> => {
     if (!supabase) {
       setAuthError("Supabase Auth is not configured in frontend/.env yet.");
-      return;
+      return "error";
     }
     setAuthError(null);
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      // Supabase returns the same opaque message for unknown users and wrong
-      // passwords; guide first-time users toward registration instead.
-      setAuthError(
-        error.message === "Invalid login credentials"
-          ? "Invalid email or password. If you are new to EcoLearn, create your account first — registration takes under a minute."
-          : error.message
-      );
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        if (/email not confirmed/i.test(error.message)) {
+          setAuthError("Confirm your email address before signing in. You can request another confirmation link below.");
+          setLoading(false);
+          return "confirmation_required";
+        }
+        // Supabase returns the same opaque message for unknown users and wrong
+        // passwords; guide first-time users toward registration instead.
+        setAuthError(
+          error.message === "Invalid login credentials"
+            ? "Invalid email or password. If you are new to EcoLearn, create your account first."
+            : error.message
+        );
+        setLoading(false);
+        return "error";
+      }
+      return "signed_in";
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Unable to sign in. Check your connection and try again.");
       setLoading(false);
+      return "error";
     }
   };
 
@@ -159,19 +186,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
     setAuthError(null);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: profile.fullName } },
-    });
-    if (error) {
-      setAuthError(error.message);
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: profile.fullName },
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      if (error) {
+        setAuthError(error.message);
+        setLoading(false);
+        return null;
+      }
+      if (!data.session) {
+        setLoading(false);
+        return "Account request received. Check your email for a confirmation link before signing in.";
+      }
+      // A new session triggers the auth listener, which keeps loading active
+      // until the backend provisions and returns the student's profile.
+      return null;
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Unable to create your account. Check your connection and try again.");
+      setLoading(false);
       return null;
     }
-    if (!data.session) {
-      return "Check your email inbox to confirm your account before signing in.";
+  };
+
+  const resendSignupConfirmation = async (email: string): Promise<boolean> => {
+    if (!supabase) {
+      setAuthError("Supabase Auth is not configured in frontend/.env yet.");
+      return false;
     }
-    return null;
+    setAuthError(null);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) {
+        setAuthError(error.message);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Unable to request another confirmation email.");
+      return false;
+    } finally {
+      setLoading(false);
+    }
   };
 
   const signInPreview = (
@@ -182,7 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
     setUser({
       id: `preview-${role}`,
-      email: email?.trim() || `${role}@mnuc.ac.ke`,
+      email: email?.trim() || `${role}@example.invalid`,
       displayName: ROLE_LABELS[role],
       role,
       authProvider: provider,
@@ -196,6 +263,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabase && user && !user.previewOnly) {
       await supabase.auth.signOut();
     }
+    // Allow the next sign-in to re-hydrate even if it reuses a cached token.
+    lastHydratedToken.current = null;
     setUser(null);
   };
 
@@ -209,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithOAuth,
         signInWithEmail,
         signUpWithEmail,
+        resendSignupConfirmation,
         signInPreview,
         signOut,
         clearError: () => setAuthError(null),

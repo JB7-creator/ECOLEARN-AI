@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
-from app.core.database import check_db_health
+from app.core.database import check_db_health, warm_connection_pool
 from app.core.storage import StorageRouter
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.router import router as auth_router
@@ -67,6 +67,9 @@ def create_app() -> FastAPI:
         waste_cv = WasteCVService(settings=settings)
         waste_cv.load()
         app.state.waste_cv = waste_cv
+        # Pay the remote-database TLS handshake once at startup, not during
+        # the first user's signup/sign-in (see app.core.database docs).
+        app.state.db_pool_warm = warm_connection_pool()
         yield
 
     app = FastAPI(

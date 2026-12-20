@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import {
   BookOpen,
   Calculator,
@@ -8,12 +8,15 @@ import {
   Menu,
   Recycle,
   Trophy,
+  Users,
   X,
 } from "lucide-react";
 import { AuthProvider, ROLE_LABELS, useAuth } from "./auth/AuthContext";
 import type { UserRole } from "./api/client";
 import { BrandWordmark, StatusPill } from "./components/ui";
 import { AuthEntry } from "./features/AuthEntry";
+import { AdminUsersModule } from "./features/AdminUsers";
+import { PrivacyPolicyPage, TermsOfUsePage } from "./features/Legal";
 import {
   ChallengesModule,
   DashboardModule,
@@ -48,6 +51,7 @@ const NAV_ITEMS: {
   { key: "resources", label: "Water & power", icon: Droplets },
   { key: "carbon", label: "Carbon calculator", icon: Calculator },
   { key: "challenges", label: "Green challenges", icon: Trophy },
+  { key: "admin_users", label: "People & roles", icon: Users },
 ];
 
 const ROLE_NAV: Record<UserRole, ViewKey[]> = {
@@ -56,7 +60,7 @@ const ROLE_NAV: Record<UserRole, ViewKey[]> = {
   waste_staff: ["dashboard", "waste", "challenges"],
   facilities_staff: ["dashboard", "resources", "carbon"],
   management: ["dashboard", "education", "waste", "resources", "carbon", "challenges"],
-  admin: ["dashboard", "education", "waste", "resources", "carbon", "challenges"],
+  admin: ["dashboard", "admin_users", "education", "waste", "resources", "carbon", "challenges"],
 };
 
 const PREVIEW_ROLES: UserRole[] = [
@@ -97,6 +101,18 @@ function WorkspaceShell() {
         return <CarbonModule />;
       case "challenges":
         return <ChallengesModule />;
+      case "admin_users":
+        return user.previewOnly || !user.token ? (
+          <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-6 text-white">
+            <h2 className="font-display text-xl font-bold">Live administrator session required</h2>
+            <p className="mt-2 max-w-xl text-sm text-[#FFF0E5]">
+              Role management changes real campus accounts, so it is disabled in preview mode. Sign
+              in with an administrator account to manage people and roles.
+            </p>
+          </div>
+        ) : (
+          <AdminUsersModule token={user.token} />
+        );
       default:
         return user.role === "management" || user.role === "admin" ? (
           <DashboardModule
@@ -254,7 +270,22 @@ function WorkspaceShell() {
   );
 }
 
+/** Standalone legal pages reachable pre-auth via #/terms and #/privacy. */
+function useLegalRoute(): ReturnType<typeof TermsOfUsePage> | null {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+  if (hash === "#/terms") return <TermsOfUsePage />;
+  if (hash === "#/privacy") return <PrivacyPolicyPage />;
+  return null;
+}
+
 export default function App() {
+  const legalPage = useLegalRoute();
+  if (legalPage) return legalPage;
   return (
     <AuthProvider>
       <WorkspaceShell />

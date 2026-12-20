@@ -118,3 +118,51 @@ export function fetchDashboard(
   const query = includeSynthetic ? "?include_synthetic=true" : "";
   return apiRequest<DashboardResponse>(`/api/analytics/dashboard${query}`, {}, token);
 }
+
+/* ------------------------------------------------------------------ */
+/* Admin user & role management (ADMIN only on the backend, audit-logged) */
+/* ------------------------------------------------------------------ */
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  auth_provider: string;
+}
+
+export interface AdminUsersPage {
+  page: number;
+  page_size: number;
+  total: number;
+  items: AdminUserRow[];
+}
+
+export function fetchAdminUsers(token: string, page: number = 1, pageSize: number = 25): Promise<AdminUsersPage> {
+  return apiRequest<AdminUsersPage>(`/api/admin/users?page=${page}&page_size=${pageSize}`, {}, token);
+}
+
+export interface UserRoleUpdate {
+  role?: UserRole;
+  is_active?: boolean;
+}
+
+export interface AdminUserUpdateResponse {
+  id: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+}
+
+export function updateUserAccess(
+  token: string,
+  userId: string,
+  update: UserRoleUpdate
+): Promise<AdminUserUpdateResponse> {
+  return apiRequest<AdminUserUpdateResponse>(
+    `/api/admin/users/${userId}`,
+    { method: "PATCH", body: JSON.stringify(update) },
+    token
+  );
+}

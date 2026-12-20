@@ -75,3 +75,18 @@ def check_db_health() -> tuple[bool, str]:
         return True, "ok"
     except Exception as exc:  # pragma: no cover - verified via integration env
         return False, type(exc).__name__
+
+
+def warm_connection_pool() -> bool:
+    """Open one pooled connection at startup.
+
+    The managed Postgres lives in a remote region (e.g. Kenya -> eu-west-1);
+    a cold TLS + auth handshake costs seconds. Paying it during app startup
+    keeps the first user-facing request (signup provisioning, dashboard) fast.
+    """
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return True
+    except Exception:  # noqa: BLE001 - startup must not crash on a DB blip
+        return False
