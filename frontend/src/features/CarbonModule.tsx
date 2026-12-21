@@ -260,6 +260,18 @@ export function CarbonModule() {
   const landfillFactor = factorByKey.get(factorMapKey("waste", "landfill_mixed"));
   const divertedFactor = factorByKey.get(factorMapKey("waste", "diverted_recycled"));
 
+  // Factors whose verification_status is not "verified": using them makes the
+  // calculation PROVISIONAL, not an authoritative carbon footprint.
+  const pendingFactorKeys = useMemo(() => {
+    const keys: string[] = [];
+    for (const f of [selectedTransport, selectedElectricity, landfillFactor, divertedFactor]) {
+      if (f && f.verification_status !== "verified") {
+        keys.push(`${f.category}:${f.factor_key} (${verificationLabel(f.verification_status)})`);
+      }
+    }
+    return keys;
+  }, [selectedTransport, selectedElectricity, landfillFactor, divertedFactor]);
+
   const missingFactors = useMemo(() => {
     if (!token || !factorsLoaded || factorsLoading || factorsError) return [];
     const missing: string[] = [];
@@ -523,6 +535,27 @@ export function CarbonModule() {
         </div>
       ) : null}
 
+      {!factorsLoading && !factorsError && factorsLoaded && pendingFactorKeys.length > 0 ? (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-[8px] border border-[#B88463] bg-[#3B2418] px-5 py-4 text-sm text-[#FFE3D1]"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E87A33]" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-white">Provisional calculation — pending factors</p>
+            <p className="mt-1">
+              This calculation will use emission factors that are still awaiting primary PDF
+              verification: <code className="rounded bg-black/25 px-1.5 py-0.5 text-xs">
+                {pendingFactorKeys.join(", ")}
+              </code>
+              . The result will be marked <strong className="text-[#F6B384]">provisional</strong> and is
+              <strong className="text-[#F6B384]">NOT</strong> an authoritative carbon footprint until every
+              factor used is verified.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="space-y-4 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5 lg:col-span-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -728,6 +761,21 @@ export function CarbonModule() {
         <section className="space-y-4 lg:col-span-7">
           {result ? (
             <div className="rounded-[8px] border border-[#E5884A] bg-gradient-to-br from-[#B84E10] to-[#9E3F0B] p-5 text-white shadow-md">
+              {result.provisional ? (
+                <div className="mb-4 rounded-[5px] border border-[#B88463] bg-[#3B2418]/90 px-4 py-3 text-sm text-[#FFE3D1]">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E87A33]" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold text-white">Provisional calculation</p>
+                      <p className="mt-1 text-xs">
+                        This footprint used at least one emission factor still awaiting primary PDF
+                        verification. It is <strong className="text-[#F6B384]">NOT</strong> an
+                        authoritative carbon footprint until every factor used is verified.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <p className="text-xs font-medium text-[#FFE3D1]">
@@ -901,6 +949,12 @@ export function CarbonModule() {
                 <p className="mt-1 text-xs text-[#B7CBC0]">
                   Largest category: {categoryLabel(item.largest_category)}
                 </p>
+                {item.provisional ? (
+                  <p className="mt-1 text-xs text-[#F6B384]">
+                    <strong>Provisional:</strong> used pending (unverified) emission factors — not an
+                    authoritative footprint.
+                  </p>
+                ) : null}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {Object.entries(item.breakdown_kg_co2e).map(([category, value]) => (
                     <span

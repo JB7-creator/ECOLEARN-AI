@@ -7,6 +7,7 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -78,6 +79,7 @@ class CarbonCalculation(Base):
     recommendations_json: Mapped[list[str]] = mapped_column(JSON, nullable=False)
     total_kg_co2e: Mapped[Decimal] = mapped_column(Numeric(14, 4), nullable=False)
     largest_category: Mapped[str] = mapped_column(String(40), nullable=False)
+    provisional: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, server_default=func.now()
     )

@@ -105,7 +105,6 @@ export function WasteModule() {
   const [recoveryCollectionId, setRecoveryCollectionId] = useState("");
   const [evidenceBackend, setEvidenceBackend] = useState("");
   const [evidenceKey, setEvidenceKey] = useState("");
-  const [markVerified, setMarkVerified] = useState(false);
   const [recoverySubmitting, setRecoverySubmitting] = useState(false);
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [recoverySuccess, setRecoverySuccess] = useState<RecoveryResult | null>(null);
@@ -342,11 +341,6 @@ export function WasteModule() {
     if (backend.length > 32) {
       errors.push("Evidence storage backend must be 32 characters or fewer.");
     }
-    if (markVerified && !key) {
-      errors.push(
-        "Verified recovery requires an existing evidence storage key. Upload or store evidence first, or leave 'Mark as verified' unchecked to record an unverified recovery."
-      );
-    }
     if (errors.length > 0) {
       setRecoveryError(errors.join(" "));
       return;
@@ -361,7 +355,6 @@ export function WasteModule() {
         recovery_partner: partner,
         evidence_storage_backend: backend || null,
         evidence_storage_key: key || null,
-        mark_verified: markVerified,
         source_type: "manual",
       });
       setRecoverySuccess(record);
@@ -371,7 +364,6 @@ export function WasteModule() {
       setRecoveryCollectionId("");
       setEvidenceBackend("");
       setEvidenceKey("");
-      setMarkVerified(false);
     } catch (err) {
       setRecoveryError(describeWasteError(err, "Could not record recovery."));
     } finally {
@@ -910,10 +902,11 @@ export function WasteModule() {
               </p>
 
               <div className="rounded-[5px] border border-[#6B4531] bg-[#29170E] px-3 py-2 text-[11px] text-[#EADBD0]">
-                <strong className="text-white">Evidence upload limitation:</strong> the current
-                backend has no evidence upload endpoint. Enter an evidence storage key that already
-                exists in private document storage. Without one, only an unverified recovery record
-                can be saved.
+                <strong className="text-white">Evidence limitation:</strong> verified recovery is not
+                yet available — the backend has no evidence upload or independent reviewer workflow.
+                Recovery records are always stored <strong className="text-[#F6B384]">unverified</strong>;
+                a manually typed storage key below is only a reference and does NOT establish verified
+                status. Leave verification unchecked.
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -969,7 +962,7 @@ export function WasteModule() {
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-xs font-medium text-[#B7CBC0]">
-                  Evidence backend (optional)
+                  Evidence backend (reference only)
                   <input
                     type="text"
                     maxLength={32}
@@ -980,7 +973,7 @@ export function WasteModule() {
                   />
                 </label>
                 <label className="block text-xs font-medium text-[#B7CBC0]">
-                  Evidence storage key
+                  Evidence storage key (reference only)
                   <input
                     type="text"
                     maxLength={260}
@@ -992,19 +985,6 @@ export function WasteModule() {
                 </label>
               </div>
 
-              <label className="flex items-start gap-2 text-xs text-[#EADBD0]">
-                <input
-                  type="checkbox"
-                  checked={markVerified}
-                  onChange={(e) => setMarkVerified(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Mark as verified recovery (requires an evidence storage key above; otherwise the
-                  request is blocked here and by the API).
-                </span>
-              </label>
-
               {recoveryError ? (
                 <div role="alert" className="rounded-[5px] border border-[#E5884A] bg-[#3B2418] px-3 py-2 text-xs text-[#FFE3D1]">
                   {recoveryError}
@@ -1013,19 +993,9 @@ export function WasteModule() {
 
               {recoverySuccess ? (
                 <div role="status" className="rounded-[5px] border border-[#2B624A] bg-[#1B4332] px-3 py-2 text-xs text-white">
-                  {recoverySuccess.verified ? (
-                    <>
-                      Verified recovery recorded: {recoverySuccess.weight_kg} kg of{" "}
-                      {categoryLabel(recoverySuccess.category_key)} with evidence reference.
-                    </>
-                  ) : (
-                    <>
-                      Unverified recovery recorded: {recoverySuccess.weight_kg} kg of{" "}
-                      {categoryLabel(recoverySuccess.category_key)}. No verification or evidence
-                      claim was made.
-                    </>
-                  )}{" "}
-                  (record <code>{recoverySuccess.id}</code>)
+                  Unverified recovery recorded: {recoverySuccess.weight_kg} kg of{" "}
+                  {categoryLabel(recoverySuccess.category_key)}. No verification or evidence claim
+                  was made; a typed storage key is only a reference. (record <code>{recoverySuccess.id}</code>)
                 </div>
               ) : null}
 
@@ -1035,11 +1005,7 @@ export function WasteModule() {
                 aria-busy={recoverySubmitting}
                 className="w-full rounded-[5px] border border-[#E5884A] bg-[#B84E10] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {recoverySubmitting
-                  ? "Recording recovery…"
-                  : markVerified
-                    ? "Record verified recovery"
-                    : "Record unverified recovery"}
+                {recoverySubmitting ? "Recording recovery…" : "Record recovery (unverified)"}
               </button>
             </form>
           </div>
@@ -1071,8 +1037,9 @@ export function WasteModule() {
             <div>
               <h3 className="font-display text-lg font-bold text-white">Recovery records</h3>
               <p className="text-xs text-[#B7CBC0]">
-                From <code>GET /api/waste/recovery</code>. Only records marked verified with evidence
-                count toward verified recovery totals.
+                From <code>GET /api/waste/recovery</code>. Recovery records are stored unverified
+                until the private-storage upload and independent reviewer workflow exists; a typed
+                storage key does not verify recovery.
               </p>
             </div>
             <button
@@ -1095,8 +1062,9 @@ export function WasteModule() {
             </div>
           ) : recoveryHistory.length === 0 ? (
             <div className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-4 py-5 text-sm text-[#EADBD0]">
-              No recovery records yet. Verified recovery requires an evidence-backed staff record;
-              image classifications are never counted here.
+              No recovery records yet. All recovery records are stored unverified until a real
+              private-storage upload and independent reviewer workflow exist; image classifications
+              are never counted here.
             </div>
           ) : (
             <ul className="divide-y divide-[#2B624A]/75">
@@ -1127,8 +1095,9 @@ export function WasteModule() {
         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E87A33]" aria-hidden="true" />
         <p>
           <strong className="text-white">Separation of records:</strong> image classification is an
-          advisory prediction with confidence; collection is a bulk handling record; verified
-          recovery requires an evidence storage key and is the only category counted as recovered.
+          advisory prediction with confidence; collection is a bulk handling record; recovery records
+          are stored unverified until a real private-storage upload and independent reviewer workflow
+          exist — a typed storage key does not establish verified recovery.
         </p>
       </div>
     </div>
