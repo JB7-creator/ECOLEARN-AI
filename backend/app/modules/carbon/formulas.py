@@ -54,6 +54,7 @@ class CarbonResult:
     factors_snapshot: list[dict[str, str]]
     assumptions: list[str]
     recommendations: list[str]
+    provisional: bool = False
 
 
 def _q(val: Decimal) -> Decimal:
@@ -128,9 +129,12 @@ def calculate_carbon_footprint(inp: CarbonInput) -> CarbonResult:
         )
 
     pending = [f.factor_key for f in factors if f.verification_status != "verified"]
+    provisional = len(pending) > 0
     if pending:
         assumptions.append(
             "WARNING: Starter factor(s) pending primary PDF citation check: " + ", ".join(sorted(set(pending)))
+            + ". This calculation is PROVISIONAL and NOT an authoritative carbon footprint until "
+            "every factor used is verified."
         )
 
     total = _q(sum(breakdown.values(), Decimal("0")))
@@ -145,4 +149,5 @@ def calculate_carbon_footprint(inp: CarbonInput) -> CarbonResult:
         factors_snapshot=[f.to_dict() for f in factors],
         assumptions=assumptions,
         recommendations=recommendations,
+        provisional=provisional,
     )

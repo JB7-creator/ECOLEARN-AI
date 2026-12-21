@@ -390,6 +390,42 @@ def update_user(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
 
     before = {"role": target.role, "is_active": target.is_active, "full_name": target.full_name}
+    new_role = payload.role.value if payload.role is not None else target.role
+    new_is_active = payload.is_active if payload.is_active is not None else target.is_active
+
+    # ------------------------------------------------------------------
+    # Last-administrator safeguard.
+    # Prevent an administrator from deactivating or demoting the
+    # institution's final active administrator. Lock every active admin in
+    # the institution in a single statement so concurrent deactivations of
+    # the two remaining admins serialize instead of both succeeding.
+    # ------------------------------------------------------------------
+    currently_active_admin = target.role == Role.ADMIN.value and target.is_active
+    will_remain_active_admin = new_role == Role.ADMIN.value and new_is_active
+    if currently_active_admin and not will_remain_active_admin:
+        inst_id = target.institution_id
+        predicates = [User.role == Role.ADMIN.value, User.is_active.is_(True)]
+        if inst_id is not None:
+            predicates.append(User.institution_id == inst_id)
+        else:
+            predicates.append(User.institution_id.is_(None))
+        admin_stmt = select(User).where(*predicates)
+        if db.get_bind().dialect.name == "postgresql":
+            admin_stmt = admin_stmt.with_for_update()
+        active_admins = db.execute(admin_stmt).scalars().all()
+
+        # `active_admins` still includes `target` (it is an active admin right
+        # now). Removing it must leave at least one other active administrator.
+        others = [a for a in active_admins if a.id != user_id]
+        if len(others) == 0:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Cannot deactivate or demote the institution's final active administrator. "
+                    "Assign another active administrator first, then retry."
+                ),
+            )
+
     if payload.role is not None:
         target.role = payload.role.value
     if payload.is_active is not None:

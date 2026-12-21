@@ -55,6 +55,7 @@ export interface CarbonResultDto {
   assumptions: string[];
   recommendations: string[];
   source_mode: "api" | "client_preview";
+  provisional: boolean;
 }
 
 export const API_BASE_URL = (
