@@ -98,15 +98,6 @@ export function AuthEntry() {
   };
 
   const handleResendConfirmation = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) return;
-    const sent = await resendSignupConfirmation(normalizedEmail);
-    if (sent) {
-      setInfoMessage("If this address has an unconfirmed account, a new confirmation link has been requested. Check your inbox and spam folder.");
-    }
-  };
-
-  const handleResendConfirmation = async () => {
     clearError();
     setResendMessage(null);
     setResendIsError(false);
@@ -247,10 +238,10 @@ export function AuthEntry() {
                     <button
                       type="button"
                       onClick={() => void handleResendConfirmation()}
-                      disabled={loading || !email.trim()}
+                      disabled={resendLoading || !email.trim()}
                       className="mt-2 min-h-9 font-semibold text-[#1B4332] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {loading ? "Please wait…" : "Resend confirmation email"}
+                      {resendLoading ? "Sending confirmation…" : "Resend confirmation email"}
                     </button>
                   ) : null}
                 </div>
@@ -402,7 +393,7 @@ export function AuthEntry() {
                     </button>
                   </form>
 
-                  {!isSignUp ? (
+                  {!isSignUp && !confirmationPending ? (
                     <>
                       <div className="mt-4 space-y-2">
                         <button
