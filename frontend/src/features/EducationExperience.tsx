@@ -1370,11 +1370,17 @@ export function EducationExperience() {
     selectedAssessmentId,
   ]);
 
-  // Default to the first topic once the catalogue loads so the workspace is ready.
+  // Default to the first topic that actually has approved content so learners
+  // land on something they can study immediately.
   useEffect(() => {
     if (topics.status !== "ready" || !topics.data) return;
     if (selectedTopicId) return;
-    if (topics.data.length > 0) setSelectedTopicId(topics.data[0].id);
+    if (topics.data.length > 0) {
+      const withContent = topics.data.find(
+        (topic) => topic.lesson_count > 0 || topic.assessment_count > 0
+      );
+      setSelectedTopicId((withContent ?? topics.data[0]).id);
+    }
   }, [topics.status, topics.data, selectedTopicId]);
 
   const selectTopic = (topicId: string) => {
