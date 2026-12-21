@@ -166,3 +166,41 @@ export function updateUserAccess(
     token
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Onboarding workspace-role selection (one-time, non-privileged)      */
+/* ------------------------------------------------------------------ */
+
+/** Roles a person may choose for their own account during onboarding.
+ *  'admin' is deliberately absent: the backend rejects it (HTTP 403) because
+ *  administrator accounts are provisioned by the institution, never self-service. */
+export type SelfSelectableRole = Exclude<UserRole, "admin">;
+
+export const SELF_SELECTABLE_ROLES: SelfSelectableRole[] = [
+  "student",
+  "educator",
+  "waste_staff",
+  "facilities_staff",
+  "management",
+];
+
+export interface WorkspaceRoleResponse {
+  id: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  role_selection_pending: boolean;
+}
+
+/** One-time server-validated role choice for newly provisioned accounts.
+ *  Repeats are rejected (409); admin attempts are rejected (403). */
+export function selectWorkspaceRole(
+  token: string,
+  role: SelfSelectableRole
+): Promise<WorkspaceRoleResponse> {
+  return apiRequest<WorkspaceRoleResponse>(
+    "/api/auth/select-role",
+    { method: "POST", body: JSON.stringify({ role }) },
+    token
+  );
+}

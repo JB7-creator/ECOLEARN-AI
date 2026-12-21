@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { AlertTriangle, ChevronDown, Lock, Mail, ShieldCheck } from "lucide-react";
-import { useAuth } from "../auth/AuthContext";
+import { AlertTriangle, ChevronDown, Eye, EyeOff, Leaf, Lock, Mail, ShieldCheck } from "lucide-react";
+import { SELF_SELECTABLE_ROLES, type SelfSelectableRole } from "../api/client";
+import { ROLE_LABELS, useAuth } from "../auth/AuthContext";
 import { BrandWordmark } from "../components/ui";
 
 export function AuthEntry() {
@@ -11,30 +12,92 @@ export function AuthEntry() {
     signInWithOAuth,
     signInWithEmail,
     signUpWithEmail,
+    resendSignupConfirmation,
     signInPreview,
     clearError,
   } = useAuth();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [requestedRole, setRequestedRole] = useState<SelfSelectableRole | "">("");
   const [isSignUp, setIsSignUp] = useState(false);
+  const [confirmationPending, setConfirmationPending] = useState(false);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const selectAuthMode = (createAccount: boolean) => {
+    setIsSignUp(createAccount);
+    setPassword("");
+    setConfirmPassword("");
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setRequestedRole("");
+    setConfirmationPending(false);
+    setInfoMessage(null);
+    setFormError(null);
+    clearError();
+  };
 
   const handleEmailSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setInfoMessage(null);
+    setFormError(null);
+    setConfirmationPending(false);
 
     if (!supabaseReady) {
       signInPreview("student", "email", email);
       return;
     }
 
-    if (!email.trim() || !password || (isSignUp && !fullName.trim())) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedName = fullName.trim();
+    if (!normalizedEmail || !password) return;
+
     if (isSignUp) {
-      const message = await signUpWithEmail(email.trim(), password, { fullName: fullName.trim() });
-      if (message) setInfoMessage(message);
+      if (!normalizedName) {
+        setFormError("Enter your full name to create an account.");
+        return;
+      }
+      if (normalizedName.length > 180) {
+        setFormError("Your name must be 180 characters or fewer.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setFormError("The passwords do not match. Check both fields and try again.");
+        return;
+      }
+      if (!requestedRole) {
+        setFormError("Select your workspace role to create your account.");
+        return;
+      }
+      const message = await signUpWithEmail(normalizedEmail, password, {
+        fullName: normalizedName,
+        requestedRole,
+      });
+      if (message) {
+        setInfoMessage(`${message} Address: ${normalizedEmail}. Check your spam or junk folder if it does not arrive.`);
+        setConfirmationPending(true);
+      } else {
+        setConfirmationPending(false);
+      }
     } else {
-      await signInWithEmail(email.trim(), password);
+      const result = await signInWithEmail(normalizedEmail, password);
+      if (result === "confirmation_required") {
+        setConfirmationPending(true);
+        setInfoMessage("This email address still needs confirmation. Request a new link and check your inbox or spam folder.");
+      }
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return;
+    const sent = await resendSignupConfirmation(normalizedEmail);
+    if (sent) {
+      setInfoMessage("If this address has an unconfirmed account, a new confirmation link has been requested. Check your inbox and spam folder.");
     }
   };
 
@@ -51,16 +114,17 @@ export function AuthEntry() {
       <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[linear-gradient(90deg,rgba(7,24,15,0.82)_0%,rgba(7,24,15,0.58)_43%,rgba(7,24,15,0.22)_100%)] max-lg:bg-[linear-gradient(180deg,rgba(7,24,15,0.78)_0%,rgba(7,24,15,0.42)_34%,rgba(7,24,15,0.62)_100%)]" />
 
       <div className="mx-auto flex min-h-[100dvh] max-w-[1440px] flex-col px-4 py-0 sm:px-8 lg:px-12">
-        <header className="flex items-center justify-between gap-4 py-5 sm:py-7">
+        <header className="flex items-center justify-between gap-2 py-4 sm:gap-4 sm:py-7">
           <a
             href="#home"
-            className="inline-flex min-w-0 items-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E87A33]"
+            className="inline-flex min-w-0 items-center rounded-[9px] border border-white/70 bg-[#FFFEFB] p-1.5 shadow-[0_8px_24px_rgba(7,24,15,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E87A33]"
             aria-label="EcoLearn AI home"
           >
-            <BrandWordmark tone="light" width={220} className="w-[min(58vw,220px)]" />
+            <BrandWordmark tone="light" width={240} className="block w-[min(48vw,240px)]" />
           </a>
-          <p className="shrink-0 rounded-full border border-white/25 bg-[#0C241B]/35 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md sm:text-xs">
-            ESD World Conference 2027
+          <p className="flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#0C241B]/45 px-2.5 py-2 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3 sm:text-xs">
+            <span><span className="sm:hidden">ESD </span><span className="hidden sm:inline">ESD World Conference </span>2027</span>
+            <Leaf className="h-4 w-4 text-[#B7D6A4]" aria-hidden="true" />
           </p>
         </header>
 
@@ -105,7 +169,7 @@ export function AuthEntry() {
                   <button
                     type="button"
                     aria-pressed={!isSignUp}
-                    onClick={() => { setIsSignUp(false); setInfoMessage(null); clearError(); }}
+                    onClick={() => selectAuthMode(false)}
                     className={`min-h-11 rounded-[6px] px-3 text-sm font-semibold transition-colors ${!isSignUp ? "bg-white text-[#0C241B] shadow-sm" : "text-[#536458] hover:text-[#0C241B]"}`}
                   >
                     Sign in
@@ -113,7 +177,7 @@ export function AuthEntry() {
                   <button
                     type="button"
                     aria-pressed={isSignUp}
-                    onClick={() => { setIsSignUp(true); setInfoMessage(null); clearError(); }}
+                    onClick={() => selectAuthMode(true)}
                     className={`min-h-11 rounded-[6px] px-3 text-sm font-semibold transition-colors ${isSignUp ? "bg-white text-[#0C241B] shadow-sm" : "text-[#536458] hover:text-[#0C241B]"}`}
                   >
                     Create account
@@ -131,7 +195,7 @@ export function AuthEntry() {
                 </h2>
                 <p className="mt-2 text-sm leading-5 text-[#536458]">
                   {supabaseReady
-                    ? "New accounts start with Student access. Campus staff roles are assigned separately."
+                    ? "Choose your workspace role during signup. Administrator accounts are provisioned by the institution."
                     : "Preview the role-based workspace. Preview mode does not change server roles or save records."}
                 </p>
               </div>
@@ -146,9 +210,25 @@ export function AuthEntry() {
                 </div>
               ) : null}
 
+              {formError ? (
+                <div role="alert" className="mt-4 rounded-[7px] border border-[#C55B34] bg-[#FFF2E8] px-3 py-2.5 text-sm text-[#672C1A]">
+                  {formError}
+                </div>
+              ) : null}
+
               {infoMessage ? (
                 <div role="status" className="mt-4 rounded-[7px] border border-[#B8C9B9] bg-[#EDF3EF] px-3 py-2.5 text-sm text-[#0C241B]">
-                  {infoMessage}
+                  <p>{infoMessage}</p>
+                  {confirmationPending ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleResendConfirmation()}
+                      disabled={loading || !email.trim()}
+                      className="mt-2 min-h-9 font-semibold text-[#1B4332] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {loading ? "Please wait…" : "Resend confirmation email"}
+                    </button>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -179,8 +259,9 @@ export function AuthEntry() {
                           type="text"
                           autoComplete="name"
                           required
+                          maxLength={180}
                           value={fullName}
-                          onChange={(event) => setFullName(event.target.value)}
+                          onChange={(event) => { setFullName(event.target.value); setFormError(null); }}
                           className="mt-1.5 min-h-11 w-full rounded-[7px] border border-[#C9D0C8] bg-white px-3 text-sm text-[#0C241B] focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15"
                         />
                       </div>
@@ -195,35 +276,105 @@ export function AuthEntry() {
                           autoComplete="email"
                           required
                           value={email}
-                          onChange={(event) => setEmail(event.target.value)}
-                          placeholder="name@mnuc.ac.ke"
+                          onChange={(event) => { setEmail(event.target.value); setFormError(null); }}
+                          placeholder="you@example.com"
                           className="w-full bg-transparent text-sm text-[#0C241B] placeholder:text-[#77847A] focus:outline-none"
                         />
                       </div>
+                      {isSignUp ? <p className="mt-1 text-xs text-[#68766B]">Use any valid email address; an .ac.ke address is not required.</p> : null}
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between gap-3">
                         <label className="block text-sm font-medium text-[#233D2F]" htmlFor="password-input">Password</label>
                       </div>
-                      <input
-                        id="password-input"
-                        type="password"
-                        autoComplete={isSignUp ? "new-password" : "current-password"}
-                        required
-                        minLength={6}
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        className="mt-1.5 min-h-11 w-full rounded-[7px] border border-[#C9D0C8] bg-white px-3 text-sm text-[#0C241B] focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15"
-                      />
+                      <div className="relative mt-1.5">
+                        <input
+                          id="password-input"
+                          type={showPassword ? "text" : "password"}
+                          autoComplete={isSignUp ? "new-password" : "current-password"}
+                          required
+                          minLength={isSignUp ? 6 : undefined}
+                          aria-describedby={isSignUp ? "password-hint" : undefined}
+                          value={password}
+                          onChange={(event) => { setPassword(event.target.value); setFormError(null); }}
+                          className="min-h-11 w-full rounded-[7px] border border-[#C9D0C8] bg-white px-3 pr-12 text-sm text-[#0C241B] focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`${showPassword ? "Hide" : "Show"} password`}
+                          aria-pressed={showPassword}
+                          onClick={() => setShowPassword((visible) => !visible)}
+                          className="absolute inset-y-0 right-1 flex min-w-10 items-center justify-center rounded-md text-[#536458] hover:bg-[#EDF3EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B4332]"
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                        </button>
+                      </div>
+                      {isSignUp ? <p id="password-hint" className="mt-1 text-xs text-[#68766B]">Use at least 6 characters.</p> : null}
                     </div>
+
+                    {isSignUp ? (
+                      <div>
+                        <label className="block text-sm font-medium text-[#233D2F]" htmlFor="confirm-password-input">Confirm password</label>
+                        <div className="relative mt-1.5">
+                          <input
+                            id="confirm-password-input"
+                            type={showConfirmPassword ? "text" : "password"}
+                            autoComplete="new-password"
+                            required
+                            value={confirmPassword}
+                            onChange={(event) => { setConfirmPassword(event.target.value); setFormError(null); }}
+                            className="min-h-11 w-full rounded-[7px] border border-[#C9D0C8] bg-white px-3 pr-12 text-sm text-[#0C241B] focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`${showConfirmPassword ? "Hide" : "Show"} confirm password`}
+                            aria-pressed={showConfirmPassword}
+                            onClick={() => setShowConfirmPassword((visible) => !visible)}
+                            className="absolute inset-y-0 right-1 flex min-w-10 items-center justify-center rounded-md text-[#536458] hover:bg-[#EDF3EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1B4332]"
+                          >
+                            {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    {isSignUp ? (
+                      <div>
+                        <label className="block text-sm font-medium text-[#233D2F]" htmlFor="workspace-role-select">
+                          Workspace role
+                        </label>
+                        <select
+                          id="workspace-role-select"
+                          required
+                          value={requestedRole}
+                          onChange={(event) => {
+                            setRequestedRole(event.target.value as SelfSelectableRole | "");
+                            setFormError(null);
+                          }}
+                          className="mt-1.5 min-h-11 w-full rounded-[7px] border border-[#C9D0C8] bg-white px-3 text-sm text-[#0C241B] focus:border-[#1B4332] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/15"
+                        >
+                          <option value="" disabled>
+                            Select your workspace role…
+                          </option>
+                          {SELF_SELECTABLE_ROLES.map((role) => (
+                            <option key={role} value={role}>
+                              {ROLE_LABELS[role]}
+                            </option>
+                          ))}
+                        </select>
+                        <p className="mt-1 text-xs text-[#68766B]">
+                          Required. Administrator access is provisioned separately by the institution.
+                        </p>
+                      </div>
+                    ) : null}
 
                     <button
                       type="submit"
                       disabled={loading}
                       className="min-h-11 w-full rounded-[7px] bg-[#B84E10] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9E3F0B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C241B] disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {loading ? "Please wait…" : isSignUp ? "Create Student account" : "Sign in"}
+                      {loading ? "Please wait…" : isSignUp ? "Create account" : "Sign in"}
                     </button>
                   </form>
 
@@ -270,9 +421,6 @@ export function AuthEntry() {
                 </button>
               ) : null}
 
-              <p className="mt-3 text-center text-[11px] leading-4 text-[#68766B]">
-                By continuing, you agree to use institutional data responsibly. New self-service accounts receive Student access.
-              </p>
             </div>
           </section>
         </div>

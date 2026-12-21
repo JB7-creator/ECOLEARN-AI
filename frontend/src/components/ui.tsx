@@ -28,7 +28,7 @@ export function BrandWordmark({
       src={tone === "light" ? "/brand/ecolearn-wordmark-light.png" : "/brand/ecolearn-wordmark.png"}
       alt="EcoLearn AI — Learn. Measure. Improve."
       width={width}
-      className={`h-auto max-w-full object-contain ${tone === "light" ? "mix-blend-multiply" : ""} ${className}`}
+      className={`h-auto max-w-full object-contain ${className}`}
     />
   );
 }
