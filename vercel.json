@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "buildCommand": "cd frontend && npm ci && npm run build",
+  "outputDirectory": "frontend/dist",
+  "framework": "vite",
+
+  // VITE_API_BASE_URL must be set for BOTH Vercel Preview and Production so the
+  // frontend never falls back to http://localhost:8000 in a deployed environment.
+  // Production value below; the Preview environment must set its own
+  // VITE_API_BASE_URL (via the Vercel Dashboard > Project > Settings > Environment
+  // Variables, "Preview" toggle) to the preview/staging API host.
+  "env": {
+    "VITE_API_BASE_URL": "https://api.ecolearn-mnuc.tech"
+  },
+
+  "routes": [
+    { "src": "/assets/(.*)", "dest": "/frontend/dist/assets/$1" },
+    { "src": "/(.*)", "dest": "/frontend/dist/index.html", "status": 200 }
+  ]
+}

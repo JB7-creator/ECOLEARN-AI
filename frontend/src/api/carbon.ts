@@ -52,6 +52,7 @@ export interface CarbonCalculationResult {
   assumptions: string[];
   recommendations: string[];
   created_at: string;
+  provisional: boolean;
 }
 
 export interface CarbonHistoryItem {
@@ -63,6 +64,7 @@ export interface CarbonHistoryItem {
   largest_category: string;
   breakdown_kg_co2e: Record<string, number>;
   factors_snapshot: FactorSnapshot[];
+  provisional: boolean;
   created_at: string;
 }
 

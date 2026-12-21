@@ -264,11 +264,23 @@ def log_recovery(
     actor: AuthenticatedUser = Depends(require_roles(Role.WASTE_STAFF, Role.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    """CRITICAL: Cannot mark waste as verified-recovered without evidence_storage_key!"""
-    if payload.mark_verified and not payload.evidence_storage_key:
+    """CRITICAL: Recovery records are stored UNVERIFIED until a real private-storage
+    upload and independent reviewer workflow exist.
+
+    A manually typed `evidence_storage_key` does NOT establish verified recovery:
+    `mark_verified` is rejected outright (HTTP 422). The evidence backend/key are
+    stored as a reference for the future upload + reviewer workflow only.
+    """
+    if payload.mark_verified:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Verified waste recovery requires supporting evidence_storage_key (classified != recovered).",
+            detail=(
+                "Verified recovery is not yet available. Recovery records are stored "
+                "unverified until a real private-storage upload and independent reviewer "
+                "workflow is implemented; a manually typed storage key does not establish "
+                "verified recovery. Send mark_verified=false (or omit it) to save an "
+                "unverified recovery record."
+            ),
         )
     rec = WasteRecoveryRecord(
         collection_id=payload.collection_id,
@@ -279,8 +291,8 @@ def log_recovery(
         evidence_storage_key=payload.evidence_storage_key,
         source_type=payload.source_type,
         recorded_by=actor.id,
-        verified_by=actor.id if payload.mark_verified else None,
-        verified_at=datetime.now(timezone.utc) if payload.mark_verified else None,
+        verified_by=None,
+        verified_at=None,
     )
     db.add(rec)
     log_audit(
@@ -291,8 +303,9 @@ def log_recovery(
         entity_id=payload.category_key,
         after_state={
             "weight_kg": str(payload.weight_kg),
-            "verified": payload.mark_verified,
+            "verified": False,
             "has_evidence": bool(payload.evidence_storage_key),
+            "note": "unverified pending upload+reviewer workflow",
         },
     )
     db.commit()

@@ -177,6 +177,7 @@ def calculate_footprint(
         recommendations_json=result.recommendations,
         total_kg_co2e=result.total_kg_co2e,
         largest_category=result.largest_category,
+        provisional=result.provisional,
     )
     db.add(record)
     db.commit()
@@ -192,6 +193,7 @@ def calculate_footprint(
         "factors_snapshot": record.factors_snapshot_json,
         "assumptions": record.assumptions_json,
         "recommendations": record.recommendations_json,
+        "provisional": record.provisional,
         "created_at": record.created_at.isoformat(),
     }
 
@@ -222,6 +224,7 @@ def carbon_history(
             "largest_category": r.largest_category,
             "breakdown_kg_co2e": r.breakdown_json,
             "factors_snapshot": r.factors_snapshot_json,
+            "provisional": r.provisional,
             "created_at": r.created_at.isoformat(),
         }
         for r in rows

@@ -170,21 +170,30 @@ class TestFullBackendFoundation(unittest.TestCase):
         self.assertGreater(len(grounded["citations"]), 0)
 
     def test_journey_b_waste_recovery_requires_evidence(self):
-        # Attempt to mark verified WITHOUT evidence_storage_key -> 422
-        with self.assertRaises(HTTPException) as ctx:
-            log_recovery(
-                RecoveryCreateRequest(
-                    category_key="plastic",
-                    weight_kg=Decimal("25.5"),
-                    recovery_partner="Nairobi Plastics Recycler",
-                    mark_verified=True,
-                ),
-                self.waste_staff,
-                self.db,
-            )
-        self.assertEqual(ctx.exception.status_code, 422)
+        # mark_verified=True is ALWAYS rejected (422), even with an evidence key.
+        # A manually typed storage key never establishes verified recovery.
+        for evidence_kwargs in (
+            {},  # no evidence key
+            dict(
+                evidence_storage_backend="r2",
+                evidence_storage_key="evidence/receipt-001.pdf",
+            ),  # with evidence key
+        ):
+            with self.assertRaises(HTTPException) as ctx:
+                log_recovery(
+                    RecoveryCreateRequest(
+                        category_key="plastic",
+                        weight_kg=Decimal("25.5"),
+                        recovery_partner="Nairobi Plastics Recycler",
+                        mark_verified=True,
+                        **evidence_kwargs,
+                    ),
+                    self.waste_staff,
+                    self.db,
+                )
+            self.assertEqual(ctx.exception.status_code, 422)
 
-        # With evidence_storage_key -> succeeds
+        # Omitting mark_verified saves an unverified recovery record.
         ok = log_recovery(
             RecoveryCreateRequest(
                 category_key="plastic",
@@ -192,12 +201,11 @@ class TestFullBackendFoundation(unittest.TestCase):
                 recovery_partner="Nairobi Plastics Recycler",
                 evidence_storage_backend="r2",
                 evidence_storage_key="evidence/receipt-001.pdf",
-                mark_verified=True,
             ),
             self.waste_staff,
             self.db,
         )
-        self.assertTrue(ok["verified"])
+        self.assertFalse(ok["verified"])
 
     def test_journey_c_resources_cumulative_guard_void_and_tiers(self):
         bldg = self.db.execute(select(Building)).scalars().first()

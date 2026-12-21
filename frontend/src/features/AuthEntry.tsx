@@ -11,6 +11,7 @@ export function AuthEntry() {
     signInWithOAuth,
     signInWithEmail,
     signUpWithEmail,
+    resendSignupConfirmation,
     signInPreview,
     clearError,
   } = useAuth();
@@ -19,6 +20,9 @@ export function AuthEntry() {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [resendIsError, setResendIsError] = useState(false);
 
   const handleEmailSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -35,6 +39,25 @@ export function AuthEntry() {
       if (message) setInfoMessage(message);
     } else {
       await signInWithEmail(email.trim(), password);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    clearError();
+    setResendMessage(null);
+    setResendIsError(false);
+    if (!email.trim()) return;
+    setResendLoading(true);
+    try {
+      const ok = await resendSignupConfirmation(email.trim());
+      if (ok) {
+        setResendMessage("Confirmation email sent. Check your inbox (and spam folder), then sign in.");
+      } else {
+        setResendIsError(true);
+        setResendMessage(authError || "Could not send confirmation email. Please try again.");
+      }
+    } finally {
+      setResendLoading(false);
     }
   };
 
@@ -226,6 +249,33 @@ export function AuthEntry() {
                       {loading ? "Please wait…" : isSignUp ? "Create Student account" : "Sign in"}
                     </button>
                   </form>
+
+                  {!isSignUp ? (
+                    <>
+                      <div className="mt-4 space-y-2">
+                        <button
+                          type="button"
+                          disabled={resendLoading || !email.trim()}
+                          onClick={handleResendConfirmation}
+                          className="min-h-10 w-full rounded-[6px] border border-[#C9D0C8] bg-white px-3 py-2 text-sm font-medium text-[#233D2F] transition-colors hover:border-[#1B4332] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {resendLoading ? "Sending confirmation…" : "Resend confirmation email"}
+                        </button>
+                        {resendMessage ? (
+                          <div
+                            role={resendIsError ? "alert" : "status"}
+                            className={`rounded-[5px] border px-3 py-2 text-xs ${
+                              resendIsError
+                                ? "border-[#E5884A] bg-[#3B2418] text-[#FFE3D1]"
+                                : "border-[#2B624A] bg-[#1B4332] text-white"
+                            }`}
+                          >
+                            {resendMessage}
+                          </div>
+                        ) : null}
+                      </div>
+                    </>
+                  ) : null}
 
                   {!isSignUp ? (
                     <details className="group mt-4 rounded-[7px] border border-[#E2DDD2] px-3">
