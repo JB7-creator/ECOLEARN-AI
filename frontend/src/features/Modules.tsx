@@ -9,54 +9,14 @@ import {
   TraceabilityLine,
 } from "../components/ui";
 import { EducationExperience } from "./EducationExperience";
+import { ResourcesWorkspace } from "./ResourcesModule";
 
 export function EducationModule() {
   return <EducationExperience />;
 }
 
 export function ResourcesModule() {
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Water and electricity monitoring
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Manual meter entry with IoT-ready schema and tiered statistical intelligence.
-          </p>
-        </div>
-        <StatusPill tone="coffee" label="Nixtla statsforecast integrated" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-          <p className="text-xs font-medium text-[#B7CBC0]">Less than 14 days</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">Insufficient history</p>
-          <p className="mt-1 text-xs text-[#B7CBC0]">No synthetic curve or false alert generated.</p>
-        </div>
-        <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-5 text-white">
-          <p className="text-xs font-medium text-[#FFE3D1]">14 to 59 days</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">AutoETS / SeasonalNaive</p>
-          <p className="mt-1 text-xs text-[#FFF0E5]">
-            95% prediction intervals flag spikes for investigation.
-          </p>
-        </div>
-        <div className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5">
-          <p className="text-xs font-medium text-[#F6B384]">60 days or more</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">XGBoost + SHAP</p>
-          <p className="mt-1 text-xs text-[#EADBD0]">
-            Benchmarked strictly against SeasonalNaive baseline.
-          </p>
-        </div>
-      </div>
-
-      <EmptyDataState
-        title="No meter readings logged yet"
-        description="Facilities staff log cumulative or interval readings in Africa/Nairobi buckets. Anomalies open an investigation alert and are never treated as automatic proof of a leak."
-      />
-    </div>
-  );
+  return <ResourcesWorkspace />;
 }
 
 export function ChallengesModule() {
