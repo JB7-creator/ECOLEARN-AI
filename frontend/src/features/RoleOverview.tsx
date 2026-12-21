@@ -18,7 +18,8 @@ export type WorkspaceView =
   | "resources"
   | "carbon"
   | "challenges"
-  | "admin_users";
+  | "admin_users"
+  | "reports";
 
 interface RoleAction {
   title: string;

@@ -3,6 +3,7 @@ import {
   BookOpen,
   Calculator,
   Droplets,
+  FileBarChart,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -32,6 +33,12 @@ const CarbonModule = lazy(() =>
   import("./features/CarbonModule").then(({ CarbonModule: Component }) => ({ default: Component })),
 );
 
+const ReportingModule = lazy(() =>
+  import("./features/ReportingModule").then(({ ReportingWorkspace: Component }) => ({
+    default: Component,
+  })),
+);
+
 function ModuleLoading() {
   return (
     <div role="status" className="rounded-[8px] border border-[#2B624A] bg-[#143628] px-5 py-6 text-sm text-[#B7CBC0]">
@@ -52,6 +59,7 @@ const NAV_ITEMS: {
   { key: "carbon", label: "Carbon calculator", icon: Calculator },
   { key: "challenges", label: "Green challenges", icon: Trophy },
   { key: "admin_users", label: "People & roles", icon: Users },
+  { key: "reports", label: "Reports", icon: FileBarChart },
 ];
 
 const ROLE_NAV: Record<UserRole, ViewKey[]> = {
@@ -59,8 +67,8 @@ const ROLE_NAV: Record<UserRole, ViewKey[]> = {
   educator: ["dashboard", "education"],
   waste_staff: ["dashboard", "waste", "challenges"],
   facilities_staff: ["dashboard", "resources", "carbon"],
-  management: ["dashboard", "education", "waste", "resources", "carbon", "challenges"],
-  admin: ["dashboard", "admin_users", "education", "waste", "resources", "carbon", "challenges"],
+  management: ["dashboard", "reports", "education", "waste", "resources", "carbon", "challenges"],
+  admin: ["dashboard", "admin_users", "reports", "education", "waste", "resources", "carbon", "challenges"],
 };
 
 const PREVIEW_ROLES: UserRole[] = [
@@ -101,6 +109,8 @@ function WorkspaceShell() {
         return <CarbonModule />;
       case "challenges":
         return <ChallengesModule />;
+      case "reports":
+        return <ReportingModule />;
       case "admin_users":
         return user.previewOnly || !user.token ? (
           <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-6 text-white">
