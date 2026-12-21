@@ -61,6 +61,18 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL as string | undefined
 )?.replace(/\/+$/, "") || "http://localhost:8000";
 
+/** Error carrying the HTTP status so callers can distinguish
+ *  401 (session invalid) from 403 (role not permitted) from 5xx (server down). */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -87,11 +99,70 @@ export async function apiRequest<T>(
     } catch {
       // Keep HTTP fallback message
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   return (await res.json()) as T;
 }
 
 export function fetchHealth(): Promise<HealthResponse> {
   return apiRequest<HealthResponse>("/api/health");
+}
+
+/** Institutional sustainability dashboard. Backend enforces MANAGEMENT/ADMIN
+ *  only (HTTP 403 otherwise) and returns null values — never fabricated zeros —
+ *  for indicators without verified records. */
+export function fetchDashboard(
+  token: string,
+  includeSynthetic: boolean = false
+): Promise<DashboardResponse> {
+  const query = includeSynthetic ? "?include_synthetic=true" : "";
+  return apiRequest<DashboardResponse>(`/api/analytics/dashboard${query}`, {}, token);
+}
+
+/* ------------------------------------------------------------------ */
+/* Admin user & role management (ADMIN only on the backend, audit-logged) */
+/* ------------------------------------------------------------------ */
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  auth_provider: string;
+}
+
+export interface AdminUsersPage {
+  page: number;
+  page_size: number;
+  total: number;
+  items: AdminUserRow[];
+}
+
+export function fetchAdminUsers(token: string, page: number = 1, pageSize: number = 25): Promise<AdminUsersPage> {
+  return apiRequest<AdminUsersPage>(`/api/admin/users?page=${page}&page_size=${pageSize}`, {}, token);
+}
+
+export interface UserRoleUpdate {
+  role?: UserRole;
+  is_active?: boolean;
+}
+
+export interface AdminUserUpdateResponse {
+  id: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+}
+
+export function updateUserAccess(
+  token: string,
+  userId: string,
+  update: UserRoleUpdate
+): Promise<AdminUserUpdateResponse> {
+  return apiRequest<AdminUserUpdateResponse>(
+    `/api/admin/users/${userId}`,
+    { method: "PATCH", body: JSON.stringify(update) },
+    token
+  );
 }
