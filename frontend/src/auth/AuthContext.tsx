@@ -1,13 +1,20 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { apiRequest, type UserRole } from "../api/client";
+import {
+  apiRequest,
+  selectWorkspaceRole,
+  type SelfSelectableRole,
+  type UserRole,
+} from "../api/client";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export type OAuthProviderKey = "google" | "azure" | "github";
 
 /** Minimal profile collected during registration and stored as Supabase user_metadata.
- *  The backend consumes `full_name`; roles are never accepted from client metadata. */
+ *  The backend consumes `full_name` and `requested_role` (validated server-side
+ *  against the non-privileged allowlist); it never accepts 'admin' from a client. */
 export interface SignUpProfile {
   fullName: string;
+  requestedRole: SelfSelectableRole;
 }
 
 export interface SessionUser {
@@ -18,6 +25,9 @@ export interface SessionUser {
   authProvider: "email" | "google" | "microsoft" | "github" | "supabase";
   token: string | null;
   previewOnly: boolean;
+  /** True for freshly provisioned accounts that still owe their one-time
+   *  workspace-role choice (OAuth signups). Blocks the workspace until done. */
+  roleSelectionPending: boolean;
 }
 
 interface BootstrapResponse {
@@ -27,6 +37,7 @@ interface BootstrapResponse {
   role: UserRole;
   is_active: boolean;
   auth_provider: string;
+  role_selection_pending?: boolean;
 }
 
 interface AuthContextValue {
@@ -38,6 +49,7 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<"signed_in" | "confirmation_required" | "error">;
   signUpWithEmail: (email: string, password: string, profile: SignUpProfile) => Promise<string | null>;
   resendSignupConfirmation: (email: string) => Promise<boolean>;
+  submitWorkspaceRole: (role: SelfSelectableRole) => Promise<boolean>;
   signInPreview: (role: UserRole, provider: SessionUser["authProvider"], email?: string) => void;
   signOut: () => Promise<void>;
   clearError: () => void;
@@ -52,6 +64,15 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   facilities_staff: "Facilities staff",
   management: "Management",
   admin: "Administrator",
+};
+
+/** One-line capability summaries aligned with docs/PRODUCT_SPEC.md §2. */
+export const ROLE_DESCRIPTIONS: Record<Exclude<UserRole, "admin">, string> = {
+  student: "Learn, complete assessments, identify waste, and join challenges.",
+  educator: "Access learning content and monitor student learning progress.",
+  waste_staff: "Record waste collection and handling, and recovery evidence.",
+  facilities_staff: "Record water & electricity readings and monitor conservation.",
+  management: "View sustainability performance, trends, alerts, and reports.",
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -82,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         authProvider: "supabase",
         token: accessToken,
         previewOnly: false,
+        roleSelectionPending: profile.role_selection_pending ?? false,
       });
       setAuthError(null);
     } catch (err) {
@@ -192,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         password,
         options: {
-          data: { full_name: profile.fullName },
+          data: { full_name: profile.fullName, requested_role: profile.requestedRole },
           emailRedirectTo: window.location.origin,
         },
       });
@@ -241,6 +263,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  /** One-time server-validated workspace-role choice for newly provisioned
+   *  accounts (OAuth signups). The backend enforces the non-privileged
+   *  allowlist and locks the choice after the first success. */
+  const submitWorkspaceRole = async (role: SelfSelectableRole): Promise<boolean> => {
+    if (!user?.token) {
+      setAuthError("Your session is missing an access token. Sign in again and retry.");
+      return false;
+    }
+    setAuthError(null);
+    setLoading(true);
+    try {
+      const updated = await selectWorkspaceRole(user.token, role);
+      setUser((previous) =>
+        previous
+          ? {
+              ...previous,
+              role: updated.role,
+              roleSelectionPending: updated.role_selection_pending,
+            }
+          : previous
+      );
+      return true;
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Could not save your workspace role.");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const signInPreview = (
     role: UserRole,
     provider: SessionUser["authProvider"],
@@ -255,6 +307,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authProvider: provider,
       token: null,
       previewOnly: true,
+      roleSelectionPending: false,
     });
   };
 
@@ -279,6 +332,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         resendSignupConfirmation,
+        submitWorkspaceRole,
         signInPreview,
         signOut,
         clearError: () => setAuthError(null),

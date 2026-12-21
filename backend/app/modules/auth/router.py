@@ -49,7 +49,12 @@ class OrgCreateRequest(BaseModel):
     department_id: UUID | None = None
 
 
-def _profile_payload(user: User, *, provisioned: bool) -> dict:
+def _profile_payload(
+    user: User,
+    *,
+    provisioned: bool,
+    role_selection_pending: bool = False,
+) -> dict:
     return {
         "id": str(user.id),
         "email": user.email,
@@ -59,7 +64,48 @@ def _profile_payload(user: User, *, provisioned: bool) -> dict:
         "auth_provider": user.auth_provider,
         "institution_id": str(user.institution_id) if user.institution_id else None,
         "provisioned": provisioned,
+        "role_selection_pending": role_selection_pending,
     }
+
+
+def _role_onboarding_locked(db: Session, user_id: UUID) -> bool:
+    """True once the user's role was set by self-selection or an administrator.
+
+    Keeps the one-time onboarding role choice from re-opening after the role
+    lifecycle has been managed (e.g. an admin later demoted the user to student):
+    from that point on, role changes belong to administrators, not the user."""
+    lock = db.execute(
+        select(AuditLog.id)
+        .where(
+            or_(
+                and_(
+                    AuditLog.action == SELF_SELECTION_AUDIT_ACTION,
+                    AuditLog.actor_user_id == user_id,
+                ),
+                and_(
+                    AuditLog.action == ADMIN_USER_UPDATE_ACTION,
+                    AuditLog.entity_type == "user",
+                    AuditLog.entity_id == str(user_id),
+                ),
+            )
+        )
+        .limit(1)
+    ).first()
+    return lock is not None
+
+
+def _role_selection_pending(
+    db: Session,
+    *,
+    user: User,
+    requested_role: str | None,
+) -> bool:
+    """Onboarding role choice is still open for accounts that hold the default
+    student role without an explicit signup choice (OAuth signups), provided no
+    self-selection or administrator-managed role change has happened yet."""
+    if user.role != Role.STUDENT.value or requested_role is not None:
+        return False
+    return not _role_onboarding_locked(db, user.id)
 
 
 @router.post("/api/auth/bootstrap", status_code=status.HTTP_200_OK)
@@ -94,6 +140,13 @@ def bootstrap_authenticated_user(
 
     user_meta = claims.get("user_metadata") if isinstance(claims.get("user_metadata"), dict) else {}
     full_name = str(user_meta.get("full_name") or user_meta.get("name") or "").strip()[:180]
+    # MVP onboarding: a self-selectable workspace role may be requested through
+    # signup metadata. Anything absent, invalid, or privileged falls back to
+    # least-privilege 'student' — client metadata can never mint an admin.
+    requested_role_raw = str(user_meta.get("requested_role") or "").strip().lower()
+    requested_role = (
+        requested_role_raw if requested_role_raw in {r.value for r in SELF_SELECTABLE_ROLES} else None
+    )
 
     # 1. Existing user bound to this exact IdP subject
     user = db.execute(
@@ -106,7 +159,11 @@ def bootstrap_authenticated_user(
     if user is not None:
         if not user.is_active:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is deactivated.")
-        return _profile_payload(user, provisioned=False)
+        return _profile_payload(
+            user,
+            provisioned=False,
+            role_selection_pending=_role_selection_pending(db, user=user, requested_role=requested_role),
+        )
 
     # 2. One-time binding for pre-seeded bootstrap admin email (only if still unbound)
     placeholder_match = db.execute(
@@ -148,13 +205,19 @@ def bootstrap_authenticated_user(
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is deactivated."
                 )
-            return _profile_payload(email_taken, provisioned=False)
+            return _profile_payload(
+                email_taken,
+                provisioned=False,
+                role_selection_pending=_role_selection_pending(
+                    db, user=email_taken, requested_role=requested_role
+                ),
+            )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email is already linked to a different sign-in identity.",
         )
 
-    # 4. Provision strictly as least-privilege 'student'
+    # 4. Provision with the requested non-privileged role, or 'student' default
     inst = db.execute(select(Institution).limit(1)).scalar_one_or_none()
     new_user = User(
         institution_id=inst.id if inst is not None else None,
@@ -162,7 +225,7 @@ def bootstrap_authenticated_user(
         auth_subject=subject,
         email=email,
         full_name=full_name or email.split("@")[0].replace(".", " ").title(),
-        role=Role.STUDENT.value,
+        role=requested_role or Role.STUDENT.value,
         is_active=True,
     )
     db.add(new_user)
@@ -183,19 +246,33 @@ def bootstrap_authenticated_user(
             raise
         if not race_winner.is_active:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is deactivated.")
-        return _profile_payload(race_winner, provisioned=False)
+        return _profile_payload(
+            race_winner,
+            provisioned=False,
+            role_selection_pending=_role_selection_pending(
+                db, user=race_winner, requested_role=requested_role
+            ),
+        )
     log_audit(
         db,
         actor_user_id=new_user.id,
         action="auth.user.provisioned",
         entity_type="user",
         entity_id=str(new_user.id),
-        after_state={"role": Role.STUDENT.value, "auth_provider": settings.auth_provider},
+        after_state={
+            "role": new_user.role,
+            "requested_role": requested_role_raw or None,
+            "auth_provider": settings.auth_provider,
+        },
         request_id=getattr(request.state, "request_id", None),
     )
     db.commit()
     db.refresh(new_user)
-    return _profile_payload(new_user, provisioned=True)
+    return _profile_payload(
+        new_user,
+        provisioned=True,
+        role_selection_pending=_role_selection_pending(db, user=new_user, requested_role=requested_role),
+    )
 
 
 @router.get("/api/auth/me")
@@ -207,6 +284,65 @@ def get_me(user: AuthenticatedUser = Depends(get_current_user)) -> dict:
         "is_active": user.is_active,
         "auth_provider": user.auth_provider,
         "institution_id": str(user.institution_id) if user.institution_id else None,
+    }
+
+
+class RoleSelectionRequest(BaseModel):
+    role: Role
+
+
+@router.post("/api/auth/select-role")
+def select_workspace_role(
+    payload: RoleSelectionRequest,
+    request: Request,
+    actor: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """One-time self-selection of a non-privileged workspace role during onboarding.
+
+    Security guarantees:
+    - 'admin' can never be self-selected; administrator accounts are provisioned
+      by the institution through the controlled bootstrap/ops path.
+    - Only available while the account still holds the unselected default role
+      ('student') and no prior self-selection or administrator-managed update exists.
+    - The change is committed together with an immutable audit record.
+    """
+    if payload.role == Role.ADMIN or payload.role not in SELF_SELECTABLE_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator accounts are provisioned by the institution and cannot be self-selected.",
+        )
+
+    target = db.get(User, actor.id)
+    if target is None or not target.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is deactivated.")
+
+    if target.role != Role.STUDENT.value or _role_onboarding_locked(db, target.id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Your workspace role is already set. Ask an administrator to change it.",
+        )
+
+    before_role = target.role
+    target.role = payload.role.value
+    log_audit(
+        db,
+        actor_user_id=target.id,
+        action=SELF_SELECTION_AUDIT_ACTION,
+        entity_type="user",
+        entity_id=str(target.id),
+        before_state={"role": before_role},
+        after_state={"role": target.role, "source": "onboarding_self_selection"},
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    db.refresh(target)
+    return {
+        "id": str(target.id),
+        "email": target.email,
+        "role": target.role,
+        "is_active": target.is_active,
+        "role_selection_pending": False,
     }
 
 

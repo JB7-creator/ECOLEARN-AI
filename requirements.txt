@@ -1,0 +1,35 @@
+# Root requirements.txt — LEAN dependency set for the Vercel serverless backend.
+#
+# Vercel auto-detects this file (FastAPI framework preset) when the project's
+# Root Directory is the repository root. Heavy ML libraries (torch, pandas,
+# statsforecast, xgboost, scikit-learn, numpy) are intentionally EXCLUDED:
+# they cannot fit a serverless bundle, and the app is designed to degrade
+# honestly — waste classification and statistical forecasting report explicit
+# "unavailable" statuses instead of failing at import time
+# (see backend/app/services/waste_cv.py, backend/app/modules/resources/forecasting.py).
+#
+# For the FULL stack (Docker, self-hosting, local dev) use backend/requirements.txt.
+#
+# Web framework & config
+fastapi>=0.115.0,<1.0
+pydantic>=2.7.0,<3.0
+pydantic-settings>=2.3.0,<3.0
+python-dotenv>=1.0.1,<2.0
+python-multipart>=0.0.9,<1.0
+
+# Database (Supabase PostgreSQL via psycopg v3)
+SQLAlchemy>=2.0.30,<3.0
+psycopg[binary]>=3.2.0,<4.0
+
+# Auth (OIDC/JWKS ES256 verification)
+PyJWT[crypto]>=2.9.0,<3.0
+cryptography>=42.0.0
+
+# Dual-tier private storage (ADR-002)
+cloudinary>=1.41.0,<2.0
+boto3>=1.35.0,<2.0
+Pillow>=10.4.0,<14.0
+
+# Task-routed multi-provider AI gateway (OpenAI-compatible REST)
+openai>=1.50.0,<4.0
+httpx>=0.27.0,<1.0

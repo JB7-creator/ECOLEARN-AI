@@ -16,6 +16,7 @@ import type { UserRole } from "./api/client";
 import { BrandWordmark, StatusPill } from "./components/ui";
 import { AuthEntry } from "./features/AuthEntry";
 import { AdminUsersModule } from "./features/AdminUsers";
+import { RoleSelection } from "./features/RoleSelection";
 import { PrivacyPolicyPage, TermsOfUsePage } from "./features/Legal";
 import {
   ChallengesModule,
@@ -79,6 +80,11 @@ function WorkspaceShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!user) return <AuthEntry />;
+
+  // One-time onboarding gate: freshly provisioned accounts (OAuth signups)
+  // must choose their workspace role before any module is reachable. The
+  // server enforces the same rule, so navigation tricks cannot bypass it.
+  if (!user.previewOnly && user.roleSelectionPending) return <RoleSelection />;
 
   const visibleNavItems = NAV_ITEMS.filter((item) => ROLE_NAV[user.role].includes(item.key));
 
