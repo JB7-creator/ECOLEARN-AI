@@ -1,100 +1,18 @@
-import { Activity, RefreshCw, ShieldAlert, Trophy } from "lucide-react";
+import { Activity, RefreshCw, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, fetchDashboard, type DashboardResponse, type KpiEnvelope } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import {
   EmptyDataState,
-  StatusPill,
   SyntheticDataBanner,
   TraceabilityLine,
 } from "../components/ui";
 import { EducationExperience } from "./EducationExperience";
+export { ResourcesModule } from "./ResourcesModule";
+export { ChallengesModule } from "./ChallengesModule";
 
 export function EducationModule() {
   return <EducationExperience />;
-}
-
-export function ResourcesModule() {
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Water and electricity monitoring
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Manual meter entry with IoT-ready schema and tiered statistical intelligence.
-          </p>
-        </div>
-        <StatusPill tone="coffee" label="Nixtla statsforecast integrated" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-          <p className="text-xs font-medium text-[#B7CBC0]">Less than 14 days</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">Insufficient history</p>
-          <p className="mt-1 text-xs text-[#B7CBC0]">No synthetic curve or false alert generated.</p>
-        </div>
-        <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-5 text-white">
-          <p className="text-xs font-medium text-[#FFE3D1]">14 to 59 days</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">AutoETS / SeasonalNaive</p>
-          <p className="mt-1 text-xs text-[#FFF0E5]">
-            95% prediction intervals flag spikes for investigation.
-          </p>
-        </div>
-        <div className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5">
-          <p className="text-xs font-medium text-[#F6B384]">60 days or more</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">XGBoost + SHAP</p>
-          <p className="mt-1 text-xs text-[#EADBD0]">
-            Benchmarked strictly against SeasonalNaive baseline.
-          </p>
-        </div>
-      </div>
-
-      <EmptyDataState
-        title="No meter readings logged yet"
-        description="Facilities staff log cumulative or interval readings in Africa/Nairobi buckets. Anomalies open an investigation alert and are never treated as automatic proof of a leak."
-      />
-    </div>
-  );
-}
-
-export function ChallengesModule() {
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Green challenges and verification
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Zero points are granted on submission. Self-verification is blocked for every role.
-          </p>
-        </div>
-        <StatusPill tone="forest" label="SELECT FOR UPDATE ledger lock" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <EmptyDataState
-            title="No verified leaderboard entries yet"
-            description="Self-reported submissions remain separate from verified points. Points appear here only after an authorized domain verifier approves another user's entry."
-          />
-        </div>
-        <aside className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5 lg:col-span-5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Trophy className="h-4 w-4 text-[#E87A33]" />
-            <span>Verification rules</span>
-          </div>
-          <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#EADBD0]">
-            <li>Student, staff, and admin self-approval all return HTTP 403.</li>
-            <li>Verifier role must match the challenge domain (for example waste staff for recycling drives).</li>
-            <li>Unique ledger constraint blocks duplicate point awards during concurrent clicks.</li>
-          </ul>
-        </aside>
-      </div>
-    </div>
-  );
 }
 
 /** Display titles for backend KPI keys. Unknown keys fall back to a readable
