@@ -9,10 +9,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import AuthenticatedUser, Role, get_current_user, require_roles
+from app.modules.auth.models import User
 from app.modules.education.models import (
     Assessment,
     AssessmentAttempt,
@@ -94,9 +96,107 @@ def _retrieve_approved_lessons(db: Session, query: str, limit: int = 4) -> list[
 @router.get("/topics")
 def list_topics(_: AuthenticatedUser = Depends(get_current_user), db: Session = Depends(get_db)) -> list[dict]:
     rows = db.execute(select(Topic).order_by(Topic.title)).scalars().all()
+    lesson_counts = dict(
+        db.execute(
+            select(Lesson.topic_id, func.count(Lesson.id))
+            .where(Lesson.is_approved.is_(True))
+            .group_by(Lesson.topic_id)
+        ).all()
+    )
+    assessment_counts = dict(
+        db.execute(
+            select(Assessment.topic_id, func.count(Assessment.id))
+            .where(Assessment.is_active.is_(True))
+            .group_by(Assessment.topic_id)
+        ).all()
+    )
     return [
-        {"id": str(t.id), "slug": t.slug, "title": t.title, "description": t.description, "sdg_tags": t.sdg_tags}
+        {
+            "id": str(t.id),
+            "slug": t.slug,
+            "title": t.title,
+            "description": t.description,
+            "sdg_tags": t.sdg_tags,
+            "lesson_count": int(lesson_counts.get(t.id, 0)),
+            "assessment_count": int(assessment_counts.get(t.id, 0)),
+        }
         for t in rows
+    ]
+
+
+def _lesson_summary(lesson: Lesson, *, include_body: bool = False) -> dict:
+    payload = {
+        "id": str(lesson.id),
+        "topic_id": str(lesson.topic_id),
+        "slug": lesson.slug,
+        "title": lesson.title,
+        "source_ref": lesson.source_ref,
+        "estimated_minutes": lesson.estimated_minutes,
+        "is_approved": lesson.is_approved,
+    }
+    if include_body:
+        payload["body_markdown"] = lesson.body_markdown
+    return payload
+
+
+@router.get("/topics/{topic_id}/lessons")
+def list_topic_lessons(
+    topic_id: UUID,
+    _: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Approved lesson discovery for a topic. Draft lessons are never listed."""
+    if db.get(Topic, topic_id) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found.")
+    rows = (
+        db.execute(
+            select(Lesson)
+            .where(Lesson.topic_id == topic_id, Lesson.is_approved.is_(True))
+            .order_by(Lesson.title)
+        )
+        .scalars()
+        .all()
+    )
+    return [_lesson_summary(lesson) for lesson in rows]
+
+
+@router.get("/topics/{topic_id}/assessments")
+def list_topic_assessments(
+    topic_id: UUID,
+    _: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Active assessment discovery. Never returns questions, options, or answer keys."""
+    if db.get(Topic, topic_id) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found.")
+    rows = (
+        db.execute(
+            select(Assessment)
+            .where(Assessment.topic_id == topic_id, Assessment.is_active.is_(True))
+            .order_by(Assessment.title)
+        )
+        .scalars()
+        .all()
+    )
+    counts: dict[UUID, int] = {}
+    if rows:
+        counts = dict(
+            db.execute(
+                select(Question.assessment_id, func.count(Question.id))
+                .where(Question.assessment_id.in_([row.id for row in rows]))
+                .group_by(Question.assessment_id)
+            ).all()
+        )
+    return [
+        {
+            "id": str(a.id),
+            "topic_id": str(a.topic_id),
+            "title": a.title,
+            "assessment_kind": a.assessment_kind,
+            "pass_threshold_pct": a.pass_threshold_pct,
+            "question_count": int(counts.get(a.id, 0)),
+        }
+        for a in rows
     ]
 
 
@@ -109,14 +209,65 @@ def get_lesson(
     lesson = db.get(Lesson, lesson_id)
     if lesson is None or (not lesson.is_approved and user.role != Role.ADMIN):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approved lesson not found.")
+    return _lesson_summary(lesson, include_body=True)
+
+
+@router.post("/lessons/{lesson_id}/complete")
+def complete_lesson(
+    lesson_id: UUID,
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Mark an approved lesson complete for the CURRENT user only.
+
+    Progress rows are always keyed by the authenticated user id, so a learner can
+    never write another learner's progress. The operation is idempotent.
+    """
+    lesson = db.get(Lesson, lesson_id)
+    if lesson is None or not lesson.is_approved:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Approved lesson not found.")
+
+    now = datetime.now(timezone.utc)
+    progress = db.execute(
+        select(UserLessonProgress).where(
+            UserLessonProgress.user_id == user.id,
+            UserLessonProgress.lesson_id == lesson_id,
+        )
+    ).scalar_one_or_none()
+
+    if progress is None:
+        progress = UserLessonProgress(
+            user_id=user.id,
+            lesson_id=lesson_id,
+            completed=True,
+            completed_at=now,
+        )
+        db.add(progress)
+        try:
+            db.commit()
+        except IntegrityError:
+            # Concurrent completion request won the unique (user_id, lesson_id) race.
+            db.rollback()
+            progress = db.execute(
+                select(UserLessonProgress).where(
+                    UserLessonProgress.user_id == user.id,
+                    UserLessonProgress.lesson_id == lesson_id,
+                )
+            ).scalar_one()
+            if not progress.completed:
+                progress.completed = True
+                progress.completed_at = now
+                db.commit()
+    elif not progress.completed:
+        progress.completed = True
+        progress.completed_at = now
+        db.commit()
+
+    db.refresh(progress)
     return {
-        "id": str(lesson.id),
-        "topic_id": str(lesson.topic_id),
-        "slug": lesson.slug,
-        "title": lesson.title,
-        "body_markdown": lesson.body_markdown,
-        "source_ref": lesson.source_ref,
-        "is_approved": lesson.is_approved,
+        "lesson_id": str(progress.lesson_id),
+        "completed": progress.completed,
+        "completed_at": progress.completed_at.isoformat() if progress.completed_at else None,
     }
 
 
@@ -173,19 +324,27 @@ def submit_assessment(
     correct = 0
     for q in questions:
         chosen_id = payload.answers.get(str(q.id))
-        if chosen_id:
-            opt = db.execute(
-                select(QuestionOption).where(
-                    QuestionOption.id == UUID(chosen_id),
-                    QuestionOption.question_id == q.id,
-                )
-            ).scalar_one_or_none()
-            if opt and opt.is_correct:
-                correct += 1
+        if not chosen_id:
+            continue
+        # Malformed option ids are treated as an unanswered/wrong choice instead
+        # of raising ValueError (which previously produced an HTTP 500).
+        try:
+            chosen_uuid = UUID(str(chosen_id))
+        except (ValueError, TypeError, AttributeError):
+            continue
+        opt = db.execute(
+            select(QuestionOption).where(
+                QuestionOption.id == chosen_uuid,
+                QuestionOption.question_id == q.id,
+            )
+        ).scalar_one_or_none()
+        if opt and opt.is_correct:
+            correct += 1
 
     total = len(questions)
     score_pct = round((correct / total) * 100.0, 2)
     passed = score_pct >= assessment.pass_threshold_pct
+    submitted_at = datetime.now(timezone.utc)
 
     attempt = AssessmentAttempt(
         user_id=user.id,
@@ -195,9 +354,11 @@ def submit_assessment(
         total_questions=total,
         passed=passed,
         answers_json=payload.answers,
-        submitted_at=datetime.now(timezone.utc),
+        submitted_at=submitted_at,
     )
     db.add(attempt)
+    db.flush()
+    attempt_id = attempt.id
 
     recommended_lessons: list[dict] = []
     if not passed:
@@ -230,17 +391,22 @@ def submit_assessment(
 
     db.commit()
     return {
-        "attempt_id": str(attempt.id),
+        "attempt_id": str(attempt_id),
+        "assessment_id": str(assessment.id),
+        "assessment_title": assessment.title,
+        "pass_threshold_pct": assessment.pass_threshold_pct,
         "score_pct": score_pct,
         "correct_count": correct,
         "total_questions": total,
         "passed": passed,
+        "submitted_at": submitted_at.isoformat(),
         "recommended_lessons": recommended_lessons,
     }
 
 
 @router.get("/progress")
 def my_progress(user: AuthenticatedUser = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    """Learner progress is ALWAYS scoped to the authenticated user id."""
     attempts = (
         db.execute(
             select(AssessmentAttempt)
@@ -255,22 +421,63 @@ def my_progress(user: AuthenticatedUser = Depends(get_current_user), db: Session
         .scalars()
         .all()
     )
-    completed_count = (
+    completed_rows = (
         db.execute(
-            select(func.count(UserLessonProgress.id)).where(
-                UserLessonProgress.user_id == user.id, UserLessonProgress.completed.is_(True)
+            select(UserLessonProgress.lesson_id).where(
+                UserLessonProgress.user_id == user.id,
+                UserLessonProgress.completed.is_(True),
             )
-        ).scalar()
-        or 0
+        )
+        .scalars()
+        .all()
     )
+
+    assessment_titles: dict[UUID, str] = {}
+    if attempts:
+        assessment_titles = {
+            row.id: row.title
+            for row in db.execute(
+                select(Assessment).where(Assessment.id.in_([a.assessment_id for a in attempts]))
+            )
+            .scalars()
+            .all()
+        }
+
+    lesson_titles: dict[UUID, str] = {}
+    if pathways:
+        lesson_titles = {
+            row.id: row.title
+            for row in db.execute(
+                select(Lesson).where(Lesson.id.in_([p.lesson_id for p in pathways]))
+            )
+            .scalars()
+            .all()
+        }
+
     return {
-        "completed_lessons": completed_count,
+        "completed_lessons": len(completed_rows),
+        "completed_lesson_ids": [str(lesson_id) for lesson_id in completed_rows],
         "attempts": [
-            {"id": str(a.id), "assessment_id": str(a.assessment_id), "score_pct": a.score_pct, "passed": a.passed}
+            {
+                "id": str(a.id),
+                "assessment_id": str(a.assessment_id),
+                "assessment_title": assessment_titles.get(a.assessment_id),
+                "score_pct": a.score_pct,
+                "correct_count": a.correct_count,
+                "total_questions": a.total_questions,
+                "passed": a.passed,
+                "submitted_at": a.submitted_at.isoformat() if a.submitted_at else None,
+            }
             for a in attempts
         ],
         "recommended_pathway": [
-            {"lesson_id": str(p.lesson_id), "reason_code": p.reason_code, "reason_text": p.reason_text}
+            {
+                "lesson_id": str(p.lesson_id),
+                "lesson_title": lesson_titles.get(p.lesson_id),
+                "topic_id": str(p.topic_id),
+                "reason_code": p.reason_code,
+                "reason_text": p.reason_text,
+            }
             for p in pathways
         ],
     }
@@ -278,20 +485,48 @@ def my_progress(user: AuthenticatedUser = Depends(get_current_user), db: Session
 
 @router.get("/cohort-progress")
 def cohort_progress(
-    _: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
+    user: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Educator-scoped analytics (NOT full institutional dashboard!)."""
-    total_attempts = db.execute(select(func.count(AssessmentAttempt.id))).scalar() or 0
-    avg_score = db.execute(select(func.avg(AssessmentAttempt.score_pct))).scalar()
+    """Educator-scoped analytics (NOT full institutional dashboard!).
+
+    SECURITY: attempts are joined to users and filtered by the caller's
+    institution. An account with no institution scope receives no aggregate
+    data instead of silently seeing every institution's attempts.
+    """
+    if user.institution_id is None:
+        return {
+            "total_attempts": 0,
+            "learners_assessed": 0,
+            "average_score_pct": None,
+            "pass_rate_pct": None,
+            "status": "no_institution_scope",
+            "institution_scoped": False,
+        }
+
+    def scoped(stmt):
+        return stmt.join(User, User.id == AssessmentAttempt.user_id).where(
+            User.institution_id == user.institution_id
+        )
+
+    total_attempts = db.execute(scoped(select(func.count(AssessmentAttempt.id)))).scalar() or 0
+    avg_score = db.execute(scoped(select(func.avg(AssessmentAttempt.score_pct)))).scalar()
     passed_count = (
-        db.execute(select(func.count(AssessmentAttempt.id)).where(AssessmentAttempt.passed.is_(True))).scalar() or 0
+        db.execute(
+            scoped(select(func.count(AssessmentAttempt.id))).where(AssessmentAttempt.passed.is_(True))
+        ).scalar()
+        or 0
+    )
+    learners_assessed = (
+        db.execute(scoped(select(func.count(func.distinct(AssessmentAttempt.user_id))))).scalar() or 0
     )
     return {
         "total_attempts": total_attempts,
+        "learners_assessed": learners_assessed,
         "average_score_pct": round(float(avg_score), 2) if avg_score is not None else None,
         "pass_rate_pct": round((passed_count / total_attempts) * 100.0, 2) if total_attempts > 0 else None,
         "status": "ok" if total_attempts > 0 else "no_attempts_yet",
+        "institution_scoped": True,
     }
 
 

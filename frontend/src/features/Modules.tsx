@@ -1,4 +1,4 @@
-import { Activity, BookOpen, RefreshCw, ShieldAlert, Trophy } from "lucide-react";
+import { Activity, RefreshCw, ShieldAlert, Trophy } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, fetchDashboard, type DashboardResponse, type KpiEnvelope } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -8,73 +8,10 @@ import {
   SyntheticDataBanner,
   TraceabilityLine,
 } from "../components/ui";
-
-const ESD_THEMES = [
-  "Climate change and mitigation",
-  "Biodiversity and ecosystems",
-  "Renewable energy (Kenya grid)",
-  "Sustainable food security",
-  "Water conservation",
-  "Waste management and circularity",
-  "Responsible consumption",
-];
+import { EducationExperience } from "./EducationExperience";
 
 export function EducationModule() {
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Sustainability education and assistant
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Approved cited lessons, server-graded quizzes, and Postgres-grounded explanations.
-          </p>
-        </div>
-        <StatusPill tone="forest" label="Answer keys stripped server-side" />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="overflow-hidden rounded-[8px] border border-[#2B624A] bg-[#143628] lg:col-span-7">
-          <div className="flex items-center gap-2 border-b border-[#2B624A] px-4 py-3 text-sm font-semibold text-white">
-            <BookOpen className="h-4 w-4 text-[#E87A33]" />
-            <span>Seeded curriculum themes</span>
-          </div>
-          <ul className="divide-y divide-[#2B624A]/75">
-            {ESD_THEMES.map((theme) => (
-              <li
-                key={theme}
-                className="flex items-center justify-between px-4 py-3 text-sm text-white"
-              >
-                <span>{theme}</span>
-                <span className="text-xs text-[#B7CBC0]">Approved baseline</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="space-y-4 lg:col-span-5">
-          <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-5 text-white">
-            <p className="font-display text-base font-bold text-white">
-              Grounded learning assistant
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#FFF0E5]">
-              Retrieves approved lessons via PostgreSQL full-text search first, then routes through
-              Gemini, OpenRouter, Groq, or extractive fallback. Unverified lesson citations are
-              stripped automatically.
-            </p>
-            <div className="mt-4">
-              <StatusPill tone="coffee" label="Awaiting live backend & LLM keys" />
-            </div>
-          </div>
-          <EmptyDataState
-            title="No quiz attempts recorded"
-            description="Sign in with a live backend connection to complete assessments and generate personalized learning pathways for scores below 70%."
-          />
-        </section>
-      </div>
-    </div>
-  );
+  return <EducationExperience />;
 }
 
 export function ResourcesModule() {

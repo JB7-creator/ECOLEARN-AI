@@ -9,9 +9,11 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_audit
@@ -23,6 +25,31 @@ from app.modules.resources.models import Meter, ResourceAnomaly, ResourceReading
 
 router = APIRouter(prefix="/api/resources", tags=["resources"])
 NAIROBI_TZ = ZoneInfo("Africa/Nairobi")
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Normalize to UTC; naive input is treated as UTC (operator wall-clock convention)."""
+    return value.astimezone(timezone.utc) if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+
+
+def _reading_payload(reading: ResourceReading, *, replay: bool = False) -> dict:
+    data = {
+        "id": str(reading.id),
+        "meter_id": str(reading.meter_id),
+        "recorded_at": reading.recorded_at.isoformat(),
+        "value": float(reading.value),
+        "delta_value": float(reading.delta_value) if reading.delta_value is not None else None,
+        "source_type": reading.source_type,
+        "is_meter_reset": reading.is_meter_reset,
+        "voided_at": reading.voided_at.isoformat() if reading.voided_at else None,
+        "void_reason": reading.void_reason,
+        "replaces_reading_id": str(reading.replaces_reading_id) if reading.replaces_reading_id else None,
+        "recorded_by": str(reading.recorded_by),
+        "created_at": reading.created_at.isoformat(),
+    }
+    if replay:
+        data["idempotent_replay"] = True
+    return data
 
 
 class MeterCreateRequest(BaseModel):
@@ -112,11 +139,38 @@ def log_reading(
     if meter is None or not meter.is_active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Active meter not found.")
 
-    recorded_utc = (
-        payload.recorded_at.astimezone(timezone.utc)
-        if payload.recorded_at.tzinfo is not None
-        else payload.recorded_at.replace(tzinfo=timezone.utc)
-    )
+    recorded_utc = _as_utc(payload.recorded_at)
+
+    # 1. Idempotent submission: the same idempotency_key replays the original
+    #    reading (HTTP 200) instead of inserting a duplicate row. The column is
+    #    UNIQUE in the DB; the IntegrityError fallback below covers the race.
+    if payload.idempotency_key is not None:
+        existing = db.execute(
+            select(ResourceReading).where(ResourceReading.idempotency_key == payload.idempotency_key)
+        ).scalar_one_or_none()
+        if existing is not None:
+            return JSONResponse(
+                status_code=status.HTTP_200_OK,
+                content=_reading_payload(existing, replay=True),
+            )
+
+    # 2. One reading per meter per timestamp (DB unique constraint). A genuine
+    #    correction voids the existing reading first, then resubmits with
+    #    replaces_reading_id pointing at it.
+    timestamp_taken = db.execute(
+        select(ResourceReading.id).where(
+            ResourceReading.meter_id == meter.id,
+            ResourceReading.recorded_at == recorded_utc,
+        )
+    ).scalar_one_or_none()
+    if timestamp_taken is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "A reading for this meter already exists at this timestamp. "
+                "Void it first and submit the correction with replaces_reading_id."
+            ),
+        )
 
     delta_value: Decimal | None = None
     if meter.reading_kind == "interval_delta":
@@ -160,16 +214,64 @@ def log_reading(
         recorded_by=actor.id,
     )
     db.add(reading)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Lost a concurrent race: another worker committed the same
+        # idempotency key or the same (meter, timestamp) first. Recover
+        # honestly instead of surfacing a raw 500.
+        db.rollback()
+        if payload.idempotency_key is not None:
+            winner = db.execute(
+                select(ResourceReading).where(ResourceReading.idempotency_key == payload.idempotency_key)
+            ).scalar_one_or_none()
+            if winner is not None:
+                return JSONResponse(
+                    status_code=status.HTTP_200_OK,
+                    content=_reading_payload(winner, replay=True),
+                )
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A reading for this meter already exists at this timestamp.",
+        )
     db.refresh(reading)
-    return {
-        "id": str(reading.id),
-        "meter_id": str(reading.meter_id),
-        "recorded_at": reading.recorded_at.isoformat(),
-        "value": float(reading.value),
-        "delta_value": float(reading.delta_value) if reading.delta_value is not None else None,
-        "source_type": reading.source_type,
-    }
+    return _reading_payload(reading)
+
+
+@router.get("/readings")
+def list_readings(
+    meter_id: UUID,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    order: Literal["asc", "desc"] = "desc",
+    limit: int = Query(default=300, ge=1, le=1000),
+    _: AuthenticatedUser = Depends(require_roles(Role.FACILITIES_STAFF, Role.MANAGEMENT, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Reading history for one meter with optional date range (read-only).
+
+    Voided readings are INCLUDED and flagged so operators can audit void
+    decisions; charts exclude them when aggregating consumption (the forecast
+    engine already excludes them server-side).
+    """
+    meter = db.get(Meter, meter_id)
+    if meter is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meter not found.")
+    if start is not None and end is not None and _as_utc(start) > _as_utc(end):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="start must not be after end."
+        )
+
+    stmt = select(ResourceReading).where(ResourceReading.meter_id == meter.id)
+    if start is not None:
+        stmt = stmt.where(ResourceReading.recorded_at >= _as_utc(start))
+    if end is not None:
+        stmt = stmt.where(ResourceReading.recorded_at <= _as_utc(end))
+    stmt = stmt.order_by(
+        ResourceReading.recorded_at.desc() if order == "desc" else ResourceReading.recorded_at.asc()
+    ).limit(limit)
+    rows = db.execute(stmt).scalars().all()
+    return [_reading_payload(r) for r in rows]
 
 
 @router.post("/readings/{reading_id}/void")
@@ -207,6 +309,9 @@ def get_meter_forecast(
     db: Session = Depends(get_db),
 ) -> dict:
     settings = get_settings()
+    meter = db.get(Meter, meter_id)
+    if meter is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meter not found.")
     readings = (
         db.execute(
             select(ResourceReading)
@@ -231,6 +336,53 @@ def get_meter_forecast(
         anomaly_min_days=settings.anomaly_min_history_days,
         forecast_min_days=settings.forecast_min_history_days,
     )
+
+    # Persist newly detected anomalies so the investigation queue is real and
+    # investigation outcomes survive later re-forecasts. Existing rows (any
+    # status) for the same meter+day are NEVER overwritten — a confirmed issue
+    # or false positive stays decided. Detections are system-generated, so the
+    # audit entry has a NULL actor (supported by the append-only audit schema).
+    new_detections = 0
+    for a in result.anomalies:
+        already = db.execute(
+            select(ResourceAnomaly.id).where(
+                ResourceAnomaly.meter_id == meter.id,
+                ResourceAnomaly.bucket_date == a.bucket_date,
+            )
+        ).scalar_one_or_none()
+        if already is not None:
+            continue
+        db.add(
+            ResourceAnomaly(
+                meter_id=meter.id,
+                bucket_date=a.bucket_date,
+                observed_delta=a.observed_delta,
+                expected_value=a.expected_value,
+                upper_bound=a.upper_bound,
+                detector_method=a.detector_method,
+                severity_score=a.severity_score,
+                explanation=a.explanation,
+                anomaly_status="open_investigation",
+            )
+        )
+        log_audit(
+            db,
+            actor_user_id=None,
+            action="resources.anomaly.detected",
+            entity_type="resource_anomaly",
+            entity_id=f"{meter.code}:{a.bucket_date}",
+            after_state={
+                "observed_delta": str(a.observed_delta),
+                "expected_value": str(a.expected_value),
+                "upper_bound": str(a.upper_bound),
+                "detector_method": a.detector_method,
+                "status": "open_investigation",
+            },
+        )
+        new_detections += 1
+    if new_detections:
+        db.commit()
+
     return {
         "meter_id": str(meter_id),
         "status": result.status,
@@ -261,17 +413,33 @@ def list_anomalies(
     _: AuthenticatedUser = Depends(require_roles(Role.FACILITIES_STAFF, Role.MANAGEMENT, Role.ADMIN)),
     db: Session = Depends(get_db),
 ) -> list[dict]:
-    rows = db.execute(select(ResourceAnomaly).order_by(desc(ResourceAnomaly.created_at)).limit(100)).scalars().all()
+    """Investigation queue. Extends the original thin payload additively with
+    detector context and investigation outcome fields needed by the UI."""
+    rows = db.execute(
+        select(ResourceAnomaly, Meter)
+        .join(Meter, ResourceAnomaly.meter_id == Meter.id)
+        .order_by(desc(ResourceAnomaly.created_at))
+        .limit(100)
+    ).all()
     return [
         {
             "id": str(a.id),
             "meter_id": str(a.meter_id),
+            "meter_code": m.code,
+            "meter_label": m.label,
             "bucket_date": a.bucket_date,
             "observed_delta": float(a.observed_delta),
-            "anomaly_status": a.anomaly_status,
+            "expected_value": float(a.expected_value) if a.expected_value is not None else None,
+            "upper_bound": float(a.upper_bound) if a.upper_bound is not None else None,
+            "detector_method": a.detector_method,
+            "severity_score": a.severity_score,
             "explanation": a.explanation,
+            "anomaly_status": a.anomaly_status,
+            "investigation_note": a.investigation_note,
+            "investigated_by": str(a.investigated_by) if a.investigated_by else None,
+            "created_at": a.created_at.isoformat(),
         }
-        for a in rows
+        for a, m in rows
     ]
 
 

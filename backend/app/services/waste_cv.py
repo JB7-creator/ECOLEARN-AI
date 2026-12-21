@@ -16,7 +16,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import numpy as np
+try:  # numpy powers the torch inference helpers below; lean serverless builds
+    # (e.g. Vercel) intentionally exclude it — predict() is unreachable there
+    # because the checkpoint is absent, so load() reports "unavailable".
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None  # type: ignore[assignment]
 from PIL import Image, ImageOps
 
 from app.core.config import Settings
