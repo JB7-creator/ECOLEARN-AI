@@ -50,7 +50,7 @@ from app.modules.education.router import (  # noqa: E402
     router,
     submit_assessment,
 )
-from app.services.ai_gateway import AIGateway  # noqa: E402
+from app.services.ai_gateway import AIGateway, GatewayResponse  # noqa: E402
 
 
 def _req(gateway=None):
@@ -74,10 +74,15 @@ class _FakeGateway:
         self.calls += 1
         if self.error is not None:
             raise self.error
-        resp = SimpleNamespace(
+        # Honor the real GatewayResponse contract (AIGovernor records latency/token
+        # telemetry from it after the governed call returns).
+        resp = GatewayResponse(
+            text="",
             provider=self.provider,
             model=self.model,
-            warnings=(),
+            task=task,
+            latency_ms=12,
+            attempted_providers=(self.provider,),
             fallback_used=False,
         )
         return self.result, resp
@@ -544,8 +549,11 @@ class EducationApiTest(unittest.TestCase):
         )
         for provider in ("openrouter", "nvidia", "groq"):
             gateway = _FakeGateway(result=parsed, provider=provider, model=f"{provider}-model")
+            # Distinct question per provider: identical (action, question) requests are
+            # now response-cached by AIGovernor, so a repeated payload serves the
+            # first provider's cached answer by design.
             result = grounded_assistant(
-                AssistantQueryRequest(question="Why is waste classification not recycling?"),
+                AssistantQueryRequest(question=f"Why is waste classification not recycling? ({provider})"),
                 _req(gateway),
                 self.student,
                 self.db,
