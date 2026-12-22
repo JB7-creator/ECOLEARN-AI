@@ -7,12 +7,23 @@ Safety rules:
 - Running multiple times creates ZERO duplicate rows.
 - Starter emission factors are explicitly tagged 'pending_primary_pdf_check' until
   the team downloads and verifies the primary EPRA / DEFRA / IPCC PDFs.
+- Curriculum JSON files (seed_data/curriculum/**) seed lessons, translations, and
+  assessments fail-soft: an invalid or WIP file is reported and skipped, never a
+  crash. SHOWCASE_UNAPPROVED deliberately leaves ONE seeded translation
+  (e-waste-responsibly / sw) unapproved so the per-language approval gating
+  (students get the approved master fallback; admins see the preview) can be
+  demonstrated end to end without touching authoring content. Its "en" twin is
+  approved normally.
 """
 
 from __future__ import annotations
 
+import json
+from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -32,6 +43,13 @@ from app.core.models import (
     User,
     WasteDisposalRule,
 )
+from app.modules.education.models import LessonTranslation
+from app.modules.education.schemas import CurriculumLessonFile
+
+CURRICULUM_DIR = Path(__file__).resolve().parent / "seed_data" / "curriculum"
+
+# Exactly one seeded-unapproved translation to demonstrate per-language gating.
+SHOWCASE_UNAPPROVED: frozenset[tuple[str, str]] = frozenset({("e-waste-responsibly", "sw")})
 
 DEPARTMENTS = [
     ("CIT", "Computing and Information Technology"),
@@ -123,7 +141,167 @@ BADGES = [
 ]
 
 
-def seed_database(db: Session, *, admin_email: str | None = None, admin_auth_subject: str = "bootstrap-admin") -> dict[str, int]:
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def seed_curriculum(db: Session) -> dict[str, int | list[dict[str, str]]]:
+    """Seed lessons/translations/assessments from seed_data/curriculum (fail-soft, idempotent).
+
+    Rules (never break `seed_database`, never destroy educator work):
+    - Invalid/WIP JSON files are recorded in ``invalid_files`` and skipped.
+    - A missing master lesson row is inserted (approved, EN translation as source text);
+      an EXISTING master row is left COMPLETELY UNTOUCHED — flagship upgrades only add
+      translations.
+    - An approved translation is NEVER overwritten (educator-edited content wins).
+    - An unapproved translation is refreshed from the file when its content differs
+      (version bump), so authoring updates reach the review queue.
+    - Assessments are inserted once per (topic, quiz title) with 3 server-graded questions.
+
+    NEVER commits — runs inside the caller's transaction (single-commit discipline).
+    """
+    counters: dict[str, int | list[dict[str, str]]] = {
+        "lessons_inserted": 0,
+        "translations_inserted": 0,
+        "translations_skipped_approved": 0,
+        "translations_updated": 0,
+        "assessments_inserted": 0,
+        "invalid_files": 0,
+        "invalid_files_details": [],
+    }
+    if not CURRICULUM_DIR.is_dir():
+        return counters
+
+    def record_invalid(file_name: str, error: str) -> None:
+        details: list[dict[str, str]] = counters["invalid_files_details"]  # type: ignore[assignment]
+        details.append({"file": file_name, "error": error})
+        counters["invalid_files"] = len(details)  # type: ignore[assignment]
+
+    for path in sorted(CURRICULUM_DIR.glob("*/*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            lesson_file = CurriculumLessonFile.model_validate(data)
+        except (OSError, ValueError, ValidationError) as exc:
+            # Fail-soft: authoring WIP must never break seeding.
+            record_invalid(path.name, f"{type(exc).__name__}: {exc}")
+            continue
+
+        topic = db.execute(select(Topic).where(Topic.slug == lesson_file.topic_slug)).scalar_one_or_none()
+        if topic is None:
+            record_invalid(path.name, f"Unknown topic slug '{lesson_file.topic_slug}'.")
+            continue
+
+        en = lesson_file.translations["en"]
+
+        # ---- Master lesson row: insert only if missing; never touch existing rows.
+        lesson = db.execute(select(Lesson).where(Lesson.slug == lesson_file.lesson_slug)).scalar_one_or_none()
+        if lesson is None:
+            lesson = Lesson(
+                topic_id=topic.id,
+                slug=lesson_file.lesson_slug,
+                title=en.title,
+                body_markdown=en.body_markdown,
+                source_ref=en.source_citation,
+                is_approved=True,
+                estimated_minutes=lesson_file.estimated_minutes,
+            )
+            db.add(lesson)
+            db.flush()
+            counters["lessons_inserted"] += 1  # type: ignore[assignment]
+
+        # ---- Per-language translations.
+        for lang_code in ("en", "sw"):
+            content = lesson_file.translations[lang_code]
+            approved = (lesson_file.lesson_slug, lang_code) not in SHOWCASE_UNAPPROVED
+            content_blocks = [block.model_dump() for block in content.content_blocks]
+            existing = db.execute(
+                select(LessonTranslation).where(
+                    LessonTranslation.lesson_id == lesson.id,
+                    LessonTranslation.language_code == lang_code,
+                )
+            ).scalar_one_or_none()
+            if existing is None:
+                db.add(
+                    LessonTranslation(
+                        lesson_id=lesson.id,
+                        language_code=lang_code,
+                        title=content.title,
+                        body_markdown=content.body_markdown,
+                        learning_objective=content.learning_objective,
+                        content_blocks=content_blocks,
+                        blocks_version=1,
+                        source_url=content.source_url,
+                        source_citation=content.source_citation,
+                        is_approved=approved,
+                        approved_at=_utcnow() if approved else None,
+                        version=1,
+                    )
+                )
+                counters["translations_inserted"] += 1  # type: ignore[assignment]
+            elif existing.is_approved:
+                # NEVER overwrite educator-edited or approved content.
+                counters["translations_skipped_approved"] += 1  # type: ignore[assignment]
+            elif (
+                existing.title != content.title
+                or existing.body_markdown != content.body_markdown
+                or existing.learning_objective != content.learning_objective
+                or (existing.content_blocks or []) != content_blocks
+                or existing.source_url != content.source_url
+                or existing.source_citation != content.source_citation
+            ):
+                existing.title = content.title
+                existing.body_markdown = content.body_markdown
+                existing.learning_objective = content.learning_objective
+                existing.content_blocks = content_blocks
+                existing.source_url = content.source_url
+                existing.source_citation = content.source_citation
+                existing.version += 1
+                existing.updated_at = _utcnow()
+                counters["translations_updated"] += 1  # type: ignore[assignment]
+
+        # ---- Server-graded assessment (once per topic + quiz title).
+        quiz_title = f"Lesson Quiz: {en.title}"
+        assessment = db.execute(
+            select(Assessment).where(
+                Assessment.topic_id == topic.id,
+                Assessment.title == quiz_title,
+                Assessment.assessment_kind == "quiz",
+            )
+        ).scalar_one_or_none()
+        if assessment is None:
+            assessment = Assessment(
+                topic_id=topic.id,
+                title=quiz_title,
+                assessment_kind="quiz",
+                pass_threshold_pct=70.0,
+            )
+            db.add(assessment)
+            db.flush()
+            for sort_order, question in enumerate(en.assessment_questions, start=1):
+                question_row = Question(
+                    assessment_id=assessment.id,
+                    prompt=question.prompt,
+                    explanation=question.explanation,
+                    sort_order=sort_order,
+                )
+                db.add(question_row)
+                db.flush()
+                for option in question.options:
+                    db.add(
+                        QuestionOption(
+                            question_id=question_row.id,
+                            label=option.label,
+                            is_correct=option.is_correct,
+                        )
+                    )
+            counters["assessments_inserted"] += 1  # type: ignore[assignment]
+
+    return counters
+
+
+def seed_database(
+    db: Session, *, admin_email: str | None = None, admin_auth_subject: str = "bootstrap-admin"
+) -> dict[str, int | list[dict[str, str]]]:
     """Idempotently seed baseline reference data and return counts of newly inserted rows."""
     inserted = {
         "institutions": 0,
@@ -245,6 +423,10 @@ def seed_database(db: Session, *, admin_email: str | None = None, admin_auth_sub
         ])
         inserted["assessments"] += 1
 
+    # Curriculum lessons/translations/assessments (same transaction, single commit).
+    curriculum_counts = seed_curriculum(db)
+    inserted.update(curriculum_counts)
+
     for key, display, bin_lbl, color, instr, collector, recyclable, special in WASTE_RULES:
         rule = db.execute(
             select(WasteDisposalRule).where(WasteDisposalRule.category_key == key)
@@ -306,6 +488,9 @@ def main() -> None:
     with session_factory() as db:
         counts = seed_database(db, admin_email=settings.first_admin_email)
         print("Seed completed (idempotent):", counts)
+        invalid = counts.get("invalid_files_details") or []
+        for item in invalid:
+            print(f"Invalid curriculum file skipped: {item['file']} — {item['error']}")
 
 
 if __name__ == "__main__":

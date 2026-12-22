@@ -8,6 +8,7 @@ analytics, and grounded assistant behaviour (provider, citations, fallback).
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -88,6 +89,12 @@ class EducationApiTest(unittest.TestCase):
         Base.metadata.create_all(self.engine)
         self.SessionLocal = sessionmaker(bind=self.engine, expire_on_commit=False)
         self.db = self.SessionLocal()
+        # These tests assert baseline STARTER data (one quiz, three lessons). Isolate
+        # them from any real curriculum files in seed_data/curriculum by pointing the
+        # loader at an empty directory (restores the precondition they were authored under).
+        self._curriculum_tmp = tempfile.TemporaryDirectory()
+        self._original_curriculum_dir = seed.CURRICULUM_DIR
+        seed.CURRICULUM_DIR = Path(self._curriculum_tmp.name)
         seed.seed_database(self.db, admin_email="admin@mnuc.ac.ke")
 
         self.inst_a = Institution(name="Campus A", code="CAMP_A")
@@ -109,6 +116,8 @@ class EducationApiTest(unittest.TestCase):
 
     def tearDown(self):
         self.db.close()
+        seed.CURRICULUM_DIR = self._original_curriculum_dir
+        self._curriculum_tmp.cleanup()
 
     def _make_user(self, email: str, role: Role, institution_id) -> AuthenticatedUser:
         user = User(
