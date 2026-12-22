@@ -1140,3 +1140,549 @@ def coach_reviews(
 ) -> list[dict]:
     """All due spaced reviews for the CURRENT user (same rule as coach priority 1)."""
     return [c for c in _compute_coaching(db, user) if c["kind"] == "review_quiz"]
+
+# ------------------------------------------------------------------------------
+# Lesson Studio (/studio): AI drafting + educator/admin review workflow
+# ------------------------------------------------------------------------------
+
+_STUDIO_SYSTEM_PROMPT = (
+    "You draft EcoLearn lessons from the EDUCATOR-SUPPLIED SOURCE MATERIAL ONLY. "
+    "Never invent statistics; if the source is insufficient set sufficient_source=false. "
+    "Produce en and sw versions with the required structure."
+)
+
+_DRAFT_STATUSES = ("draft", "in_review", "approved", "rejected")
+
+
+def _rate_limit_detail(exc: AIRateLimitedError, settings) -> dict:
+    return {
+        "limit": exc.limit,
+        "used": exc.used,
+        "reset_at": exc.reset_at.isoformat(),
+        "timezone": settings.ai_rate_limit_timezone,
+    }
+
+
+def _slugify_lesson_title(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", (value or "").lower()).strip("-")
+    return slug or "lesson"
+
+
+def _unique_lesson_slug(db: Session, base: str) -> str:
+    """slug, slug-2, slug-3, ... first unused."""
+    candidate = base
+    suffix = 1
+    while db.execute(select(Lesson.id).where(Lesson.slug == candidate)).scalar_one_or_none() is not None:
+        suffix += 1
+        candidate = f"{base}-{suffix}"
+    return candidate
+
+
+class StudioDraftCreateRequest(BaseModel):
+    topic_id: UUID
+    title: str = Field(min_length=1, max_length=200)
+    source_material: str = Field(min_length=80)
+    source_url: str = ""
+    notes: str = ""
+
+
+class StudioDraftUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    en_content: LanguageLessonContent | None = None
+    sw_content: LanguageLessonContent | None = None
+
+
+class StudioDecisionRequest(BaseModel):
+    en_decision: Literal["approve", "reject", "skip"]
+    sw_decision: Literal["approve", "reject", "skip"]
+    note: str = ""
+
+
+def _draft_summary(db: Session, draft: LessonDraft) -> dict:
+    topic = db.get(Topic, draft.topic_id)
+    return {
+        "id": str(draft.id),
+        "title": draft.title,
+        "topic_id": str(draft.topic_id),
+        "topic_title": topic.title if topic else None,
+        "status": draft.status,
+        "en_status": draft.en_status,
+        "sw_status": draft.sw_status,
+        "created_at": draft.created_at.isoformat() if draft.created_at else None,
+    }
+
+
+def _draft_detail(db: Session, draft: LessonDraft) -> dict:
+    payload = _draft_summary(db, draft)
+    payload.update(
+        {
+            "updated_at": draft.updated_at.isoformat() if draft.updated_at else None,
+            "created_by": str(draft.created_by) if draft.created_by else None,
+            "source_material": draft.source_material,
+            "source_url": draft.source_url,
+            "notes": draft.notes,
+            "ai_generation_json": draft.ai_generation_json,
+            "en_content": draft.en_content,
+            "sw_content": draft.sw_content,
+            "admin_note": draft.admin_note,
+            "published_lesson_id": str(draft.published_lesson_id) if draft.published_lesson_id else None,
+            "published_assessment_id": (
+                str(draft.published_assessment_id) if draft.published_assessment_id else None
+            ),
+        }
+    )
+    return payload
+
+
+def _get_draft_for_actor(db: Session, draft_id: UUID, user: AuthenticatedUser) -> LessonDraft:
+    """Owner educators and admins only (IDOR guard)."""
+    draft = db.get(LessonDraft, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Draft not found.")
+    if user.role != Role.ADMIN and draft.created_by != user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You may only access your own drafts.",
+        )
+    return draft
+
+
+@router.post("/studio/drafts", status_code=status.HTTP_201_CREATED)
+def create_studio_draft(
+    payload: StudioDraftCreateRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Draft a bilingual lesson from educator-supplied source material (governed AI call)."""
+    settings = get_settings()
+    topic = db.get(Topic, payload.topic_id)
+    if topic is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found.")
+
+    gateway: AIGateway = request.app.state.ai_gateway
+    messages = [
+        {"role": "system", "content": _STUDIO_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": (
+                f"Topic: {topic.title}\n"
+                f"Draft title: {payload.title}\n"
+                f"Educator notes: {payload.notes or '(none)'}\n\n"
+                "EDUCATOR-SUPPLIED SOURCE MATERIAL (the ONLY permitted source):\n"
+                f"{payload.source_material}"
+            ),
+        },
+    ]
+
+    parsed_holder: dict[str, StudioGenerationSchema] = {}
+
+    def invoke():
+        parsed, resp = gateway.generate_json(
+            AITask.DEEP_REASONING_SYNTHESIS,
+            messages,
+            StudioGenerationSchema,
+            temperature=0.2,
+            max_tokens=3000,
+        )
+        parsed_holder["parsed"] = parsed
+        return resp
+
+    try:
+        resp, _meta = AIGovernor().run(
+            db,
+            user=user,
+            request=request,
+            task=AITask.DEEP_REASONING_SYNTHESIS.value,
+            scope="education_studio",
+            payload_for_cache={
+                "title": payload.title,
+                "source_material_hash": hashlib.sha256(payload.source_material.encode("utf-8")).hexdigest(),
+            },
+            settings=settings,
+            cacheable=False,
+            invoke=invoke,
+        )
+    except AIRateLimitedError as exc:
+        raise HTTPException(status_code=429, detail=_rate_limit_detail(exc, settings))
+    except AIGatewayUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="AI drafting is unavailable right now — no draft was created.",
+        )
+    except ValidationError:
+        # Generation did not satisfy the strict schema: no draft is created.
+        db.rollback()
+        raise HTTPException(
+            status_code=422,
+            detail="AI generation failed schema validation — no draft was created.",
+        )
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=503,
+            detail="AI drafting is unavailable right now — no draft was created.",
+        )
+
+    parsed = parsed_holder.get("parsed")
+    if parsed is None:  # pragma: no cover - defensive
+        raise HTTPException(
+            status_code=503,
+            detail="AI drafting is unavailable right now — no draft was created.",
+        )
+    if not parsed.sufficient_source:
+        raise HTTPException(
+            status_code=422,
+            detail="Source material is insufficient to draft a lesson — add more approved source text.",
+        )
+
+    now = datetime.now(timezone.utc)
+    draft = LessonDraft(
+        topic_id=topic.id,
+        created_by=user.id,
+        title=payload.title,
+        status="draft",
+        source_material=payload.source_material,
+        source_url=payload.source_url,
+        notes=payload.notes,
+        # Full generation dump kept for source inspection.
+        ai_generation_json={
+            "sufficient_source": parsed.sufficient_source,
+            "provider": resp.provider,
+            "model": resp.model,
+            "warnings": list(resp.warnings),
+            "generated_at": now.isoformat(),
+            "en": parsed.en.model_dump(),
+            "sw": parsed.sw.model_dump(),
+        },
+        en_content=parsed.en.model_dump(),
+        sw_content=parsed.sw.model_dump(),
+        en_status="draft",
+        sw_status="draft",
+    )
+    db.add(draft)
+    db.flush()
+    log_audit(
+        db,
+        actor_user_id=user.id,
+        action="education.studio.draft_created",
+        entity_type="lesson_draft",
+        entity_id=str(draft.id),
+        after_state={
+            "title": draft.title,
+            "topic_id": str(topic.id),
+            "provider": resp.provider,
+            "model": resp.model,
+            "sufficient_source": parsed.sufficient_source,
+        },
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    db.refresh(draft)
+    return _draft_summary(db, draft)
+
+
+@router.get("/studio/drafts")
+def list_studio_drafts(
+    status_filter: str | None = None,
+    user: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Draft list: educators see their own drafts, admins see all. Newest first."""
+    if status_filter is not None and status_filter not in _DRAFT_STATUSES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"status filter must be one of {list(_DRAFT_STATUSES)}.",
+        )
+    stmt = select(LessonDraft).order_by(desc(LessonDraft.created_at))
+    if user.role != Role.ADMIN:
+        stmt = stmt.where(LessonDraft.created_by == user.id)
+    if status_filter is not None:
+        stmt = stmt.where(LessonDraft.status == status_filter)
+    return [_draft_summary(db, draft) for draft in db.execute(stmt).scalars().all()]
+
+
+@router.get("/studio/drafts/{draft_id}")
+def get_studio_draft(
+    draft_id: UUID,
+    user: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Full draft detail (incl. source material + AI generation dump) for owner/admin."""
+    draft = _get_draft_for_actor(db, draft_id, user)
+    return _draft_detail(db, draft)
+
+
+@router.patch("/studio/drafts/{draft_id}")
+def update_studio_draft(
+    draft_id: UUID,
+    payload: StudioDraftUpdateRequest,
+    user: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Edit a draft. Owner educators only while status=draft; admins also in_review.
+
+    Content of an APPROVED language is immovable (it is already published as an
+    approved translation). Invalid LanguageLessonContent payloads are rejected
+    with 422 by request validation.
+    """
+    draft = _get_draft_for_actor(db, draft_id, user)
+    editable_statuses = {"draft", "in_review"} if user.role == Role.ADMIN else {"draft"}
+    if draft.status not in editable_statuses:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Draft with status '{draft.status}' is not editable by your role.",
+        )
+    if payload.title is not None:
+        draft.title = payload.title
+    if payload.en_content is not None:
+        if draft.en_status == "approved":
+            raise HTTPException(
+                status_code=409,
+                detail="English content is approved and can no longer be edited.",
+            )
+        draft.en_content = payload.en_content.model_dump()
+    if payload.sw_content is not None:
+        if draft.sw_status == "approved":
+            raise HTTPException(
+                status_code=409,
+                detail="Swahili content is approved and can no longer be edited.",
+            )
+        draft.sw_content = payload.sw_content.model_dump()
+    db.commit()
+    db.refresh(draft)
+    return _draft_detail(db, draft)
+
+
+@router.post("/studio/drafts/{draft_id}/submit")
+def submit_studio_draft(
+    draft_id: UUID,
+    request: Request,
+    user: AuthenticatedUser = Depends(require_roles(Role.EDUCATOR, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Owner/admin moves a draft from status=draft to status=in_review."""
+    draft = _get_draft_for_actor(db, draft_id, user)
+    if draft.status != "draft":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Only drafts with status 'draft' can be submitted (got '{draft.status}').",
+        )
+    draft.status = "in_review"
+    log_audit(
+        db,
+        actor_user_id=user.id,
+        action="education.studio.draft_submitted",
+        entity_type="lesson_draft",
+        entity_id=str(draft.id),
+        after_state={"status": "in_review"},
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    db.refresh(draft)
+    return _draft_detail(db, draft)
+
+
+@router.post("/studio/drafts/{draft_id}/decision")
+def decide_studio_draft(
+    draft_id: UUID,
+    payload: StudioDecisionRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(require_roles(Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """ADMIN ONLY per-language review decision (educators get 403 via require_roles).
+
+    Approvals are validated for BOTH languages up-front so a conflict (an already
+    approved translation would be overwritten) 409s atomically BEFORE any write.
+    Approval materializes Lesson + LessonTranslation (+ Assessment once per draft)
+    but NEVER mutates an existing published master lesson row.
+    """
+    draft = db.get(LessonDraft, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Draft not found.")
+    if draft.status != "in_review":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Decisions require status 'in_review' (got '{draft.status}').",
+        )
+
+    decisions = {"en": payload.en_decision, "sw": payload.sw_decision}
+    now = datetime.now(timezone.utc)
+
+    def validated_content(lang: str) -> LanguageLessonContent:
+        raw = draft.en_content if lang == "en" else draft.sw_content
+        try:
+            return LanguageLessonContent.model_validate(raw)
+        except (ValidationError, TypeError):
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"{lang.upper()} content failed schema validation — "
+                    "fix the draft before approving."
+                ),
+            )
+
+    # ---- Atomic up-front validation of BOTH requested approvals -----------------
+    published_lesson = db.get(Lesson, draft.published_lesson_id) if draft.published_lesson_id else None
+    for lang in ("en", "sw"):
+        if decisions[lang] != "approve":
+            continue
+        validated_content(lang)
+        if published_lesson is not None:
+            existing = _get_translation(db, published_lesson.id, lang)
+            if existing is not None and existing.is_approved:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Translation already approved — refusing to overwrite.",
+                )
+    # Master lesson rows and assessment questions always derive from the canonical
+    # EN content, so it must be valid whenever an approval will materialize them.
+    if any(decision == "approve" for decision in decisions.values()) and (
+        published_lesson is None or draft.published_assessment_id is None
+    ):
+        validated_content("en")
+
+    # ---- Per-language processing ---------------------------------------------------
+    outcomes: dict[str, str] = {}
+    for lang in ("en", "sw"):
+        decision = decisions[lang]
+        if decision == "skip":
+            outcomes[lang] = "skipped"
+            continue
+        if decision == "reject":
+            if lang == "en":
+                draft.en_status = "rejected"
+            else:
+                draft.sw_status = "rejected"
+            draft.admin_note = payload.note
+            outcomes[lang] = "rejected"
+            continue
+
+        # ---- approve: ensure Lesson exists (never mutate a published master row)
+        content = validated_content(lang)
+        lesson = published_lesson
+        if lesson is None:
+            en_content = validated_content("en")
+            lesson = Lesson(
+                topic_id=draft.topic_id,
+                slug=_unique_lesson_slug(db, _slugify_lesson_title(en_content.title)),
+                title=en_content.title,
+                body_markdown=en_content.body_markdown,
+                source_ref=en_content.source_citation,
+                is_approved=True,
+                approved_by=user.id,
+                estimated_minutes=10,
+            )
+            db.add(lesson)
+            db.flush()
+            draft.published_lesson_id = lesson.id
+            published_lesson = lesson
+
+        # ---- approve: upsert the approved translation
+        translation = _get_translation(db, lesson.id, lang)
+        content_blocks = [block.model_dump() for block in content.content_blocks]
+        if translation is not None and translation.is_approved:
+            # Pre-validated above; belt-and-braces refusal (never overwrite approved).
+            raise HTTPException(
+                status_code=409,
+                detail="Translation already approved — refusing to overwrite.",
+            )
+        if translation is None:
+            db.add(
+                LessonTranslation(
+                    lesson_id=lesson.id,
+                    language_code=lang,
+                    title=content.title,
+                    body_markdown=content.body_markdown,
+                    learning_objective=content.learning_objective,
+                    content_blocks=content_blocks,
+                    blocks_version=1,
+                    source_url=content.source_url,
+                    source_citation=content.source_citation,
+                    is_approved=True,
+                    approved_by=user.id,
+                    approved_at=now,
+                    version=1,
+                )
+            )
+        else:
+            translation.title = content.title
+            translation.body_markdown = content.body_markdown
+            translation.learning_objective = content.learning_objective
+            translation.content_blocks = content_blocks
+            translation.source_url = content.source_url
+            translation.source_citation = content.source_citation
+            translation.is_approved = True
+            translation.approved_by = user.id
+            translation.approved_at = now
+            translation.version += 1
+        if lang == "en":
+            draft.en_status = "approved"
+        else:
+            draft.sw_status = "approved"
+        outcomes[lang] = "approved"
+
+    # ---- Assessment materialization (once per draft, English prompts per convention;
+    # Swahili practice content lives in the translation blocks) ----------------------
+    if any(outcome == "approved" for outcome in outcomes.values()) and draft.published_assessment_id is None:
+        en_content = validated_content("en")
+        assessment = Assessment(
+            topic_id=draft.topic_id,
+            title=f"Lesson Quiz: {en_content.title}",
+            assessment_kind="quiz",
+            pass_threshold_pct=70.0,
+        )
+        db.add(assessment)
+        db.flush()
+        for sort_order, question in enumerate(en_content.assessment_questions, start=1):
+            question_row = Question(
+                assessment_id=assessment.id,
+                prompt=question.prompt,
+                explanation=question.explanation,
+                sort_order=sort_order,
+            )
+            db.add(question_row)
+            db.flush()
+            for option in question.options:
+                db.add(
+                    QuestionOption(
+                        question_id=question_row.id,
+                        label=option.label,
+                        is_correct=option.is_correct,
+                    )
+                )
+        draft.published_assessment_id = assessment.id
+
+    # ---- Draft status: decided once BOTH languages have left 'draft' ----------------
+    language_statuses = {"en": draft.en_status, "sw": draft.sw_status}
+    if all(state != "draft" for state in language_statuses.values()):
+        draft.status = (
+            "approved" if any(state == "approved" for state in language_statuses.values()) else "rejected"
+        )
+
+    log_audit(
+        db,
+        actor_user_id=user.id,
+        action="education.studio.draft_decision",
+        entity_type="lesson_draft",
+        entity_id=str(draft.id),
+        after_state={
+            "en_decision": payload.en_decision,
+            "sw_decision": payload.sw_decision,
+            "en_outcome": outcomes["en"],
+            "sw_outcome": outcomes["sw"],
+            "draft_status": draft.status,
+            "en_status": draft.en_status,
+            "sw_status": draft.sw_status,
+            "published_lesson_id": str(draft.published_lesson_id) if draft.published_lesson_id else None,
+            "published_assessment_id": (
+                str(draft.published_assessment_id) if draft.published_assessment_id else None
+            ),
+            "note": payload.note,
+        },
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    db.refresh(draft)
+    return _draft_detail(db, draft)
