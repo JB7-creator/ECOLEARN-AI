@@ -310,13 +310,18 @@ class AIUsageAdminPaginationTest(_HTTPTestBase):
 
 
 class AIGovernanceServiceTest(unittest.TestCase):
-    """Direct-call tests for quota/cache/governor logic (no HTTP)."""
+    """Direct-call tests for quota/cache/governor logic (no HTTP).
+
+    Quota, cache, and telemetry semantics only apply when the AI gateway is
+    actually enabled — with the gateway disabled, AIGovernor.run short-circuits
+    so deterministic fallbacks never consume quota (tested separately below).
+    """
 
     def setUp(self) -> None:
         self.engine = create_engine("sqlite:///:memory:", future=True)
         Base.metadata.create_all(self.engine)
         self.SessionLocal = sessionmaker(bind=self.engine, expire_on_commit=False)
-        self.settings = _test_settings()
+        self.settings = _test_settings(ai_gateway_enabled=True)
         self.student = self._make_user("s1@test.local", "student")
         self.student2 = self._make_user("s2@test.local", "student")
         self.educator = self._make_user("e1@test.local", "educator")
@@ -521,6 +526,70 @@ class AIGovernanceServiceTest(unittest.TestCase):
             hit_event = next(e for e in events if e.status == "cache_hit")
             self.assertIsNone(hit_event.prompt_tokens)
             self.assertIsNone(hit_event.completion_tokens)
+        finally:
+            db.close()
+
+    def test_gateway_disabled_short_circuits_without_quota_or_telemetry(self):
+        db = self.SessionLocal()
+        try:
+            settings = _test_settings(ai_gateway_enabled=False)
+            governor = AIGovernor()
+            invoke_calls: list[int] = []
+
+            def invoke() -> GatewayResponse:
+                invoke_calls.append(1)
+                return _fake_gateway_response()
+
+            user = _auth_user(self.student)
+            resp, meta = governor.run(
+                db,
+                user=user,
+                request=None,
+                task="fast_route_json",
+                scope="education",
+                payload_for_cache={"question": "what is composting?"},
+                settings=settings,
+                invoke=invoke,
+            )
+            self.assertEqual(len(invoke_calls), 1)
+            self.assertTrue(meta.get("gateway_disabled"))
+            self.assertFalse(meta.get("cached"))
+            # No quota consumed, no telemetry rows written.
+            self.assertEqual(self._count(self.student), 0)
+            self.assertEqual(
+                db.execute(select(AIUsageEventModel)).scalars().all(), []
+            )
+            # Cache stays empty too.
+            self.assertEqual(
+                db.execute(select(AICacheEntryModel)).scalars().all(), []
+            )
+        finally:
+            db.close()
+
+    def test_gateway_disabled_propagates_unavailable_without_consuming_quota(self):
+        db = self.SessionLocal()
+        try:
+            settings = _test_settings(ai_gateway_enabled=False)
+            governor = AIGovernor()
+
+            def invoke() -> GatewayResponse:  # pragma: no cover - raises
+                raise AIGatewayUnavailableError("External AI gateway is disabled.", attempted=[])
+
+            with self.assertRaises(AIGatewayUnavailableError):
+                governor.run(
+                    db,
+                    user=_auth_user(self.student),
+                    request=None,
+                    task="fast_route_json",
+                    scope="education",
+                    payload_for_cache={"question": "q"},
+                    settings=settings,
+                    invoke=invoke,
+                )
+            self.assertEqual(self._count(self.student), 0)
+            self.assertEqual(
+                db.execute(select(AIUsageEventModel)).scalars().all(), []
+            )
         finally:
             db.close()
 

@@ -339,6 +339,13 @@ class AIGovernor:
         (or use a per-user ``scope``) whenever the AI response is user-specific —
         otherwise a shared scope could serve one user's cached answer to another.
         """
+        if not settings.ai_gateway_enabled:
+            # Gateway disabled: no external AI request can even be attempted, so
+            # no quota is consumed and no usage telemetry is recorded. ``invoke``
+            # is expected to raise AIGatewayUnavailableError and the endpoint
+            # keeps its honest deterministic fallback.
+            return invoke(), {"cached": False, "gateway_disabled": True}
+
         role = user.role.value if hasattr(user.role, "value") else str(user.role)
         use_cache = bool(cacheable and settings.ai_cache_enabled)
         key = cache_key_for(task=task, scope=scope, payload=payload_for_cache) if use_cache else None
