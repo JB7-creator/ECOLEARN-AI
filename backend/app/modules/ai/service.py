@@ -333,6 +333,11 @@ class AIGovernor:
         (also on the gateway-unavailable path, so the consumed slot and
         telemetry persist). ``request`` is accepted for future request-scoped
         tracing and is not persisted today.
+
+        CACHE SCOPE CONTRACT: the cache key is sha256(task, scope, payload).
+        Callers MUST embed the user/institution identity in ``payload_for_cache``
+        (or use a per-user ``scope``) whenever the AI response is user-specific —
+        otherwise a shared scope could serve one user's cached answer to another.
         """
         role = user.role.value if hasattr(user.role, "value") else str(user.role)
         use_cache = bool(cacheable and settings.ai_cache_enabled)
