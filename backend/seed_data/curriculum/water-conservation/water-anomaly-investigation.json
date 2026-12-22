@@ -1,0 +1,371 @@
+{
+  "lesson_slug": "water-anomaly-investigation",
+  "topic_slug": "water-conservation",
+  "is_new_lesson": false,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 6"],
+  "translations": {
+    "en": {
+      "title": "Water Meter Mystery: Investigating Campus Consumption",
+      "learning_objective": "Investigate a sudden rise in campus water consumption step by step, treating a spike as an indication to check - never as automatic proof of a leak.",
+      "body_markdown": "At 6:40 a.m., the facilities dashboard at a Kenyan university flashes red. Student Residence Block A used about 90,000 litres of water yesterday. The ten-year average for this week is 30,000. The number is three times normal. Someone shouts: 'Leak! Call the plumber!'\n\nPause. A spike is an indication, not a verdict. This is EcoLearn's core honesty rule, and it applies to water data exactly as it applies to carbon or waste data: describe what the number shows, then investigate before claiming a cause.\n\nGood investigators follow a short checklist. First, scheduled uses: did irrigation run overnight, or did a cleaning crew wash floors late? Second, storage: was a rooftop tank refilled during the night? Third, data quality: did someone type an extra zero into the meter log? Only after those checks do physical causes such as a burst pipe or a stuck valve come into play.\n\nKenya's official statistics teach the same discipline. Total national water supply nearly doubled, from about 296,590.8 million cubic metres in 2022 to 579,812.2 million cubic metres in 2023. An investigator might suspect fraud or error. The real explanation was almost entirely the El Nino rains, which lifted rainfed agricultural water use (KNBS Water Accounts 2021-2023, Executive Summary, p.13). Big numbers usually have ordinary explanations.\n\nWater is scarce underground too: groundwater supplies 56.4% of household water in the national accounts, so every wasted litre draws on stressed aquifers. Protecting riparian zones and joining a Water Resource Users Association (WRUA) are practical stewardship steps the water regulator recommends to citizens (WRA Guide, p.7).\n\nYour action this week: when a meter spikes, record the reading, run the checklist, and report what you find - not what you fear.",
+      "source_url": "https://www.knbs.or.ke/reports/kenya-physical-water-accounts/",
+      "source_citation": "Kenya Physical Water Accounts 2021-2023 (KNBS), PDF p.13, Executive Summary; WRA, Conservation and Protection of Water Resources, PDF p.7",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Indication, not verdict",
+          "body": "A sudden spike in a water meter is a signal that something changed. The cause could be a leak - or irrigation, a tank refill, more students on site, or a typing error in the log. EcoLearn's honesty rule says: an anomaly is an invitation to investigate, never automatic proof of any single cause. State what the data shows; verify causes before you claim them."
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Monday, 6:40 a.m. The dashboard shows Student Residence Block A used three times its normal water overnight. Your supervisor asks for your first move before anyone calls a plumber.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Declare a burst pipe immediately and call an emergency plumber.",
+              "feedback": "A leak is possible, but declaring it before checking schedules, tanks and readings is a conclusion without evidence. Facilities time and budget can be wasted on the wrong hunt."
+            },
+            {
+              "id": "b",
+              "label": "Check the irrigation and cleaning schedules, whether a tank refilled overnight, and the raw meter log for typos - then inspect physically if nothing explains the spike.",
+              "feedback": "Correct. This follows the checklist in order: scheduled uses, storage, data quality, then physical inspection. Most overnight spikes have an ordinary explanation."
+            },
+            {
+              "id": "c",
+              "label": "Wait a week and see whether the number returns to normal by itself.",
+              "feedback": "Delaying is risky. If it is a real leak, every day wastes water - and groundwater supplies 56.4% of household water nationally (KNBS 2021-2023, p.13). Investigate now."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Reinforce the honesty rule: the spike is an indication for investigation. Students should name benign causes first without closing the door on a real leak."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Where household water comes from",
+          "stat": "56.4%",
+          "stat_label": "Share of household water supply drawn from groundwater in Kenya's physical water accounts",
+          "body": "Groundwater abstraction grew across every productive sector between 2021 and 2023, and households now rely on it for more than half of supply. Kenya's first water accounts note that systematic aquifer monitoring has not kept pace with this shift - so every litre saved on campus protects a real, measured resource.",
+          "source": "KNBS Water Accounts 2021-2023, PDF p.13, Executive Summary"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Kenya's total recorded water supply nearly doubled from 2022 to 2023, from about 296,590.8 to 579,812.2 million cubic metres. Before you read the reveal: what most likely explains such a jump?",
+          "reveal": "The 2023 El Nino rains. Rainfed agricultural water use rose from 247,016.7 to 529,108.8 million cubic metres - almost the entire increase (KNBS 2021-2023, p.13).",
+          "explanation": "A dramatic spike in data often has a benign, natural explanation. That is exactly why EcoLearn treats anomalies as starting points for investigation, not verdicts. The accounts also warn that recharge measured in a high-rainfall year must not be treated as a reliable long-run baseline (p.8, Glossary)."
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Sort each statement: which are possible causes worth investigating, and which are conclusions you cannot jump to?",
+          "categories": [
+            { "id": "investigate", "label": "Possible causes worth investigating" },
+            { "id": "conclusion", "label": "Conclusions you cannot jump to" }
+          ],
+          "items": [
+            {
+              "id": "i1",
+              "label": "Irrigation ran overnight",
+              "correct_category_id": "investigate",
+              "explanation": "Scheduled irrigation is one of the most common benign causes of an overnight spike. Check the schedule first."
+            },
+            {
+              "id": "i2",
+              "label": "A storage tank refilled during the night",
+              "correct_category_id": "investigate",
+              "explanation": "Tank refills move large volumes within hours. Verify against valve logs and tank levels."
+            },
+            {
+              "id": "i3",
+              "label": "Someone typed an extra zero into the meter log",
+              "correct_category_id": "investigate",
+              "explanation": "Data quality comes before hardware. A reading typo can manufacture a spike out of thin air."
+            },
+            {
+              "id": "i4",
+              "label": "A burst pipe underground",
+              "correct_category_id": "investigate",
+              "explanation": "A leak is genuinely possible - but it must be confirmed by inspection, not assumed from one number."
+            },
+            {
+              "id": "i5",
+              "label": "The spike proves there is a leak",
+              "correct_category_id": "conclusion",
+              "explanation": "This reverses the burden of proof. A spike is an indication to investigate, never automatic proof of a leak."
+            },
+            {
+              "id": "i6",
+              "label": "The spike proves students wasted water on purpose",
+              "correct_category_id": "conclusion",
+              "explanation": "Blaming people without evidence breaks the honesty rule. Investigate causes first; report findings, not fears."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Check your investigation skills",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "A hostel meter reads three times its normal overnight use. What is the honest first statement?",
+              "explanation": "An anomaly tells you what changed, not why. Name the change, then investigate scheduled uses, storage events, reading errors - and only then physical faults.",
+              "options": [
+                { "label": "A leak has been proven.", "is_correct": false },
+                { "label": "Consumption rose sharply; the cause is not yet known.", "is_correct": true },
+                { "label": "Students must be wasting water.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which check belongs EARLY in an overnight spike investigation?",
+              "explanation": "Scheduled uses and storage events explain many spikes and cost nothing to check. Physical works come after simpler explanations are excluded.",
+              "options": [
+                { "label": "Digging up the car park to find pipes", "is_correct": false },
+                { "label": "Reviewing the irrigation schedule and tank refill logs", "is_correct": true },
+                { "label": "Replacing the water meter immediately", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Why does EcoLearn insist that a spike is an indication, not proof?",
+              "explanation": "The honesty rule separates what data shows (a change) from what we claim (a cause). Kenya's 2023 supply jump, driven by El Nino rains, shows how misleading an unexplained spike can be.",
+              "options": [
+                { "label": "Because water meters are always accurate", "is_correct": false },
+                { "label": "Because a number alone does not identify its cause - good decisions need verified causes", "is_correct": true },
+                { "label": "Because leaks are impossible on campus", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "A sudden spike in the water meter proves there is a leak.",
+          "correction": "Myth. A spike is an indication that something changed. Check irrigation schedules, tank refills, and reading errors before calling a leak - and Kenya's own data shows big jumps can have benign causes, like the El Nino-driven doubling of recorded supply in 2023 (KNBS 2021-2023, p.13)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Think of a time a number - a grade, a bill, a statistic - pushed you toward a snap conclusion. Which checklist steps would you add before concluding, and how would you report the finding honestly?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Meter Mystery Mission",
+          "description": "Take the Resources challenge: shadow a facilities walk-through, run the spike checklist on one building's meter data, and log every benign explanation you ruled out before any fault was confirmed.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Student Residence Block A shows three times its normal overnight water use. Which statement is honest?",
+          "explanation": "An anomaly reports a change, not a cause. The honesty rule requires checking schedules, tanks and readings - then physical causes - before claiming any reason.",
+          "options": [
+            { "label": "The data proves a burst pipe.", "is_correct": false },
+            { "label": "Consumption rose sharply; the cause is under investigation.", "is_correct": true },
+            { "label": "The reading must be wrong, because spikes never happen.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which action is a legitimate FIRST step after an overnight spike?",
+          "explanation": "Scheduled uses and storage events are cheap to check and explain many spikes. Physical works come later, if simpler causes are excluded.",
+          "options": [
+            { "label": "Review the irrigation schedule and tank refill logs.", "is_correct": true },
+            { "label": "Announce a leak on the student app.", "is_correct": false },
+            { "label": "Conclude that students wasted water.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kenya's recorded national water supply nearly doubled in 2023. What did the accounts conclude?",
+          "explanation": "Rainfed agricultural water use rose from 247,016.7 to 529,108.8 million cubic metres - nearly the whole increase (KNBS 2021-2023, p.13). Unexplained spikes mislead.",
+          "options": [
+            { "label": "Widespread meter fraud across utilities.", "is_correct": false },
+            { "label": "Almost the entire rise came from El Nino rains lifting rainfed agriculture.", "is_correct": true },
+            { "label": "A nationwide pipe leak.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "A spike in the water meter proves a leak.",
+        "verdict": "myth",
+        "correction": "A spike is an indication for investigation, never automatic proof. Benign causes - overnight irrigation, tank refills, cleaning days, or a reading typo - explain many spikes, and even Kenya's national data jumped for natural reasons (the 2023 El Nino) before anyone found a fault (KNBS 2021-2023, p.13)."
+      },
+      "reflection_prompt": "Think of a time a number - a grade, a bill, a statistic - pushed you toward a snap conclusion. Which checklist steps would you add before concluding, and how would you report the finding honestly?"
+    },
+    "sw": {
+      "title": "Siri ya Kipima Maji: Uchunguzi wa Matumizi ya Maji Chuoani",
+      "learning_objective": "Kuchunguza hatua kwa hatua ongezeko la ghafla la matumizi ya maji chuoani, huku ukitambua ongezeko hilo kuwa ishara ya ukaguzi - si uthibitisho wa moja kwa moja wa mvujo.",
+      "body_markdown": "Saa sita asubuhi, dashibodi ya uangalizi (monitoring dashboard) ya idara ya miundombinu chuoani inaonyesha tahadhari. Hosteli ya Block A imetumia lita 90,000 za maji jana. Wastani wa kila wiki ni lita 30,000. Namba imepanda mara tatu ya kawaida. Mtu mmoja anapiga kelele: 'Mvujo! Iteni mafundi mara moja!'\n\nSubiri kidogo. Ongezeko la ghafla (spike) ni ishara ya uchunguzi, si hukumu. Hii ni kanira ya uaminifu ya EcoLearn, na inatumika kwa takwimu za maji kama inavyotumika kwa kaboni na taka: eleza kile namba inachoonyesha, kisha chunguza sababu kabla ya kudai yoyote.\n\nMchunguzi mwema anafuata orodha fupi ya ukaguzi. Kwanza, matumizi yaliyopangwa: je, pamu ya umwagiliaji (irrigation) ilifanya kazi usiku kucha, au timu ya usafi ilinawa sakafu jioni? Pili, hifadhi: je, tangi la maji lilikuwa linajazwa upya usiku huo? Tatu, ubora wa takwimu: je, mtu aliweka sifuri ya ziada wakati wa kuandika vipimo? Baada ya hatua hizi ndipo sababu za kimwili, kama bomba lililopasuka, zinapokelewa.\n\nTakwimu rasmi za Kenya zinafunza nidhamu hiyo hiyo. Jumla ya usambazaji wa maji nchini karibia kuongezeka mara mbili: kutoka mita za ujazo milioni 296,590.8 mwaka 2022 hadi milioni 579,812.2 mwaka 2023. Sababu halisi ilikuwa mvua za El Nino, zilizoongeza matumizi ya maji ya kilimo cha mvua kwa karibia yote (KNBS Water Accounts 2021-2023, Executive Summary, p.13). Namba kubwa mara nyingi zina maelezo ya kawaida.\n\nMaji ya chini ya ardhi (groundwater) pia ni muhimu: yanatosheleza asilimia 56.4 ya maji ya kaya nchini, hivyo kila lita iliyopotezwa inaathiri visima vinavyozidi kufinywa. Kulinda ukanda wa ufuo (riparian) na kujiunga na Vyama vya Watumiaji wa Rasilimali za Maji (WRUA) ni hatua zinazopendekezwa na mamlaka ya maji kwa wananchi (WRA Guide, p.7).\n\nJukumu lako wiki hii: kipima maji kikiongeza ghafla, rekodi kipimo hicho, fuata orodha ya ukaguzi, kisha ripoti ulichogundua - si ulichogopa.",
+      "source_url": "https://www.knbs.or.ke/reports/kenya-physical-water-accounts/",
+      "source_citation": "Kenya Physical Water Accounts 2021-2023 (KNBS), PDF p.13, Executive Summary; WRA, Conservation and Protection of Water Resources, PDF p.7",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Ishara, si hukumu",
+          "body": "Ongezeko la ghafla kwenye kipima maji ni ishara kwamba kitu kimebadilika. Sababu inaweza kuwa mvujo - au umwagiliaji, kujaza tangi, wanafunzi zaidi walio chuoani, au kosa la uandikishaji. Kanira ya uaminifu ya EcoLearn: tukio la kipekee ni mwaliko wa uchunguzi, si uthibitisho wa moja kwa moja wa sababu yoyote. Sema ambayo takwimu zinaonyesha; thibitisha sababu kabla ya kuidai."
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Jumatatu saa sita asubuhi. Dashibodi inaonyesha Hosteli Block A imetumia maji mara tatu ya kawaida usiku huo. Msimamizi anauliza hatua yako ya kwanza kabla ya mtu kuita mfundi mabomba.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tangaza mara moja kuwa bomba limepasuka na ita fundi wa dharura.",
+              "feedback": "Mvujo unawezekana, lakini kutangaza kabla ya kupima ratiba, tangi na vipimo ni hitimisho bila ushahidi. Muda na bajeti ya idara zinaweza kupotea ukiwinda kosa lisilo la kweli."
+            },
+            {
+              "id": "b",
+              "label": "Kagua ratiba za umwagiliaji na usafi, kama tangi lilijazwa upya usiku, na kumbukumbu za vipimo kwa makosa ya uandikishaji - halafu fanya ukaguzi wa kimwili kama hakuna maelezo.",
+              "feedback": "Sahihi. Hii inafuata orodha kwa mpangilio: matumizi yaliyopangwa, hifadhi, ubora wa takwimu, halafu ukaguzi wa kimwili. Ongezeko nyingi za usiku zina maelezo ya kawaida."
+            },
+            {
+              "id": "c",
+              "label": "Subiri wiki moja uone kama namba itarudi kwenye wastani yenyewe.",
+              "feedback": "Kusubiri ni hatari. Ikiwa ni mvujo halisi, kila siku inapoteza maji - na maji ya chini ya ardhi yanatosheleza asilimia 56.4 ya maji ya kaya nchini (KNBS 2021-2023, p.13). Chunguza sasa."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Kaimisha kanira ya uaminifu: ongezeko ni ishara ya uchunguzi. Wanafunzi wanapaswa kutaja sababu za kawaida kwanza bila kufunga mlango wa mvujo halisi."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Chanzo cha maji ya kaya",
+          "stat": "56.4%",
+          "stat_label": "Asilimia ya maji ya kaya nchini inayotoka kwenye maji ya chini ya ardhi, kwa akaunti za maji za Kenya",
+          "body": "Utoaji wa maji ya chini ya ardhi (groundwater abstraction) uliongezeka kwenye kila sekta ya uzalishaji kati ya 2021 na 2023, na kaya sasa wanategemea chanzo hiki kwa zaidi ya nusu ya mahitaji yao. Akaunti za kwanza za maji za Kenya zinaonyesha kuwa ufuatiliaji wa mifereji ya maji ya chini (aquifers) haujafikia mabadiliko hayo - hivyo kila lita iliyookolewa chuoani inalinda rasilimali halisi iliyopimwa.",
+          "source": "KNBS Water Accounts 2021-2023, PDF p.13, Executive Summary"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Jumla ya usambazaji wa maji nchini Kenya karibia kuongezeka mara mbili kati ya 2022 na 2023 - kutoka mita za ujazo milioni 296,590.8 hadi 579,812.2. Kabla ya kusoma jibu: nini kwa uwezekano mkubwa kilisababisha ongezeko hilo kubwa?",
+          "reveal": "Mvua za El Nino za 2023. Matumizi ya maji ya kilimo cha mvua yaliongezeka kutoka mita za ujazo milioni 247,016.7 hadi 529,108.8 - karibia ongezeko lote (KNBS 2021-2023, p.13).",
+          "explanation": "Ongezeko kubwa la takwimu mara nyingi lina maelezo ya kawaida na ya asili. Ndiyo maana EcoLearn inaona tukio lisiloelezwa kuwa mwanzo wa uchunguzi, si hukumu. Akaunti pia zinaonya kuwa maji yanayoingiza miferejini (recharge) katika mwaka wenye mvua nyingi hayapaswi kutumika kama msingi wa kuaminika wa muda mrefu (p.8, Glossary)."
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Panga kila taarifa: ni sababu zipi zinastahili uchunguzi, na ni hitimisho zipi huwezi kuruka hadi hapo?",
+          "categories": [
+            { "id": "investigate", "label": "Sababu zinazostahili uchunguzi" },
+            { "id": "conclusion", "label": "Hitimisho huwezi kuruka" }
+          ],
+          "items": [
+            {
+              "id": "i1",
+              "label": "Umwagiliaji ulifanya kazi usiku kucha",
+              "correct_category_id": "investigate",
+              "explanation": "Umwagiliaji uliopangwa ni miongoni mwa sababu za kawaida za ongezeko la usiku. Angalia ratiba kwanza."
+            },
+            {
+              "id": "i2",
+              "label": "Tangi la hifadhi lilijazwa upya usiku",
+              "correct_category_id": "investigate",
+              "explanation": "Kujaza tangi huhamisha maji mengi kwa masaa machache. Thibitisha kwa kumbukumbu za vifungo na viwango vya tangi."
+            },
+            {
+              "id": "i3",
+              "label": "Mtu aliweka sifuri ya ziada kwenye kumbukumbu ya kipima maji",
+              "correct_category_id": "investigate",
+              "explanation": "Ubora wa takwimu unatangulia vifaa. Kosa la uandikishaji linaweza kutengeneza ongezeko ambalo halikuwahi kutokea."
+            },
+            {
+              "id": "i4",
+              "label": "Bomba lililopasuka chini ya ardhi",
+              "correct_category_id": "investigate",
+              "explanation": "Mvujo ni uwezekano halisi - lakini unathibitishwa kwa ukaguzi, si kwa namba moja."
+            },
+            {
+              "id": "i5",
+              "label": "Ongezeko lina thibitisha kuwa kuna mvujo",
+              "correct_category_id": "conclusion",
+              "explanation": "Hili hubadilisha mzigo wa uthibitisho. Ongezeko ni ishara ya uchunguzi, si uthibitisho wa moja kwa moja wa mvujo."
+            },
+            {
+              "id": "i6",
+              "label": "Ongezeko lina thibitisha kuwa wanafunzi wameharibu maji kwa makusudi",
+              "correct_category_id": "conclusion",
+              "explanation": "Kulaumu watu bila ushahidi kunavunja kanira ya uaminifu. Chunguza sababu kwanza; ripoti matokeo, si hofu."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Pima ujuzi wako wa uchunguzi",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Kipima maji cha hosteli kinaonyesha matumizi mara tatu ya kawaida usiku. Taarifa iliyoaminifu ni ipi?",
+              "explanation": "Tukio la kipekee linakuambia kilichobadilika, si kwa nini. Taja mabadiliko, kisha chunguza matumizi yaliyopangwa, matukio ya hifadhi na makosa ya vipimo - na hatimaye makosa ya kimwili.",
+              "options": [
+                { "label": "Mvujo umethibitishwa.", "is_correct": false },
+                { "label": "Matumizi yamepanda kwa ghafla; sababu haijajulikana bado.", "is_correct": true },
+                { "label": "Wanafunzi lazima wanaharibu maji.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kaguo lipi linafaa kufanywa MAPEMA katika uchunguzi wa ongezeko la usiku?",
+              "explanation": "Matumizi yaliyopangwa na matukio ya hifadhi yanaeleza ongezeko mengi na hayagharimu chochote kupima. Kazi za kimwili hufuata baada ya maelezo mepesi kufeli.",
+              "options": [
+                { "label": "Kuchimba eneo la magari kutafuta mabomba", "is_correct": false },
+                { "label": "Kupitia ratiba ya umwagiliaji na kumbukumbu za kujaza tangi", "is_correct": true },
+                { "label": "Kubadilisha kipima maji mara moja", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kwa nini EcoLearn inasisitiza kuwa ongezeko ni ishara, si uthibitisho?",
+              "explanation": "Kanira ya uaminifu inatenganisha ambayo takwimu zinaonyesha (mabadiliko) na tunachodai (sababu). Rufaa ya usambazaji wa maji nchini mwaka 2023, iliyoendeshwa na mvua za El Nino, inaonyesha jinsi ongezeko lisiloelezwa linaweza kupotosha.",
+              "options": [
+                { "label": "Kwa sababu vipima maji viko sahihi daima", "is_correct": false },
+                { "label": "Kwa sababu namba pekee haitambui sababu yake - maamuzi mazuri yanahitaji sababu zilizothibitishwa", "is_correct": true },
+                { "label": "Kwa sababu kuvuja kwa mabomba hakutokek chuoani", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Ongezeko la ghafla la kipima maji lina thibitisha kuwa kuna mvujo.",
+          "correction": "Si kweli. Ongezeko ni ishara ya uchunguzi. Kagua ratiba za umwagiliaji, kujaza kwa tangi, na makosa ya vipimo kabla ya kutangaza mvujo - na takwimu za kitaifa zinaonyesha ongezeko kubwa zinaweza kuwa na sababu za kawaida, kama ongezeko la usambazaji la El Nino mwaka 2023 (KNBS 2021-2023, p.13)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kumbuka wakati namba fulani - alama, bili, au takwimu - ilikushawishi hitimisho la haraka. Hatua gani za orodha ya ukaguzi ungeongeza kabla ya kuhitimisha, na ungevipataje matokeo kwa uaminifu?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Jukumu la Siri ya Kipima Maji",
+          "description": "Jiunge na changamoto ya Rasilimali chuoani: fuata ziara ya ukaguzi wa miundombinu, tekeleza orodha ya ukaguzi kwenye takwimu za kipima maji cha jengo moja, na kumbuka kila maelezo ya kawaida ulilotenga kabla ya hitilafu kuthibitishwa.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Hosteli Block A inaonyesha matumizi mara tatu ya kawaida usiku. Taarifa iliyoaminifu ni ipi?",
+          "explanation": "Tukio la kipekee linaripoti mabadiliko, si sababu. Kanira ya uaminifu inataka ukague ratiba, tangi na vipimo - kisha sababu za kimwili - kabla ya kudai lolote.",
+          "options": [
+            { "label": "Takwimu zina thibitisha bomba lililopasuka.", "is_correct": false },
+            { "label": "Matumizi yamepanda kwa ghafla; sababu iko chini ya uchunguzi.", "is_correct": true },
+            { "label": "Kipimo ni batili kwa sababu ongezeko kama hilo haliwezekani.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Ni hatua gani ya KWANZA halali baada ya ongezeko la usiku?",
+          "explanation": "Matumizi yaliyopangwa na matukio ya hifadhi ni rahisi kupima na yanaeleza ongezeko mengi. Kazi za kimwili hufuata baadaye, kama sababu mepesi zimetengwa.",
+          "options": [
+            { "label": "Kagua ratiba ya umwagiliaji na kumbukumbu za kujaza tangi.", "is_correct": true },
+            { "label": "Tangaza mvujo kwenye programu ya wanafunzi.", "is_correct": false },
+            { "label": "Hitimisha kuwa wanafunzi wamepoteza maji.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Usambazaji wa maji nchini Kenya karibia kuongezeka mara mbili mwaka 2023. Akaunti zilihitimisha nini?",
+          "explanation": "Maji ya kilimo cha mvua yaliongezeka kutoka mita za ujazo milioni 247,016.7 hadi 529,108.8 - karibia ongezeko lote (KNBS 2021-2023, p.13). Ongezeko lisiloelezwa linapotosha.",
+          "options": [
+            { "label": "Ulaghai mkubwa wa vipima maji katika kampuni za maji.", "is_correct": false },
+            { "label": "Karibia ongezeko lote lilitokana na mvua za El Nino kuinua kilimo cha mvua.", "is_correct": true },
+            { "label": "Mvujo mkubwa katika mabomba ya miji yote.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Ongezeko la kipima maji lina thibitisha mvujo.",
+        "verdict": "myth",
+        "correction": "Ongezeko ni ishara ya uchunguzi, si uthibitisho wa moja kwa moja. Sababu za kawaida - umwagiliaji wa usiku, kujaza tangi, siku za usafi, au kosa la uandikishaji - zinaeleza ongezeko mengi, na hata takwimu za kitaifa za Kenya ziliruka kwa sababu za asili (El Nino ya 2023) kabla ya hitilafu yoyote kuthibitishwa (KNBS 2021-2023, p.13)."
+      },
+      "reflection_prompt": "Kumbuka wakati namba fulani - alama, bili, au takwimu - ilikushawishi hitimisho la haraka. Hatua gani za orodha ya ukaguzi ungeongeza kabla ya kuhitimisha, na ungevipataje matokeo kwa uaminifu?"
+    }
+  }
+}

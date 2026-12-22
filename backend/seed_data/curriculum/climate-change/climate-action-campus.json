@@ -1,0 +1,313 @@
+{
+  "lesson_slug": "climate-action-campus",
+  "topic_slug": "climate-change",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 13", "SDG 7"],
+  "translations": {
+    "en": {
+      "title": "From Awareness to Action: Mitigation and Adaptation on Campus",
+      "learning_objective": "Distinguish mitigation from adaptation and explain why the IPCC calls for deep emission cuts this decade, then apply both to campus life.",
+      "body_markdown": "Two words carry most of climate action: mitigation and adaptation. Mitigation means cutting the emissions that cause warming — for example, wasting less electricity from a diesel generator. Adaptation means adjusting so that impacts hurt less — for example, harvesting rainwater so a dry semester does not empty the taps. A serious campus plan uses both.\n\nThe world is not yet on track. The IPCC found that emissions promised by countries in their national climate plans before COP26 would make it likely that warming exceeds 1.5°C, which implies deep, rapid and sustained emission cuts this decade (IPCC AR6 SYR, p.23). It also found adaptation gaps between what is happening and what is needed, with the largest gaps among lower income groups (IPCC AR6 SYR, p.27).\n\nNature is already helping: land and ocean sinks absorb about 56% of the CO2 released by human activities each year (IPCC AR6 SYR, p.8). The rest accumulates in the air — which is why real cuts matter more than promises.\n\nFor example, a hostel at a Kenyan university college can run a simple switch-off audit: lights left on at noon, laptops charging overnight, a water heater running all day. Cutting wasted electricity reduces emissions and lowers bills, freeing money for adaptation such as drainage or shade trees.\n\nTo go further, the United Nations offers a free online course, Climate Change from Learning to Action, covering low-carbon opportunities and how to plan and finance climate action.\n\nYour action: pick one hostel this week, run the switch-off audit, and send the results to the estates office.",
+      "source_url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "source_citation": "IPCC AR6 SYR, p.23, section 2.3.1 — emissions gap; p.27, section 2.3.2 — adaptation gaps",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Mitigation and adaptation, side by side",
+          "body": "Mitigation tackles causes: switching off idle equipment, using efficient lighting, walking or cycling to lectures, protecting trees that store carbon. Adaptation tackles consequences: drainage before the rains, shade and ventilation, water storage for dry weeks, heat-aware exam timetables. The IPCC stresses both are needed, and that current adaptation falls short of what is required (p.27)."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Why cuts, not only pledges?",
+          "stat": "56%",
+          "stat_label": "of human CO2 emissions absorbed by land and ocean sinks each year",
+          "body": "Land and ocean sinks take up a near-constant proportion — about 56% per year — of the CO2 released by human activities. The remainder accumulates in the atmosphere, which is why real emission cuts, not only pledges, decide the outcome.",
+          "source": "IPCC AR6 SYR p.8"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Sort each action into its main type: mitigation (cuts the causes) or adaptation (reduces the harm of impacts).",
+          "categories": [
+            {"id": "mitigation", "label": "Mitigation"},
+            {"id": "adaptation", "label": "Adaptation"}
+          ],
+          "items": [
+            {
+              "id": "solar",
+              "label": "Installing solar panels on hostel roofs",
+              "correct_category_id": "mitigation",
+              "explanation": "Generates low-carbon electricity, cutting emissions — mitigation."
+            },
+            {
+              "id": "drains",
+              "label": "Clearing drainage channels before the rainy season",
+              "correct_category_id": "adaptation",
+              "explanation": "Reduces flood damage from impacts already expected — adaptation."
+            },
+            {
+              "id": "water",
+              "label": "Building rainwater storage tanks for dry weeks",
+              "correct_category_id": "adaptation",
+              "explanation": "Copes with water stress — adaptation."
+            },
+            {
+              "id": "trees",
+              "label": "Planting and protecting indigenous trees on campus",
+              "correct_category_id": "mitigation",
+              "explanation": "Trees store carbon as they grow — mitigation, with shade as a co-benefit."
+            },
+            {
+              "id": "walking",
+              "label": "Walking or cycling to lectures instead of riding boda boda",
+              "correct_category_id": "mitigation",
+              "explanation": "Avoids fuel emissions — mitigation."
+            },
+            {
+              "id": "shade",
+              "label": "Adding shade and ventilation in study areas",
+              "correct_category_id": "adaptation",
+              "explanation": "Reduces heat stress — adaptation."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Mitigation, adaptation and the gap",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "What did the IPCC conclude about the national pledges (NDCs) announced before COP26?",
+              "explanation": "Their 2030 emissions would make it likely that warming exceeds 1.5°C, implying deep, rapid and sustained cuts this decade (p.23). They were not enough to keep 1.5°C within reach, and they did not accept unlimited warming either.",
+              "options": [
+                {"label": "They make it likely that warming will exceed 1.5°C without deeper cuts", "is_correct": true},
+                {"label": "They guarantee warming stays below 1.5°C", "is_correct": false},
+                {"label": "They commit the world to unlimited warming", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Which statement matches the IPCC's adaptation findings?",
+              "explanation": "Adaptation gaps exist between current levels and needed levels, and the largest gaps are among lower income groups (p.27). Adaptation is neither complete nor evenly spread across regions.",
+              "options": [
+                {"label": "Adaptation gaps exist, and are largest among lower income groups", "is_correct": true},
+                {"label": "Adaptation is complete in all regions", "is_correct": false},
+                {"label": "Adaptation gaps are largest in the wealthiest regions", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Why do natural sinks matter for campus action?",
+              "explanation": "Sinks absorb about 56% of human CO2 emissions each year (p.8); the rest accumulates. Protecting campus trees protects a small carbon sink, while cutting wasted electricity reduces emissions at the source. Sinks cannot absorb everything.",
+              "options": [
+                {"label": "They absorb about 56% of human CO2 emissions, so the remaining share still accumulates and cuts matter", "is_correct": true},
+                {"label": "They absorb all emissions, so cuts are unnecessary", "is_correct": false},
+                {"label": "They release more CO2 than humans emit", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "On a Kenyan campus, individual actions are too small to matter.",
+          "correction": "One action is small, but multiplied across thousands of students and paired with institutional changes, it shapes emissions, bills and habits. The IPCC shows the decisive change is deep cuts this decade (p.23) — which happen only when many actors, including campuses, move together."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Which does your campus do better right now — mitigation or adaptation? What is one sign of the gap you noticed this semester?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Switch-Off Sprint",
+          "description": "Run a one-week electricity audit in your hostel: log idle lights, chargers and heaters left on, cut the waste, and share the measured difference with your campus estates office.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "A university decides to install rainwater tanks AND run its generator fewer hours. Correctly labelled, these are:",
+          "explanation": "Tanks prepare for water stress — adaptation; fewer generator hours reduce emissions — mitigation (the IPCC treats both as necessary: p.23 on cutting emissions, p.27 on adaptation gaps).",
+          "options": [
+            {"label": "adaptation and mitigation respectively", "is_correct": true},
+            {"label": "mitigation and adaptation respectively", "is_correct": false},
+            {"label": "both are mitigation", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "The IPCC's emissions-gap finding about pledges before COP26 implied that the world needs:",
+          "explanation": "Pledged emissions made exceeding 1.5°C likely, implying deep, rapid and sustained cuts this decade (p.23). Waiting until 2040, or trusting pledges without delivery, does not close the gap.",
+          "options": [
+            {"label": "deep, rapid and sustained emission cuts this decade", "is_correct": true},
+            {"label": "no further cuts until 2040", "is_correct": false},
+            {"label": "more pledges without implementation", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Which campus example is best described as adaptation?",
+          "explanation": "Adaptation reduces harm from impacts already under way: shade, ventilation, drainage, early warnings (see p.27). A switch-off campaign and solar stoves cut emissions, which is mitigation.",
+          "options": [
+            {"label": "Adding shade and ventilation to a study hall to reduce heat stress", "is_correct": true},
+            {"label": "Running a campaign to switch off idle lights to cut emissions", "is_correct": false},
+            {"label": "Cooking with solar stoves to reduce fuel use", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Individual actions make no difference to climate change.",
+        "verdict": "partly_true",
+        "correction": "One person's saving is small, but campus-wide habits change emissions, bills and norms — and the IPCC shows the decade's deep cuts (p.23) only happen when many actors move at once. Individual action is necessary, but not sufficient."
+      },
+      "reflection_prompt": "If your campus cut its wasted electricity by half this semester, what could the saved money fund — and which impact would that soften?"
+    },
+    "sw": {
+      "title": "Kutoka Kufahamu Kwenda Kutenda: Mitigation na Adaptation Katika Chuo",
+      "learning_objective": "Kutofautisha kati ya kupunguza uzalishaji wa gesi (mitigation) na kujinasua (adaptation), kueleza kwa nini IPCC inaita makali ya kupunguza uzalishaji katika muhula huu wa miaka kumi, na kutekeleza vyote viwili katika maisha ya chuo.",
+      "body_markdown": "Maneno mawili hubeba kazi kubwa ya hatua za tabianchi: kupunguza uzalishaji wa gesi (mitigation) na kujinasua (adaptation). Kupunguza uzalishaji kunamaanisha kukata uzalishaji wa gesi zinazosababisha joto — kwa mfano, kutumia umeme wa jenereta ya diseli kwa uchache. Kujinasua kunamaanisha kubadilika ili matokeo yakumize kidogo — kwa mfano, kukusanya maji ya mvua ili msimu wa ukame usimalize maji ya bomba. Mpango mzuri wa chuo hutumia vyote viwili.\n\nDunia bado haijaendelea sahihi. IPCC iligundua kwamba uzalishaji wa gesi ulioahidiwa na nchi katika mipango yao ya kitaifa kabla ya COP26 ungeweza kufanya joto lazidi 1.5°C kuwa la uwezekano mkubwa, jambo linalohitaji makali ya haraka na endelevu ya kupunguza uzalishaji katika muhula huu wa miaka kumi (IPCC AR6 SYR, uk.23). Pia iliona mapengo ya kujinasua kati ya yanayofanyika na yanayohitajika, na kuwa mapengo makubwa zaidi yapo kati ya makundi yenye kipato cha chini (IPCC AR6 SYR, uk.27).\n\nAsilia inashirikisha tayari: nchi kavu na bahari hufyusha takribani asilimia 56 ya kaboni dioksidi inayotokana na shughuli za binadamu kila mwaka (IPCC AR6 SYR, uk.8). Kilichobaki hujikusanya angani — ndiyo maana makali ya uzalishaji ni muhimu zaidi ya ahadi.\n\nKwa mfano, jengo la makazi (hostel) la chuo kikuu nchini Kenya linaweza kufanya ukaguzi rahisi wa kuzima taa: taa zilizoachiwa mchana, kompyuta zinazochaji usiku kucha, kifaa cha kupasha maji joto kinachoendelea siku nzima. Kupunguza umeme unaopotea hupunguza uzalishaji wa gesi na hupunguza gharama, na hukupa fedha za kujinasua kama njia za maji au miti ya kivuli.\n\nKwenda mbeleni, Umoja wa Mataifa unatoa kozi ya bure mtandaoni, Climate Change from Learning to Action, inayofunza nafasi za uchumi wa kaboni ndogo na jinsi ya kupanga na kufadhili hatua za tabianchi.\n\nKitendo chako: chague jengo moja la makazi wiki hii, fanya ukaguzi wa kuzima taa, na utume matokeo kwa ofisi ya usimamizi wa majengo ya chuo.",
+      "source_url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "source_citation": "IPCC AR6 SYR, uk.23, sehemu 2.3.1 — pengo la uzalishaji wa gesi; uk.27, sehemu 2.3.2 — mapengo ya kujinasua",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Kupunguza uzalishaji na kujinasua, pembeni mwa pembeni",
+          "body": "Kupunguza uzalishaji (mitigation) hushughulikia visababishi: kuzima vifaa visivyotumika, kutumia taa zenye ufanisi, kutembea au kupanda baiskeli hadi darasani, kuhifadhi miti inayohifadhi kaboni. Kujinasua (adaptation) hushughulikia matokeo: njia za maji kabla ya mvua, kivuli na upepo, akiba ya maji kwa wiki za ukame, ratiba ya mitihani inayotambua joto. IPCC inasisitiza vyote viwili vinahitajika, na kwamba kujinasua kunavyofanyika sasa kunabaki nyuma ya kilichohitajika (uk.27)."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Kwa nini makali, si ahadi tu?",
+          "stat": "56%",
+          "stat_label": "ya kaboni dioksidi inayotokana na shughuli za binadamu inayofyushwa na nchi kavu na bahari kila mwaka",
+          "body": "Nchi kavu na bahari hufyusha uwiano thabiti — takribani asilimia 56 kwa mwaka — wa kaboni dioksidi inayotokana na shughuli za binadamu. Kilichobaki hujikusanya angani, ndiyo maana makali halisi ya uzalishaji, si ahadi tu, ndiyo huaamua matokeo.",
+          "source": "IPCC AR6 SYR uk.8"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Panga kila kitendo katika aina yake kuu: kupunguza uzalishaji wa gesi (mitigation) au kujinasua (adaptation).",
+          "categories": [
+            {"id": "mitigation", "label": "Kupunguza uzalishaji (Mitigation)"},
+            {"id": "adaptation", "label": "Kujinasua (Adaptation)"}
+          ],
+          "items": [
+            {
+              "id": "solar",
+              "label": "Kusakinisha paneli za jua kwenye mapaa ya majengo ya makazi",
+              "correct_category_id": "mitigation",
+              "explanation": "Hutoa umeme wa kaboni ndogo, hivyo hupunguza uzalishaji wa gesi — mitigation."
+            },
+            {
+              "id": "drains",
+              "label": "Kusafisha mitaro ya maji kabla ya msimu wa mvua",
+              "correct_category_id": "adaptation",
+              "explanation": "Hupunguza madhara ya mafuriko yanayotarajiwa tayari — adaptation."
+            },
+            {
+              "id": "water",
+              "label": "Kujenga tangi za kukusanya maji ya mvua kwa wiki za ukame",
+              "correct_category_id": "adaptation",
+              "explanation": "Hushughulikia upungufu wa maji — adaptation."
+            },
+            {
+              "id": "trees",
+              "label": "Kupanda na kuhifadhi miti asilia katika chuo",
+              "correct_category_id": "mitigation",
+              "explanation": "Miti huhifadhi kaboni inapokua — mitigation, na kivuli ni kiarudishi cha ziada."
+            },
+            {
+              "id": "walking",
+              "label": "Kutembea au kupanda baiskeli hadi darasani badala ya kupanda bodaboda",
+              "correct_category_id": "mitigation",
+              "explanation": "Huepuka uzalishaji wa mafuta — mitigation."
+            },
+            {
+              "id": "shade",
+              "label": "Kuongeza vivuli na mifumo ya upepo katika maeneo ya kusoma",
+              "correct_category_id": "adaptation",
+              "explanation": "Hupunguza joto kali (heat stress) — adaptation."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Mitigation, adaptation na pengo",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "IPCC ilihitimisha nini kuhusu ahadi za kitaifa (NDCs) zilizotangazwa kabla ya COP26?",
+              "explanation": "Uzalishaji wao wa mwaka 2030 ungeweza kufanya joto lazidi 1.5°C kuwa la uwezekano mkubwa, jambo linalohitaji makali ya haraka na endelevu ya kupunguza uzalishaji katika muhula huu (uk.23). Hayakutosha kudumisha 1.5°C, na hayakukubali joto lisilo na mpaka pia.",
+              "options": [
+                {"label": "Hufanya joto lazidi 1.5°C kuwa la uwezekano mkubwa bila makali zaidi", "is_correct": true},
+                {"label": "Huhakikisha joto labaki chini ya 1.5°C", "is_correct": false},
+                {"label": "Huwakubaliana na joto lisilo na mpaka duniani", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Ni kauli ipi inafanana na matokeo ya IPCC kuhusu kujinasua (adaptation)?",
+              "explanation": "Mapengo ya kujinasua yapo kati ya kiwango cha sasa na kinachohitajika, na mapengo makubwa zaidi yapo kati ya makundi yenye kipato cha chini (uk.27). Kujinasua hakukamilika wala hakusambazwa kwa usawa katika maeneo yote.",
+              "options": [
+                {"label": "Mapengo ya kujinasua yapo, na ni makubwa zaidi kati ya makundi yenye kipato cha chini", "is_correct": true},
+                {"label": "Kujinasua kumekamilika katika maeneo yote", "is_correct": false},
+                {"label": "Mapengo ya kujinasua ni makubwa zaidi katika maeneo tajiri zaidi", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Kwa nini visimbizi asilia vina umuhimu kwa hatua za chuo?",
+              "explanation": "Visimbizi hufyusha takribani asilimia 56 ya uzalishaji wa kaboni dioksidi wa binadamu kila mwaka (uk.8); kilichobaki hujikusanya. Kuhifadhi miti ya chuo kunahifadhi kidimbwi kidogo cha kaboni, na kupunguza umeme unaopotea hupunguza uzalishaji kwenye chanzo. Visimbizi haviwezi kufyusha vyote.",
+              "options": [
+                {"label": "Hufyusha takribani asilimia 56 ya uzalishaji wa kaboni dioksidi, hivyo sehemu iliyobaki bado hujikusanya na makali ni muhimu", "is_correct": true},
+                {"label": "Hufyusha uzalishaji wote, hivyo makali hazihitajiki", "is_correct": false},
+                {"label": "Hutoa kaboni dioksidi zaidi kuliko binadamu anavyotoa", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Katika chuo cha Kenya, vitendo vya mtu mmoja ni vidogo mno kwa maana.",
+          "correction": "Kitendo kimoja ni kidogo, lakini kikizidishwa kwa maelfu ya wanafunzi na kuchanganyika na mabadiliko ya taasisi, kinabadilisha uzalishaji wa gesi, gharama na tabia. IPCC inaonyesha mabadiliko makubwa ya muhula huu (uk.23) hutokea tu washiriki wengi, pamoja na vyuo, wanaposogea pamoja."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Chuo kwako hufanya vizuri zaidi kwa nini kwa sasa — kupunguza uzalishaji au kujinasua? Ishara moja ya pengo hilo uliyoyaona muhula huu ni ipi?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Sprint ya Kuzima Taa",
+          "description": "Fanya ukaguzi wa umeme wa wiki moja katika jengo lako la makazi: andika taa zilizoachwa kuwaka, vichaji na vipasha-maji vinavyoachwa waka, punguza upotevu, na sambaza tofauti iliyopimwa kwa ofisi ya usimamizi wa majengo ya chuo.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Chuo kinaamua kusakinisha tangi za maji ya mvua NA kupunguza saa za jenereta. Zikielezwe kwa usahihi, hizi ni:",
+          "explanation": "Tangi hujiandaa na upungufu wa maji — adaptation; saa chache za jenereta hupunguza uzalishaji wa gesi — mitigation (IPCC inaona vyote viwili vinahitajika: uk.23 kwa makali ya uzalishaji, uk.27 kwa mapengo ya kujinasua).",
+          "options": [
+            {"label": "adaptation na mitigation kwa utaratibu huo", "is_correct": true},
+            {"label": "mitigation na adaptation kwa utaratibu huo", "is_correct": false},
+            {"label": "zote mbili ni mitigation", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Ugunduzi wa IPCC kuhusu pengo la uzalishaji kabla ya COP26 unamaanisha kwamba dunia inahitaji:",
+          "explanation": "Uzalishaji ulioahidiwa ulifanya joto lazidi 1.5°C kuwa la uwezekano mkubwa, jambo linalohitaji makali ya haraka na endelevu ya kupunguza uzalishaji katika muhula huu (uk.23). Kusubiri mwaka 2040, au kuamini ahadi bila utekelezaji, hakufunga pengo hilo.",
+          "options": [
+            {"label": "makali, ya haraka na endelevu ya kupunguza uzalishaji wa gesi katika muhula huu wa miaka kumi", "is_correct": true},
+            {"label": "hakuna makali zaidi hadi mwaka 2040", "is_correct": false},
+            {"label": "ahadi zaidi bila utekelezaji", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Ni mfano gani wa chuo unaelezwa vizuri kama kujinasua (adaptation)?",
+          "explanation": "Kujinasua hupunguza madhara ya matokeo yanayopita tayari: kivuli, upepo, njia za maji, taarifa za mapema (ona uk.27). Kampeni ya kuzima taa na jiko la jua hupunguza uzalishaji wa gesi, huo ni mitigation.",
+          "options": [
+            {"label": "Kuongeza kivuli na upepo katika chumba cha kusoma kupunguza joto kali", "is_correct": true},
+            {"label": "Kuendesha kampeni ya kuzima taa zisizotumika kupunguza uzalishaji wa gesi", "is_correct": false},
+            {"label": "Kupika kwa jiko la jua kupunguza matumizi ya mafuta", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Vitendo vya mtu mmoja havina tofauti katika mabadiliko ya tabianchi.",
+        "verdict": "partly_true",
+        "correction": "Akiba ya mtu mmoja ni ndogo, lakini tabia za chuo kima zina badilisha uzalishaji wa gesi, gharama na methali — na IPCC inaonyesha makali ya muhula huu (uk.23) hutokea tu washiriki wengi wakisogea pamoja. Kitendo cha mtu mmoja ni cha lazima, si cha kutosha."
+      },
+      "reflection_prompt": "Chuo kwako kingepunguza nusu ya umeme unaopotea muhula huu, fedha zilizoakiba zingefadhili nini — na athari gani ingapunguzwa?"
+    }
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "lesson_slug": "consumption-and-climate",
+  "topic_slug": "responsible-consumption",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Consumption and Climate: How Demand Drives Emissions",
+      "learning_objective": "Explain how consumption choices drive greenhouse gas emissions, using the 8-10% food-waste emissions share and the IPCC finding that deep emission cuts are needed this decade.",
+      "body_markdown": "You reach the canteen, order more than you can eat, and scrape half the plate into the bin. It feels small. Multiplied by millions of trays, that bin becomes a climate problem.\n\n### How demand becomes emissions\n\nEverything we demand — food, clothes, gadgets, transport — pulls energy and land through supply chains that emit greenhouse gases. When food is wasted, all the emissions from growing, processing, transporting and cooking it are wasted too. Lost and wasted food produces 8-10% of all greenhouse gas emissions worldwide — nearly five times what the aviation sector emits (UNEP FWI 2024, p.1).\n\nThe scale is striking. In 2022 the world wasted 1.05 billion tonnes of food; households caused 631 million tonnes — about 60% — and each person wastes about 79 kg a year (UNEP FWI 2024, p.1). Change at scale is possible: the UK cut food waste by 18% and Japan by 31% (UNEP FWI 2024, p.2). Timing matters too: the IPCC finds that the gap between current pledges and safe pathways implies deep, rapid and sustained emission reductions this decade (IPCC AR6 SYR, p.23, section 2.3.1).\n\n### A campus canteen rethink\n\nImagine a canteen offering half-portions on request, a tray-return station by the basins, and pre-ordering for club events instead of over-catering. Students take only what they will finish; the kitchen cooks closer to real demand. No new technology — just changed demand.\n\n### Your action\n\nFor one week, take a smaller serving and go back only if still hungry, and note what your table leaves behind. Demand less waste, and supply follows.",
+      "source_url": "https://wedocs.unep.org/server/api/core/bitstreams/5a45a93c-93b9-4606-a9db-ed69d7158931/content",
+      "source_citation": "PDF p.1; PDF p.2",
+      "content_blocks": [
+        {
+          "type": "scenario_decision",
+          "situation": "Your student association is organising the end-of-year dinner for 300 students. The canteen offers two deals: a buffet with unlimited plates, or plated service where each student chooses a half or full portion in advance.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Choose the unlimited buffet — it feels generous and festive.",
+              "feedback": "Generous, but buffets tend to be over-catered, and uneaten buffet food still carries all the emissions of producing it."
+            },
+            {
+              "id": "b",
+              "label": "Choose plated service with pre-chosen portions, and arrange for confirmed leftovers to be donated.",
+              "feedback": "Best choice: demand matches what people will actually eat, so less food — and fewer embedded emissions — ends up in the bin (UNEP FWI 2024, p.1)."
+            },
+            {
+              "id": "c",
+              "label": "Choose the buffet, but ask students to take smaller plates themselves.",
+              "feedback": "Helpful, yet hard to sustain in a busy queue; pre-ordered portions make low waste the default instead of relying on willpower."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "With 8-10% of global greenhouse gas emissions coming from food loss and waste (UNEP FWI 2024, p.1), event catering is a demand-side decision students control directly."
+        },
+        {
+          "type": "visual_card",
+          "heading": "The bin you cannot see",
+          "stat": "8-10%",
+          "stat_label": "of global greenhouse gas emissions come from food loss and waste",
+          "body": "That is almost five times the aviation sector's total emissions — and it happens while 783 million people face hunger.",
+          "source": "UNEP FWI 2024, p.1"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "How your tray becomes emissions",
+          "body": "Follow the chain backwards from the bin: the food needed seeds, farm inputs, machinery, processing plants, trucks, cold storage and cooking fuel — each step burning energy and releasing greenhouse gases. When a plate is scraped, all of those emissions were spent for nothing. That is why food loss and waste produces 8-10% of global greenhouse gas emissions, and why avoiding waste is a real climate action, not just tidiness (UNEP FWI 2024, p.1)."
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "A report says households caused 631 million tonnes of the world's food waste in 2022. What share of the 1.05 billion tonnes total is that?",
+          "reveal": "About 60% — households are the largest single source of food waste.",
+          "explanation": "UNEP FWI 2024 (p.1): households 631 Mt (60%), food service 290 Mt, retail 131 Mt. A campus kitchen is 'food service', so both your plate and the canteen matter."
+        },
+        {
+          "type": "quiz",
+          "title": "Quick practice",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "What share of global greenhouse gas emissions comes from food loss and waste?",
+              "explanation": "Lost and wasted food produces 8-10% of all greenhouse gas emissions worldwide — nearly five times what the aviation sector emits (UNEP FWI 2024, p.1).",
+              "options": [
+                {
+                  "label": "8-10%",
+                  "is_correct": true
+                },
+                {
+                  "label": "Less than 1%",
+                  "is_correct": false
+                },
+                {
+                  "label": "About 50%",
+                  "is_correct": false
+                }
+              ]
+            },
+            {
+              "prompt": "Which evidence shows that cutting food waste at large scale is possible?",
+              "explanation": "UNEP's key messages highlight that the UK cut food waste by 18% and Japan by 31% — change at scale is possible (UNEP FWI 2024, p.2).",
+              "options": [
+                {
+                  "label": "The UK cut food waste by 18% and Japan by 31%",
+                  "is_correct": true
+                },
+                {
+                  "label": "Richer countries naturally waste less food as they grow",
+                  "is_correct": false
+                },
+                {
+                  "label": "Food waste cannot be measured, so nothing can be done",
+                  "is_correct": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Wasted food is only a hunger problem, not a climate one.",
+          "correction": "Lost and wasted food produces 8-10% of all greenhouse gas emissions worldwide — nearly five times what the aviation sector emits (UNEP FWI 2024, p.1) — and it happens while 783 million people face hunger. The problem is on both fronts at once."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Estimate honestly: what fraction of the food you take each week ends up wasted — none, a tenth, a quarter? What is one canteen or event change you could propose to your student government this term?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "According to UNEP, what share of global greenhouse gas emissions does food loss and waste generate?",
+          "explanation": "Lost and wasted food produces 8-10% of all greenhouse gas emissions worldwide — nearly five times what the aviation sector emits (UNEP FWI 2024, p.1).",
+          "options": [
+            {
+              "label": "8-10%",
+              "is_correct": true
+            },
+            {
+              "label": "Less than 1%",
+              "is_correct": false
+            },
+            {
+              "label": "About 50%",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "In 2022, which sector was responsible for 631 million tonnes — about 60% — of the world's food waste?",
+          "explanation": "UNEP reports households caused 631 Mt (60%), food service 290 Mt and retail 131 Mt (UNEP FWI 2024, p.1). Both your plate and the campus canteen matter.",
+          "options": [
+            {
+              "label": "Households",
+              "is_correct": true
+            },
+            {
+              "label": "Food service",
+              "is_correct": false
+            },
+            {
+              "label": "Retail",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "According to the IPCC, what does the gap between current pledges and safe pathways imply?",
+          "explanation": "The IPCC finds the gap implies deep, rapid and sustained global emission reductions this decade (IPCC AR6 SYR, p.23, section 2.3.1). Note that land and ocean sinks absorb about 56% of CO2 emissions — not all of them (p.8, section 2.1.1).",
+          "options": [
+            {
+              "label": "Deep, rapid and sustained emission reductions are needed this decade",
+              "is_correct": true
+            },
+            {
+              "label": "Emission cuts can safely wait until after 2050",
+              "is_correct": false
+            },
+            {
+              "label": "No cuts are needed because natural sinks absorb all emissions",
+              "is_correct": false
+            }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Reducing food waste would mean people eat less, so it is unfair to farmers.",
+        "verdict": "myth",
+        "correction": "The goal is wasting less, not eating less: the UK cut food waste by 18% and Japan by 31% using Target-Measure-Act approaches (UNEP FWI 2024, p.2). Reducing waste means matching demand to what people will actually eat — not shrinking anyone's meal."
+      },
+      "reflection_prompt": "Estimate honestly: what fraction of the food you take each week ends up wasted — none, a tenth, a quarter? What is one canteen or event change you could propose to your student government this term?"
+    },
+    "sw": {
+      "title": "Matumizi na Hali ya Hewa: Jinsi Mahitaji Yanaendesha Uzalishaji wa Gesijoto",
+      "learning_objective": "Kueleza jinsi machaguo ya matumizi yanaendesha uzalishaji wa gesijoto (greenhouse gases), kwa kutumia asilimia 8-10 ya uzalishaji wa gesijoto kutoka upotevu wa chakula na hitaji la IPCC la kupunguza uzalishaji katika muhula huu wa miaka kumi.",
+      "body_markdown": "Unafika mkahawani wa chuo, unaagiza zaidi ya unachoweza kula, kisha unaosha nusu ya sahani kwenye dipa la taka. Inaonekana ndogo. Ikizidishwa na trei milioni nyingi, dipa hilo linakuwa tatizo la hali ya hewa (climate).\n\n### Mahitaji yanavyokuwa uzalishaji wa gesijoto\n\nKila kitu tunachohitaji — chakula, nguo, vifaa, usafiri — huvuta nishati na ardhi kupitia minyororo ya ugavi inayotoa gesijoto (greenhouse gases). Chakula kinapopotea, uzalishaji wote wa kuuilima, kuitengeneza, kuisafirisha na kuipika unapotea pia. Uzalishaji na upotevu wa chakula unazalisha asilimia 8-10 ya gesijoto za dunia — takriban mara tano zaidi ya jumla ya sekta ya ndege (UNEP FWI 2024, p.1).\n\nUkubwa unashangaza. Mwaka 2022 dunia ilipoteza tani bilioni 1.05 za chakula; kaya zilichangia tani milioni 631 — takriban asilimia 60 — na kila mtu anaweka taka kilo 79 za chakula kwa mwaka (UNEP FWI 2024, p.1). Mabadiliko ya kiwango kikubwa yanawezekana: Uingereza ilipunguza upotevu wa chakula kwa asilimia 18 na Japani kwa asilimia 31 (UNEP FWI 2024, p.2). Muda pia ni muhimu: IPCC inaona kwamba pengo kati ya ahadi za sasa na njia salama linaonyesha hitaji la kupunguza uzalishaji wa gesi kwa kina, kwa kasi na kwa muda mrefu katika muhula huu wa miaka kumi (IPCC AR6 SYR, p.23, sehemu 2.3.1).\n\n### Kufikiria upya mkahawa wa chuo\n\nTasawwuru mkahawa unaotoa bakshishi ndogo kwa ombi, kituo cha kurejesha trei (tray-return station) karibu na vya kusosha, na kuagiza mapema kwa matukio ya vilabu badala ya kuandaa chakula kupindukia. Wanafunzi wanachukua tu watakachomalia; jikoni linapika karibu na mahitaji halisi. Hakuna teknolojia mpya — ni mahitaji yaliyobadilika.\n\n### Kitendo chako\n\nKwa wiki moja, chukua kipimo kidogo, rudi kupata zaidi ukiwa bado na njaa tu, na andika kilachobakia mezani. Omba taka chache, na ugavi utafuata.",
+      "source_url": "https://wedocs.unep.org/server/api/core/bitstreams/5a45a93c-93b9-4606-a9db-ed69d7158931/content",
+      "source_citation": "PDF p.1; PDF p.2",
+      "content_blocks": [
+        {
+          "type": "scenario_decision",
+          "situation": "Chama chako cha wanafunzi kinapanga chakula cha adhima cha mwisho wa mwaka kwa wanafunzi 300. Mkahawa unatoa oferi mbili: bufeti yenye sahani zisizo na kikomo, au huduma ya sahani ambapo kila mwanafunzi hubainisha kipimo cha nusu au kizima mapema.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Chagua bufeti isiyokoma — inaonekana na ya sherehe.",
+              "feedback": "Ya kukarimisha, ila bufeti mara nyingi huandaliwa kupindukia, na chakula cha bufeti kisicholiwa kinabeba uzalishaji wote wa gesijoto wa kuzalishwa kwake."
+            },
+            {
+              "id": "b",
+              "label": "Chagua huduma ya sahani na vipimo vilivyobainishwa mapema, na panga kutowa chakula ambacho kimebaki kwa uhakika.",
+              "feedback": "Chaguo bora: mahitaji hulingana na watu watakachokula kweli, hivyo chakula chache — na gesijoto chache zilizopachikwa — zitaishia dipani (UNEP FWI 2024, p.1)."
+            },
+            {
+              "id": "c",
+              "label": "Chagua bufeti, lakini waombe wanafunzi wenyewe wachukue sahani ndogo.",
+              "feedback": "Ni msaada, ila ni vigumu kudumu kwenye foleni ya haraka; vipimo vilivyopangwa mapema hufanya 'taka chache' kuwa utaratibu wa kawaida badala ya kutegemea nia."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Kwa kuwa asilimia 8-10 ya gesijoto za dunia zinatokana na uzalishaji na upotevu wa chakula (UNEP FWI 2024, p.1), upangaji wa chakula cha matukio ni uamuzi wa upande wa mahitaji (demand-side) unaomikwa kwa moja kwa moja na wanafunzi."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Dipa usiloliona",
+          "stat": "asilimia 8-10",
+          "stat_label": "ya gesijoto za dunia zinatokana na uzalishaji na upotevu wa chakula",
+          "body": "Hii ni takriban mara tano zaidi ya jumla ya uzalishaji wa sekta ya ndege — na hutokea wakati watu milioni 783 wanakumbwa na njaa.",
+          "source": "UNEP FWI 2024, p.1"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Trei yako inavyokuwa uzalishaji wa gesijoto",
+          "body": "Fuatilia mnyororo nyuma ya dipa: chakula kilihitaji mbegu, pembejeo za shamba, mashine, viwanda vya kutengeneza, malori, hifadhi ya baridi na mafuta ya kupikia — kila hatua ikichoma nishati na kutoa gesijoto. Sahani inaposuguliwa, uzalishaji wote huo umetumika ovyo. Ndiyo maana uzalishaji na upotevu wa chakula unazalisha asilimia 8-10 ya gesijoto za dunia, na kuepuka upotevu ni kitendo halisi cha hali ya hewa, si usafi tu (UNEP FWI 2024, p.1)."
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Ripoti inasema kaya zilichangia tani milioni 631 za taka za chakula za dunia mwaka 2022. Ni asilimia ngapi ya jumla ya tani bilioni 1.05 hiyo?",
+          "reveal": "Takriban asilimia 60 — kaya ndiyo chanzo kikubwa zaidi cha upotevu wa chakula.",
+          "explanation": "UNEP FWI 2024 (p.1): kaya tani milioni 631 (asilimia 60), huduma za chakula tani milioni 290, rejareja tani milioni 131. Jikoni la chuo ni 'huduma za chakula', hivyo sahihi yako na mkahawa vyote viwili vina umuhimu."
+        },
+        {
+          "type": "quiz",
+          "title": "Mazoezi ya haraka",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Asilimia ngapi ya gesijoto za dunia zinatokana na uzalishaji na upotevu wa chakula?",
+              "explanation": "Uzalishaji na upotevu wa chakula unazalisha asilimia 8-10 ya gesijoto za dunia — takriban mara tano zaidi ya jumla ya sekta ya ndege (UNEP FWI 2024, p.1).",
+              "options": [
+                {
+                  "label": "Asilimia 8-10",
+                  "is_correct": true
+                },
+                {
+                  "label": "Chini ya asilimia 1",
+                  "is_correct": false
+                },
+                {
+                  "label": "Takriban asilimia 50",
+                  "is_correct": false
+                }
+              ]
+            },
+            {
+              "prompt": "Ni tafiti zipi zinaonyesha kupunguza upotevu wa chakula kwa kiwango kikubwa kunawezekana?",
+              "explanation": "UNEP FWI 2024 (p.2) inaonyesha Uingereza ilipunguza upotevu wa chakula kwa asilimia 18 na Japani kwa asilimia 31 — mabadiliko ya kiwango kikubwa yanawezekana.",
+              "options": [
+                {
+                  "label": "Uingereza ilipunguza kwa asilimia 18 na Japani kwa asilimia 31",
+                  "is_correct": true
+                },
+                {
+                  "label": "Mataifa tajiri hupoteza chakula chache yenyewe yakiwa yanakuwa",
+                  "is_correct": false
+                },
+                {
+                  "label": "Upotevu wa chakula hupimwi, hivyo hakuna kinachoweza kufanywa",
+                  "is_correct": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Upotevu wa chakula ni suala la njaa tu, si la hali ya hewa.",
+          "correction": "Uzalishaji na upotevu wa chakula unazalisha asilimia 8-10 ya gesijoto za dunia — takriban mara tano zaidi ya jumla ya sekta ya ndege (UNEP FWI 2024, p.1) — huku watu milioni 783 wakiwa na njaa. Tatizo liko pande zote mbili kwa wakati mmoja."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kadiria kwa ukweli: sehemu gani ya chakula unachochukua kila wiki inaishia kama taka — hakuna, sehemu ya kumi, robo? Mabadiliko yapi ya mkahawa au tukio unaweza kupendekeza kwa serikali ya wanafunzi muhula huu?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Kwa mujibu wa UNEP, uzalishaji na upotevu wa chakula unazalisha asilimia ngapi ya gesijoto za dunia?",
+          "explanation": "Uzalishaji na upotevu wa chakula unazalisha asilimia 8-10 ya gesijoto za dunia — takriban mara tano zaidi ya jumla ya uzalishaji wa sekta ya ndege (UNEP FWI 2024, p.1).",
+          "options": [
+            {
+              "label": "Asilimia 8-10",
+              "is_correct": true
+            },
+            {
+              "label": "Chini ya asilimia 1",
+              "is_correct": false
+            },
+            {
+              "label": "Takriban asilimia 50",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Mwaka 2022, sekta ipi iliwajibika kwa tani milioni 631 — takriban asilimia 60 — za taka za chakula za dunia?",
+          "explanation": "UNEP inaripoti kaya zilichangia tani milioni 631 (asilimia 60), huduma za chakula milioni 290 na rejareja milioni 131 (UNEP FWI 2024, p.1). Sahani yako na mkahawa wa chuo vyote vina umuhimu.",
+          "options": [
+            {
+              "label": "Kaya (households)",
+              "is_correct": true
+            },
+            {
+              "label": "Huduma za chakula (food service)",
+              "is_correct": false
+            },
+            {
+              "label": "Rejareja (retail)",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Kwa mujibu wa IPCC, pengo kati ya ahadi za sasa na njia salama linaonyesha nini?",
+          "explanation": "IPCC inaona pengo hilo linaonyesha hitaji la kupunguza uzalishaji wa gesi kwa kina, kwa kasi na kwa muda mrefu katika muhula huu wa miaka kumi (IPCC AR6 SYR, p.23, sehemu 2.3.1). Kumbuka: vyanzo vya ardhi na bahari vinafyonza takriban asilimia 56 tu ya uzalishaji wa CO2 — si vyote (p.8, sehemu 2.1.1).",
+          "options": [
+            {
+              "label": "Hitaji la kupunguza uzalishaji wa gesi kwa kina, kwa kasi na kwa muda mrefu katika muhula huu wa miaka kumi",
+              "is_correct": true
+            },
+            {
+              "label": "Kupunguza gesi kunaweza kusubiri hadi baada ya 2050",
+              "is_correct": false
+            },
+            {
+              "label": "Hakuna haja ya kupunguza kwa sababu vyanzo vya asili vinafyonza uzalishaji wote",
+              "is_correct": false
+            }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Kupunguza upotevu wa chakula kunamaanisha watu wale chache, hivyo ni haki kwa wakulima kuendelea na hali ilivyo.",
+        "verdict": "myth",
+        "correction": "Lengo ni kupoteza chache, si kula lishe chache: Uingereza ilipunguza upotevu wa chakula kwa asilimia 18 na Japani kwa asilimia 31 kwa njia ya Lenga-Pima-Tenda (Target-Measure-Act) (UNEP FWI 2024, p.2). Kupunguza upotevu kunamaanisha kuandaa kwa ukaribu kilicho hitajika kweli — si kupunguza mlo wa mtu yeyote."
+      },
+      "reflection_prompt": "Kadiria kwa ukweli: sehemu gani ya chakula unachochukua kila wiki inaishia kama taka — hakuna, sehemu ya kumi, robo? Mabadiliko yapi ya mkahawa au tukio unaweza kupendekeza kwa serikali ya wanafunzi muhula huu?"
+    }
+  }
+}

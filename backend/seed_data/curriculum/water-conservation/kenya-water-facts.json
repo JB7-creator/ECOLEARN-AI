@@ -1,0 +1,221 @@
+{
+  "lesson_slug": "kenya-water-facts",
+  "topic_slug": "water-conservation",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 6"],
+  "translations": {
+    "en": {
+      "title": "Kenya's Water Accounts: Reading the National Numbers",
+      "learning_objective": "Interpret headline figures from Kenya's first Physical Water Accounts and explain what they do and do not tell us.",
+      "body_markdown": "Kenya's National Bureau of Statistics has released something new: the country's first Physical Water Accounts, covering 2021 to 2023 (KNBS Water Accounts 2021-2023, p.13). For the first time, students can read official numbers on who abstracts water, where it goes, and what returns to rivers.\n\nStart with scale. Total recorded national water supply was 304,495.2 million cubic metres in 2021, 296,590.8 million in 2022, then jumped to 579,812.2 million in 2023. Before you panic or celebrate: almost the entire jump came from El Nino rains filling rainfed agriculture, which rose from 247,016.7 to 529,108.8 million cubic metres. Strip rainfed farming out, and the managed water economy grew gently from 48.3 to 50.7 billion cubic metres (p.13).\n\nNow the uncomfortable figures. The gap between actual and permitted abstraction widened from 16 billion cubic metres in 2021 to 18.2 billion in 2023, with irrigated agriculture contributing disproportionately (p.13). And while wastewater treatment improved from 33.3% to 45.5%, 185.4 million cubic metres of untreated effluent still entered the environment in 2023 (p.13).\n\nTwo lessons for campus analysts. First, always separate one-off year effects from real trends - the accounts themselves warn that recharge in a high-rainfall year is not a reliable long-run baseline (p.8). Second, a rising percentage is not a solved problem: 45.5% treated means more than half was not.\n\nPractical action: find one figure from the accounts that relates to your county's water utility, and note whether it measures 2021, 2022 or 2023. Dated data beats vague claims.",
+      "source_url": "https://www.knbs.or.ke/reports/kenya-physical-water-accounts/",
+      "source_citation": "Kenya Physical Water Accounts 2021-2023 (KNBS), PDF p.13, Executive Summary; PDF p.8, Glossary",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Rainfed water vs managed water",
+          "body": "The accounts split two very different things. Rainfed agriculture uses soil moisture straight from the rains; managed abstraction - the water utilities, industries and irrigators pump - requires permission under the Water Act 2016 (KNBS 2021-2023, p.8, Glossary). Reading a national total without asking which side it belongs to is how statistics get misquoted."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Progress with a gap",
+          "stat": "45.5%",
+          "stat_label": "Share of Kenya's wastewater that was treated in 2023, up from 33.3% in 2021",
+          "body": "Wastewater treatment improved strongly across the accounts period, yet 185.4 million cubic metres of untreated effluent still entered the environment in 2023. Progress percentages describe direction - they do not mean the problem is closed. Campus analysts should report both the trend and the remaining gap.",
+          "source": "KNBS Water Accounts 2021-2023, PDF p.13, Executive Summary"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Kenya's recorded total water supply almost doubled between 2022 and 2023 - from about 296,590.8 to 579,812.2 million cubic metres. What best explains the jump?",
+          "reveal": "Almost the entire increase came from the 2023 El Nino event: rainfed agricultural water use rose from 247,016.7 to 529,108.8 million cubic metres (KNBS 2021-2023, p.13). The managed water economy, which excludes rainfed farming, grew only from 48.3 to 50.7 billion cubic metres.",
+          "explanation": "Headline totals can move for seasonal or climatic reasons rather than policy shifts. The accounts also caution that recharge measured in a high-rainfall year must not be treated as a reliable long-run baseline (p.8, Glossary). Always ask what a number includes before interpreting it."
+        },
+        {
+          "type": "quiz",
+          "title": "Quick check on the accounts",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Why must 2023's near-doubling of national water supply NOT be read as a lasting trend?",
+              "explanation": "Strip out rainfed farming and growth was modest, from 48.3 to 50.7 billion cubic metres; recharge in a wet year is not a reliable baseline (pp.8, 13).",
+              "options": [
+                { "label": "Because it was almost entirely El Nino rainfed agriculture - and the accounts warn against using a wet year's recharge as a baseline.", "is_correct": true },
+                { "label": "Because statistics are usually wrong.", "is_correct": false },
+                { "label": "Because 2023 data was incomplete.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "The compliance gap in abstraction widened from 16 to 18.2 billion cubic metres between 2021 and 2023. Which sector contributed disproportionately?",
+              "explanation": "The accounts single out irrigated agriculture among sectors abstracting directly (p.13).",
+              "options": [
+                { "label": "Irrigated agriculture.", "is_correct": true },
+                { "label": "Households.", "is_correct": false },
+                { "label": "Hydropower.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which habit best serves honest use of these national figures?",
+              "explanation": "Dated, sourced figures let readers judge context for themselves - the core of EcoLearn's honesty rule.",
+              "options": [
+                { "label": "Quoting the figure together with its year and source.", "is_correct": true },
+                { "label": "Rounding numbers until they look dramatic.", "is_correct": false },
+                { "label": "Using only the highest figure available.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Treatment rose to 45.5%, so Kenya's wastewater problem is solved.",
+          "correction": "Myth. The same accounts record 185.4 million cubic metres of untreated effluent discharged in 2023 (KNBS 2021-2023, p.13). A rising percentage shows progress; it does not close the gap. Report trends alongside what remains."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Which national water figure surprised you most, and how would you check whether it reflects a one-off year (like 2023's rains) or a lasting trend before quoting it in a report?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Excluding rainfed agriculture, how did Kenya's managed water economy change from 2021 to 2023?",
+          "explanation": "The headline doubling was driven by El Nino rainfed water use; the managed economy grew gently from 48.3 to 50.7 billion cubic metres (KNBS 2021-2023, p.13).",
+          "options": [
+            { "label": "It grew modestly from 48.3 to 50.7 billion cubic metres.", "is_correct": true },
+            { "label": "It almost doubled, like the headline total.", "is_correct": false },
+            { "label": "It fell by more than half.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "What do the accounts report about the gap between actual and permitted abstraction?",
+          "explanation": "It widened from 16 billion cubic metres (2021) to 18.2 billion (2023), with irrigated agriculture contributing disproportionately (p.13).",
+          "options": [
+            { "label": "It widened from 16 billion cubic metres (2021) to 18.2 billion (2023).", "is_correct": true },
+            { "label": "It disappeared in 2022.", "is_correct": false },
+            { "label": "It concerns households only.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which 2023 wastewater statement matches the accounts?",
+          "explanation": "Treatment reached 45.5%, yet 185.4 million cubic metres of untreated effluent was still discharged (p.13). Progress shows direction, not completion.",
+          "options": [
+            { "label": "Treatment reached 45.5%, yet 185.4 million cubic metres of untreated effluent was discharged.", "is_correct": true },
+            { "label": "All effluent was treated.", "is_correct": false },
+            { "label": "Treatment fell below 30%.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "45.5% wastewater treatment means Kenya has no untreated discharge problem.",
+        "verdict": "myth",
+        "correction": "The accounts show 185.4 million cubic metres of untreated effluent was still discharged in 2023 (KNBS 2021-2023, p.13). A rising treatment percentage is progress, not a solution - always report the remaining gap alongside it."
+      },
+      "reflection_prompt": "Which national water figure surprised you most, and how would you check whether it reflects a one-off year (like 2023's rains) or a lasting trend before quoting it in a report?"
+    },
+    "sw": {
+      "title": "Akaunti za Maji za Kenya: Kusoma Namba za Kitaifa",
+      "learning_objective": "Kutafsiri takwimu kuu kutoka kwa akaunti za kwanza za maji za Kenya na kueleza unachokisema na usichokisema.",
+      "body_markdown": "Ofisi ya Takwimu ya Kenya (KNBS) imetoa kitu kipya: akaunti za kwanza za maji za nchi (Physical Water Accounts), zinazofunika miaka 2021 hadi 2023 (KNBS Water Accounts 2021-2023, p.13). Kwa mara ya kwanza, wanafunzi wanaweza kusoma namba rasmi: nani anatoa maji, maji yanaenda wapi, na nini kinarejea mitoni.\n\nAnza na ukubwa. Jumla ya usambazaji wa maji iliyorekodiwa ilikuwa mita za ujazo milioni 304,495.2 mwaka 2021, milioni 296,590.8 mwaka 2022, kisha ikaruka hadi milioni 579,812.2 mwaka 2023. Kabla ya kuogopa au kushangilia: karibia rufaa yote ilitokana na mvua za El Nino zilizoongeza maji ya kilimo cha mvua kutoka milioni 247,016.7 hadi 529,108.8. Ukitenga kilimo cha mvua, uchumi wa maji uliosimamiwa ulikua taratibu kutoka bilioni 48.3 hadi 50.7 za mita za ujazo (p.13).\n\nSasa namba zinazogusa. Tofauti kati ya utoaji halisi na utoaji ulioruhusiwa ilipana kutoka bilioni 16 za mita za ujazo mwaka 2021 hadi bilioni 18.2 mwaka 2023, huku kilimo cha umwagiliaji kikichangia kwa kiasi kikubwa zaidi (p.13). Na ingawa matibabu ya maji taka yaliboreshwa kutoka asilimia 33.3 hadi 45.5, mita za ujazo milioni 185.4 ya maji taka yaliyotolewa bila kutibiwa yaliendelea kuingia mazingirani mwaka 2023 (p.13).\n\nMasomo mawili kwa mchambuzi chuoani. Kwanza, tambua madhara ya mwaka mmoja toka kwa mienendo ya kweli - akaunti zenyewe zinaonya kuwa maji yanayoingiza miferejini katika mwaka wa mvua nyingi si msingi mwaminifu wa muda mrefu (p.8). Pili, asilimia inayopanda si tatizo lililofumbwa: asilimia 45.5 inamaanisha zaidi ya nusu haijatibiwa.\n\nJukumu la vitendo: tafuta takwimu moja ya akaunti zinazohusu kampuni ya maji ya kaunti yako, na andika kama inapima 2021, 2022 au 2023. Takwimu zenye tarehe ni bora kuliko madai ya kavu.",
+      "source_url": "https://www.knbs.or.ke/reports/kenya-physical-water-accounts/",
+      "source_citation": "Kenya Physical Water Accounts 2021-2023 (KNBS), PDF p.13, Executive Summary; PDF p.8, Glossary",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Maji ya mvua dhidi ya maji yaliyosimamiwa",
+          "body": "Akaunti zinatenganisha mambo mawili tofauti kabisa. Kilimo cha mvua kinatumia unyevu wa udongo wakati wa mvua; utoaji uliosimamiwa (managed abstraction) - maji ya kampuni za maji, viwanda na wamwagiliaji - unahitaji kibali chini ya Water Act 2016 (KNBS 2021-2023, p.8, Glossary). Kusoma jumla ya kitaifa bila kuuliza upande wake ni njia ya kupotosha takwimu."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Maendeleo yenye pengo",
+          "stat": "45.5%",
+          "stat_label": "Asilimia ya maji taka ya Kenya iliyotibiwa mwaka 2023, ikipanda kutoka asilimia 33.3 mwaka 2021",
+          "body": "Matibabu ya maji taka yaliboreshwa kwa nguvu katika kipindi cha akaunti, hata hivyo mita za ujazo milioni 185.4 ya maji taka yaliyotolewa bila kutibiwa yaliingia mazingirani mwaka 2023. Asilimia ya maendeleo inaelezea mwelekeo - haimaanishi tatizo limefumbwa. Mchambuzi chuoani anapaswa kuripoti mwelekeo pamoja na pengo lililobaki.",
+          "source": "KNBS Water Accounts 2021-2023, PDF p.13, Executive Summary"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Usambazaji wa maji nchini uli karibia kuongezeka mara mbili kati ya 2022 na 2023 - kutoka mita za ujazo milioni 296,590.8 hadi 579,812.2. Nini kinasababisha rufaa hii?",
+          "reveal": "Karibia ongezeko lote lilitokana na El Nino ya 2023: matumizi ya maji ya kilimo cha mvua yaliongezeka kutoka mita za ujazo milioni 247,016.7 hadi 529,108.8 (KNBS 2021-2023, p.13). Uchumi wa maji uliosimamiwa - bila kilimo cha mvua - ulikua kidogo kutoka bilioni 48.3 hadi 50.7.",
+          "explanation": "Jumla za vichwa vya habari zinaweza kusonga kwa sababu za msimu au hali ya hewa, si za sera. Akaunti pia zinaonya kuwa maji yanayoingiza miferejini katika mwaka wa mvua nyingi si msingi wa kuaminika wa muda mrefu (p.8, Glossary). Uliza kwanza namba inajumuisha nini kabla ya kuifasiri."
+        },
+        {
+          "type": "quiz",
+          "title": "Kaguo la haraka la akaunti",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Kwa nini kuongezeka karibia mara mbili kwa usambazaji wa maji mwaka 2023 HAkupaswi kusomwa kama mwenendo wa kudumu?",
+              "explanation": "Ukitenga kilimo cha mvua, ukuaji ulikuwa mdogo - kutoka bilioni 48.3 hadi 50.7 za mita za ujazo; maji ya mwaka wa mvua nyingi si msingi mwaminifu (pp.8, 13).",
+              "options": [
+                { "label": "Kwa sababu lilikuwa karibia yote ya El Nino katika kilimo cha mvua - na akaunti zinaonya kutotumia maji ya mwaka wa mvua kama msingi wa kudumu.", "is_correct": true },
+                { "label": "Kwa sababu takwimu kwa kawaida ni batili.", "is_correct": false },
+                { "label": "Kwa sababu takwimu za 2023 hazikukamilika.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Tofauti ya utoaji halisi na ulioruhusiwa ilipana kutoka bilioni 16 hadi 18.2 za mita za ujazo kati ya 2021 na 2023. Sekta gani ilichangia kwa kiasi kikubwa zaidi?",
+              "explanation": "Akaunti zinataja kilimo cha umwagiliaji miongoni mwa sekta zinazotoa maji moja kwa moja (p.13).",
+              "options": [
+                { "label": "Kilimo cha umwagiliaji.", "is_correct": true },
+                { "label": "Kaya.", "is_correct": false },
+                { "label": "Umeme wa maji (hydropower).", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Tabia gni inahudumia zaidi matumizi ya uaminifu ya takwimu hizi za kitaifa?",
+              "explanation": "Takwimu zenye tarehe na chanzo huruhusu msomaji kuamua muktadha mwenyewe - kiini cha kanira ya uaminifu ya EcoLearn.",
+              "options": [
+                { "label": "Kunukuu takwimu pamoja na mwaka wake na chanzo chake.", "is_correct": true },
+                { "label": "Kuviringisha namba hadi zionekane za kutisha.", "is_correct": false },
+                { "label": "Kutumia takwimu ya juu zaidi iliyopo tu.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Matibabu yamepanda hadi asilimia 45.5, hivyo tatizo la maji taka nchini limefumbwa.",
+          "correction": "Si kweli. Akaunti hizo hivyo hivyo zinarekodi mita za ujazo milioni 185.4 ya maji taka yaliyotolewa bila kutibiwa mwaka 2023 (KNBS 2021-2023, p.13). Asilimia inayopanda inaonyesha maendeleo; haifumbi pengo. Ripoti mwelekeo pamoja na kilichobaki."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Takwimu gani ya maji ya kitaifa ilikushangaza zaidi, na ungeithibitishaje kama inaonyesha mwaka wa kipekee (kama mvua za 2023) au mwenendo wa kudumu kabla ya kuinukuu kwenye ripoti?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Bila kilimo cha mvua, uchumi wa maji uliosimamiwa ulibadilikaje kati ya 2021 na 2023?",
+          "explanation": "Kuongezeka mara mbili kwenye jumla kuu kiliongezeshwa na maji ya kilimo cha mvua ya El Nino; uchumi uliosimamiwa ulikua taratibu kutoka bilioni 48.3 hadi 50.7 (KNBS 2021-2023, p.13).",
+          "options": [
+            { "label": "Ulikua taratibu, kutoka bilioni 48.3 hadi 50.7 za mita za ujazo.", "is_correct": true },
+            { "label": "Uliongezeka karibia mara mbili kama jumla kuu.", "is_correct": false },
+            { "label": "Ulipungua kwa zaidi ya nusu.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Akaunti zinasema nini kuhusu tofauti kati ya utoaji halisi na ulioruhusiwa?",
+          "explanation": "Ilipana kutoka bilioni 16 (2021) hadi 18.2 (2023) za mita za ujazo, huku kilimo cha umwagiliaji kikichangia kwa kiasi kikubwa zaidi (p.13).",
+          "options": [
+            { "label": "Ilipana kutoka bilioni 16 za mita za ujazo (2021) hadi bilioni 18.2 (2023).", "is_correct": true },
+            { "label": "Ilipotea kabisa mwaka 2022.", "is_correct": false },
+            { "label": "Ilhusu kaya pekee.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Taarifa gani ya maji taka ya 2023 inaoana na akaunti?",
+          "explanation": "Matibabu yalifikia asilimia 45.5, hata hivyo mita za ujazo milioni 185.4 ya maji taka bado yalitolewa bila kutibiwa (p.13). Maendeleo yanaonyesha mwelekeo, si kukamilika.",
+          "options": [
+            { "label": "Matibabu yalifikia asilimia 45.5, hata hivyo mita za ujazo milioni 185.4 ya maji taka yalitolewa bila kutibiwa.", "is_correct": true },
+            { "label": "Maji taka yote yalitibiwa.", "is_correct": false },
+            { "label": "Matibabu yalishuka chini ya asilimia 30.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Matibabu ya asilimia 45.5 ya maji taka yana maana Kenya haina tena tatizo la kutotibu maji taka.",
+        "verdict": "myth",
+        "correction": "Akaunti zinaonyesha mita za ujazo milioni 185.4 ya maji taka yaliyotolewa bila kutibiwa mwaka 2023 (KNBS 2021-2023, p.13). Asilimia inayopanda ni maendeleo, si suluhisho - ripoti kila wakati pengo lililobaki pamoja nayo."
+      },
+      "reflection_prompt": "Takwimu gani ya maji ya kitaifa ilikushangaza zaidi, na ungeithibitishaje kama inaonyesha mwaka wa kipekee (kama mvua za 2023) au mwenendo wa kudumu kabla ya kuinukuu kwenye ripoti?"
+    }
+  }
+}

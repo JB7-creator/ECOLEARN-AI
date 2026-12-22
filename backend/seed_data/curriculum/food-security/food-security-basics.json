@@ -1,0 +1,245 @@
+{
+  "lesson_slug": "food-security-basics",
+  "topic_slug": "food-security",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 2", "SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Food Security Basics: Four Questions Every Country Must Answer",
+      "learning_objective": "Explain food security using its four pillars and connect them to evidence on hunger and waste.",
+      "body_markdown": "Here is a puzzle to open with. In 2022, one fifth of the food available to consumers — 19% — was simply wasted, totalling 1.05 billion tonnes (UNEP 2024, p.1). In the same year, 783 million people faced hunger and about a third of humanity was food insecure (UNEP 2024, p.1).\n\nWaste and hunger at the same time? That happens because food security is not one problem but four:\n\n- **Availability** — is enough food produced and supplied?\n- **Access** — can every household afford it and physically reach it?\n- **Utilisation** — does the food actually deliver nutrition and safety?\n- **Stability** — do all three hold through droughts, price spikes and disruptions?\n\nA country can pass one pillar and fail another. Food can be abundant in markets while families cannot afford it — an access failure. It can reach a household but be lost to poor storage — a utilisation issue. Waste itself weakens several pillars at once: FAO estimates 13% of food is lost in the supply chain before retail, and wasted food produces 8-10% of the world's greenhouse gas emissions, which drive the climate pressures that destabilise farming (UNEP 2024, p.1).\n\nOn your campus, the pillars are visible at lunchtime: what the kitchen serves (availability), what students can pay for (access), what gets eaten versus what lands in the bin (utilisation), and whether supplies hold steady across the term (stability).\n\nUnderstanding the four pillars turns vague worry about hunger into specific, answerable questions — which is exactly what the next two lessons will do.",
+      "source_url": "https://wedocs.unep.org/server/api/core/bitstreams/5a45a93c-93b9-4606-a9db-ed69d7158931/content",
+      "source_citation": "UNEP 2024: PDF p.1 (Key Messages)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Waste and hunger coexist",
+          "stat": "783 million",
+          "stat_label": "people faced hunger in 2022 while the world wasted 1.05 billion tonnes of food",
+          "body": "One fifth (19%) of food available to consumers was wasted, and wasted food produces 8-10% of the world's greenhouse gas emissions (UNEP 2024, p.1).",
+          "source": "UNEP 2024, p.1"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "The four pillars of food security",
+          "body": "Availability asks whether enough food exists. Access asks whether people can obtain it. Utilisation asks whether it nourishes safely. Stability asks whether all of this holds over time. Use them as four separate questions whenever you analyse a food problem — from a drought to a price rise to a campus canteen."
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "True or false: if the world simply produced more food, hunger would end.",
+          "reveal": "False — the world already wastes 1.05 billion tonnes of food a year while 783 million people face hunger.",
+          "explanation": "The problem spans all four pillars, not production alone. Wasted food shows that abundance can coexist with hunger when access, utilisation or stability fail (UNEP 2024, p.1)."
+        },
+        {
+          "type": "quiz",
+          "title": "Practice: the four pillars",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Which of these is NOT one of the four standard pillars of food security?",
+              "explanation": "The four pillars are availability, access, utilisation and stability; 'luxury' belongs to none of them.",
+              "options": [
+                { "label": "Luxury", "is_correct": true },
+                { "label": "Availability", "is_correct": false },
+                { "label": "Utilisation", "is_correct": false },
+                { "label": "Stability", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "In 2022, how many people faced hunger while the world wasted 1.05 billion tonnes of food?",
+              "explanation": "783 million people faced hunger; 631 million tonnes is the household share of food waste and 79 kg is the average waste per person (UNEP 2024, p.1).",
+              "options": [
+                { "label": "783 million", "is_correct": true },
+                { "label": "631 million", "is_correct": false },
+                { "label": "1.05 million", "is_correct": false },
+                { "label": "79 million", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Food loss and waste generates roughly what share of global greenhouse gas emissions?",
+              "explanation": "8-10% of worldwide greenhouse gas emissions trace back to wasted food (UNEP 2024, p.1).",
+              "options": [
+                { "label": "8-10%", "is_correct": true },
+                { "label": "About 50%", "is_correct": false },
+                { "label": "Exactly 19%", "is_correct": false },
+                { "label": "Under 1%", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "If a country produces plenty of food, its people are food secure.",
+          "correction": "Production is only the availability pillar. Families can still fail on access (affording food), utilisation (nutrition and safety) or stability (shocks like drought). Waste amid hunger — 1.05 billion tonnes wasted while 783 million people went hungry — shows abundance alone is not enough (UNEP 2024, p.1)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Think about the last week on campus. Give one concrete example for two different pillars: one where food was available but hard to access, and one where food was available and accessible but still went to waste."
+        },
+        {
+          "type": "mission_link",
+          "title": "Food Systems Mission",
+          "description": "Map your campus food system against the four pillars: ask five classmates about affordability, note what the canteen serves, and record what gets thrown away — then bring your findings to the education challenge.",
+          "challenge_domain": "education"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Which option is NOT one of the four standard pillars of food security?",
+          "explanation": "The four pillars are availability, access, utilisation and stability (conceptual framing used in this lesson).",
+          "options": [
+            { "label": "Access", "is_correct": false },
+            { "label": "Stability", "is_correct": false },
+            { "label": "Luxury", "is_correct": true },
+            { "label": "Utilisation", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "In 2022, how many people faced hunger even as the world wasted 1.05 billion tonnes of food?",
+          "explanation": "The UNEP key messages state 783 million people faced hunger and a third of humanity was food insecure (UNEP 2024, p.1).",
+          "options": [
+            { "label": "783 million", "is_correct": true },
+            { "label": "290 million", "is_correct": false },
+            { "label": "631 million", "is_correct": false },
+            { "label": "79 million", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "What share of global greenhouse gas emissions is generated by food loss and waste?",
+          "explanation": "8-10% — almost five times the aviation sector's total emissions (UNEP 2024, p.1).",
+          "options": [
+            { "label": "8-10%", "is_correct": true },
+            { "label": "50%", "is_correct": false },
+            { "label": "19%", "is_correct": false },
+            { "label": "13%", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "If a country produces plenty of food, its people are food secure.",
+        "verdict": "myth",
+        "correction": "Production is only the availability pillar. Families can still fail on access (affording food), utilisation (nutrition and safety) or stability (shocks like drought). Waste amid hunger — 1.05 billion tonnes wasted while 783 million people went hungry — shows abundance alone is not enough (UNEP 2024, p.1)."
+      },
+      "reflection_prompt": "Think about the last week on campus. Give one concrete example for two different pillars: one where food was available but hard to access, and one where food was available and accessible but still went to waste."
+    },
+    "sw": {
+      "title": "Misingi ya Usalama wa Chakula: Maswali Manne ya Kila Nchi",
+      "learning_objective": "Kueleza usalama wa chakula (food security) kwa kutumia nguzo zake nne na kuziunganisha na ushahidi wa njaa na taka za chakula.",
+      "body_markdown": "Anza na fumbo hili. Mwaka 2022, sehemu moja kati ya tano ya chakula kilichopatikana kwa watumiaji — asilimia 19 — ilitupwa kama taka, kwa jumla tani bilioni 1.05 (UNEP 2024, uk. 1). Katika mwaka huo huo, watu milioni 783 walikabiliwa na njaa na takriban thuluthi moja ya binadamu hawakuwa na usalama wa chakula (food security) (UNEP 2024, uk. 1).\n\nTaka na njaa kwa wakati mmoja? Hutokea kwa sababu usalama wa chakula si tatimo moja bali manne:\n\n- **Upatikanaji (availability)** — je, chakula cha kutosha kinazalishwa na kusambazwa?\n- **Ufikiaji (access)** — je, kila kaya inaweza kulipa na kufika mahali chakula kilipo?\n- **Matumizi (utilisation)** — je, chakula hicho kinapa lishe na usalama wa kweli?\n- **Uthabiti (stability)** — je, haya yote yanadumu wakati wa ukame, kupanda kwa bei na misukosuko?\n\nNchi inaweza kupita nguzo moja na kushindwa nyingine. Chakula kinaweza kuwa chini masoko wakati familia haziwezi kulipa — hilo ni kushindwa kwa ufikiaji. Kinaweza kufika nyumbani lakini kuharibika kwa hifadhi mbaya — hilo ni jambo la matumizi. Taka zenyewe zinadhoofisha nguzo kadhaa kwa pamoja: inakadiriwa na FAO kuwa asilimia 13 ya chakula inapotea katika mnyororo wa usambazaji kabla ya rejareja, na upotevu na taka za chakula (food loss and waste) zinazalisha asilimia 8-10 ya gesi za joto (greenhouse gases) za duniani, gesi zinazochochea misukosuko ya hali ya hewa inayosumbua kilimo (UNEP 2024, uk. 1).\n\nKwenye chuo chako, nguzo hizi zinaonekana wakati wa chakula cha mchana: kinachopikwa jikonini (upatikanaji), kinacholipika na wanafunzi (ufikiaji), kinacholiwa dhidi ya kinachotupwa (matumizi), na ukaidi wa usambazaji katika muda wa muhula (uthabiti).\n\nKuelewa nguzo nne kunageuza wasiwasi mpana wa njaa kuwa maswali yanayoweza kujibiwa — na ndiyo kazi ya masomo mawili yajayo.",
+      "source_url": "https://wedocs.unep.org/server/api/core/bitstreams/5a45a93c-93b9-4606-a9db-ed69d7158931/content",
+      "source_citation": "UNEP 2024: PDF uk. 1 (Key Messages)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Taka na njaa vinaishi pamoja",
+          "stat": "Milioni 783",
+          "stat_label": "ya watu walikabiliwa na njaa mwaka 2022 wakati dunia ilituwa tani bilioni 1.05 za chakula",
+          "body": "Sehemu moja kati ya tano (asilimia 19) ya chakula kilichopatikana kwa watumiaji ilitupwa, na upotevu na taka za chakula zinazalisha asilimia 8-10 ya gesi za joto za duniani (UNEP 2024, uk. 1).",
+          "source": "UNEP 2024, uk. 1"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Nguzo nne za usalama wa chakula",
+          "body": "Upatikanaji unauliza iwapo chakula cha kutosha kipo. Ufikiaji unauliza iwapo watu wanaweza kuukipata. Matumizi yanauliza iwapo unalisha na kulinda afya. Uthabiti unauliza iwapo haya yote yanadumu kwa muda. Uzitumie kama maswali manne tofauti kila unapochambua tatizo la chakula — kutoka ukame hadi kupanda kwa bei hadi kantini ya chuo."
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Kweli au uwongo: dunia ingeanza kuzalisha chakula zaidi tu, njaa ingeisha.",
+          "reveal": "Uwongo — dunia tayari inatuwa tani bilioni 1.05 za chakula kwa mwaka wakati watu milioni 783 wanakabiliwa na njaa.",
+          "explanation": "Tatizo linagusa nguzo zote nne, si uzalishaji pekee. Taka za chakula zinaonyesha kuwa wingi na njaa vinaweza kuishi pamoja ambapo ufikiaji, matumizi au uthabiti vinashindikana (UNEP 2024, uk. 1)."
+        },
+        {
+          "type": "quiz",
+          "title": "Zoezi: nguzo nne",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Ni ipi kati ya hizi siyo moja ya nguzo nne za kawaida za usalama wa chakula?",
+              "explanation": "Nguzo nne ni upatikanaji, ufikiaji, matumizi na uthabiti; 'anasa' siyo moja wao.",
+              "options": [
+                { "label": "Anasa (luxury)", "is_correct": true },
+                { "label": "Upatikanaji", "is_correct": false },
+                { "label": "Matumizi", "is_correct": false },
+                { "label": "Uthabiti", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Mwaka 2022, watu wangapi walikabiliwa na njaa wakati dunia ilituwa tani bilioni 1.05 za chakula?",
+              "explanation": "Watu milioni 783 walikabiliwa na njaa; tani milioni 631 ni sehemu ya kaya katika taka za chakula, na kilo 79 ni wastani wa taka kwa kila mtu (UNEP 2024, uk. 1).",
+              "options": [
+                { "label": "Milioni 783", "is_correct": true },
+                { "label": "Milioni 631", "is_correct": false },
+                { "label": "Milioni 1.05", "is_correct": false },
+                { "label": "Milioni 79", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Upotevu na taka za chakula zinazalisha takriban asilimia ngapi ya gesi za joto za duniani?",
+              "explanation": "Asilimia 8-10 ya gesi za joto za duniani zinatoka kwa upotevu na taka za chakula (UNEP 2024, uk. 1).",
+              "options": [
+                { "label": "Asilimia 8-10", "is_correct": true },
+                { "label": "Takriban asilimia 50", "is_correct": false },
+                { "label": "Asilimia 19 kamili", "is_correct": false },
+                { "label": "Chini ya asilimia 1", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Ikiwa nchi inazalisha chakula kingi, watu wake wako katika usalama wa chakula.",
+          "correction": "Uzalishaji ni nguzo ya upatikanaji pekee. Familia zinaweza bado kushindwa kwenye ufikiaji (kulipa chakula), matumizi (lishe na usalama) au uthabiti (misukosuko kama ukame). Taka katikati ya njaa — tani bilioni 1.05 zilitupwa wakati watu milioni 783 waliona njaa — inaonyesha kuwa wingi pekee hutosi (UNEP 2024, uk. 1)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kumbuka wiki iliyopita chuo kikuu. Toa mfano mmoja halisi kwa nguzo mbili tofauti: moja ambapo chakula kilipatikana ila kufikia kulikuwa ngumu, na nyingine ambapo chakula kilipatikana na kufikika ila bado kilituwa."
+        },
+        {
+          "type": "mission_link",
+          "title": "Missioni ya Mifumo ya Chakula",
+          "description": "Ramani mfumo wa chakula wa chuo chako kulingana na nguzo nne: uliza wanafunzi watano kuhusu uwezo wa kulipa, rekodi kinachotolewa kantini, na kumbuka kinachotupwa — kisha peleke matokeo yako kwenye changamoto ya elimu.",
+          "challenge_domain": "education"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Ni chaguo gani siyo moja ya nguzo nne za kawaida za usalama wa chakula?",
+          "explanation": "Nguzo nne ni upatikanaji, ufikiaji, matumizi na uthabiti (mwelekeo wa kielelezo unaotumika katika somo hili).",
+          "options": [
+            { "label": "Ufikiaji", "is_correct": false },
+            { "label": "Uthabiti", "is_correct": false },
+            { "label": "Anasa (luxury)", "is_correct": true },
+            { "label": "Matumizi", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Mwaka 2022, watu wangapi walikabiliwa na njaa hata wakati dunia ilituwa tani bilioni 1.05 za chakula?",
+          "explanation": "Ujumbe muhimu wa UNEP unataja kuwa watu milioni 783 walikabiliwa na njaa na thuluthi moja ya binadamu hawakuwa na usalama wa chakula (UNEP 2024, uk. 1).",
+          "options": [
+            { "label": "Milioni 783", "is_correct": true },
+            { "label": "Milioni 290", "is_correct": false },
+            { "label": "Milioni 631", "is_correct": false },
+            { "label": "Milioni 79", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Upotevu na taka za chakula zinazalisha asilimia ngapi ya gesi za joto za duniani?",
+          "explanation": "Asilimia 8-10 — karibu mara tano ya jumla ya uzalishaji wa sekta ya ndege (UNEP 2024, uk. 1).",
+          "options": [
+            { "label": "Asilimia 8-10", "is_correct": true },
+            { "label": "Asilimia 50", "is_correct": false },
+            { "label": "Asilimia 19", "is_correct": false },
+            { "label": "Asilimia 13", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Ikiwa nchi inazalisha chakula kingi, watu wake wako katika usalama wa chakula.",
+        "verdict": "myth",
+        "correction": "Uzalishaji ni nguzo ya upatikanaji pekee. Familia zinaweza bado kushindwa kwenye ufikiaji (kulipa chakula), matumizi (lishe na usalama) au uthabiti (misukosuko kama ukame). Taka katikati ya njaa — tani bilioni 1.05 zilitupwa wakati watu milioni 783 waliona njaa — inaonyesha kuwa wingi pekee hutosi (UNEP 2024, uk. 1)."
+      },
+      "reflection_prompt": "Kumbuka wiki iliyopita chuo kikuu. Toa mfano mmoja halisi kwa nguzo mbili tofauti: moja ambapo chakula kilipatikana ila kufikia kulikuwa ngumu, na nyingine ambapo chakula kilipatikana na kufikika ila bado kilituwa."
+    }
+  }
+}

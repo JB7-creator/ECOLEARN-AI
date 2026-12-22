@@ -1,0 +1,225 @@
+{
+  "lesson_slug": "what-climate-change-is",
+  "topic_slug": "climate-change",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 13"],
+  "translations": {
+    "en": {
+      "title": "What Climate Change Is",
+      "learning_objective": "Explain how the greenhouse effect warms the planet and state how much Earth has already warmed, using IPCC evidence.",
+      "body_markdown": "Park a car in the Kenyan sun and close its windows. Within minutes the inside is hotter than the air outside. Sunlight passes through the glass, but heat struggles to escape. That trapped heat is a simple picture of the greenhouse effect.\n\nEarth works in a similar way. Gases such as carbon dioxide and methane let sunlight reach the surface, then absorb part of the heat the surface sends back towards space. This natural effect keeps the planet warm enough for life. The problem is the extra, human-made part: burning coal, oil and gas, and clearing forests, adds more of these gases to the air.\n\nThe evidence is clear. The IPCC states that human activities have unequivocally caused global warming, and that global surface temperature averaged about 1.1°C above the 1850–1900 level during 2011–2020 (IPCC AR6 SYR, p.8). Land has warmed more than the ocean: about 1.59°C over land against 0.88°C over the ocean (IPCC AR6 SYR, p.8). Natural sinks help: land and ocean absorb about 56% of the CO2 we release each year (IPCC AR6 SYR, p.8) — yet the rest accumulates.\n\nFor example, a hostel at a Kenyan university college far from the coast stands on warming land, not a warming ocean, so inland campuses can expect sharper temperature shifts than the ocean figure alone suggests.\n\nPractical action: list three things in your daily campus routine that burn fossil fuels, then choose one to change this week.",
+      "source_url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "source_citation": "IPCC AR6 SYR, p.8, section 2.1.1 (Observed Warming and its Causes) — headline warming figure",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "The greenhouse effect in four steps",
+          "body": "First, sunlight reaches Earth's surface and warms it. Second, the warm surface sends heat back towards space. Third, gases such as carbon dioxide and methane absorb part of that outgoing heat and re-emit it in all directions, including downwards. Fourth, more greenhouse gases mean more trapped heat, so the surface warms further. The natural greenhouse effect keeps Earth liveable; the problem is its rapid, human-driven strengthening."
+        },
+        {
+          "type": "visual_card",
+          "heading": "How much has Earth warmed?",
+          "stat": "1.1°C",
+          "stat_label": "average global surface temperature above 1850–1900, during 2011–2020",
+          "body": "The IPCC concludes that human activities have unequivocally caused global warming, with global surface temperature reaching about 1.1°C above the 1850–1900 average in 2011–2020.",
+          "source": "IPCC AR6 SYR p.8"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Land and ocean warm at different rates. Which one has warmed more since 1850–1900?",
+          "reveal": "Land: about 1.59°C over land versus about 0.88°C over the ocean.",
+          "explanation": "Ocean water absorbs heat and mixes it to depth, while land surfaces respond faster, so inland regions warm more than the ocean average. The IPCC reports these land and ocean figures for today's warming level (IPCC AR6 SYR, p.8)."
+        },
+        {
+          "type": "quiz",
+          "title": "Check your climate basics",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "What does the IPCC conclude about the cause of the observed warming?",
+              "explanation": "The IPCC states that human activities have unequivocally caused global warming (p.8). Solar cycles and volcanoes alone cannot account for it, and short-term weather swings are noise, not a trend.",
+              "options": [
+                {"label": "Human activities, mainly greenhouse-gas emissions", "is_correct": true},
+                {"label": "Natural solar cycles alone", "is_correct": false},
+                {"label": "Volcanic eruptions alone", "is_correct": false},
+                {"label": "Random weather variation with no cause", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "During 2011–2020, global surface temperature was about how far above the 1850–1900 average?",
+              "explanation": "The reported value is 1.1°C (p.8). Both 0.1°C and 3°C sit far outside the observed figure for that decade.",
+              "options": [
+                {"label": "About 1.1°C", "is_correct": true},
+                {"label": "About 0.1°C", "is_correct": false},
+                {"label": "About 3°C", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Roughly what share of human CO2 emissions do land and ocean sinks absorb each year?",
+              "explanation": "The IPCC reports a near-constant proportion of about 56% per year (p.8). Sinks absorb a lot, but not everything — and certainly not nothing.",
+              "options": [
+                {"label": "About 56%", "is_correct": true},
+                {"label": "About 5%", "is_correct": false},
+                {"label": "All of it", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Climate has always changed naturally, so today's warming must also be natural.",
+          "correction": "Past climates did change naturally, but the IPCC concludes that today's warming is caused by human activities, principally greenhouse-gas emissions (p.8). Calling it natural contradicts the physical evidence the report assesses."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Where does your daily routine depend on burning fossil fuels — transport, electricity, cooking? Which one could you change first?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Which statement best describes the greenhouse effect?",
+          "explanation": "Greenhouse gases let sunlight in but slow the heat leaving the surface, warming the lower atmosphere (IPCC AR6 SYR, p.8). The ozone hole is a separate problem about ultraviolet light, carbon dioxide does not poison plants, and the effect is not simply direct heat from engines.",
+          "options": [
+            {"label": "Gases in the air trap part of the heat leaving Earth's surface, warming the planet", "is_correct": true},
+            {"label": "The hole in the ozone layer lets extra sunlight through and heats the ground", "is_correct": false},
+            {"label": "Carbon dioxide in the air poisons plants and makes them release heat", "is_correct": false},
+            {"label": "Cars and factories heat the air directly, like small heaters", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "The IPCC assessed global surface temperature for 2011–2020. It was about:",
+          "explanation": "The observed value is 1.1°C above the 1850–1900 average (IPCC AR6 SYR, p.8). 0.1°C understates the change, and 3°C belongs to projections of this century under current paths, not to observations.",
+          "options": [
+            {"label": "1.1°C above the 1850–1900 average", "is_correct": true},
+            {"label": "0.1°C above the 1850–1900 average", "is_correct": false},
+            {"label": "3°C above the 1850–1900 average", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Why do inland parts of Kenya generally face stronger warming than the global ocean average suggests?",
+          "explanation": "The IPCC reports warming of about 1.59°C over land versus 0.88°C over the ocean (p.8), so land regions experience larger warming than oceans. Distance from the equator is not the reason, and the ocean does absorb heat.",
+          "options": [
+            {"label": "Because land has warmed more than the ocean — about 1.59°C versus 0.88°C", "is_correct": true},
+            {"label": "Because inland areas receive more direct sunshine than the open ocean", "is_correct": false},
+            {"label": "Because the ocean absorbs no heat at all", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Climate change is simply a natural cycle that humans cannot influence.",
+        "verdict": "myth",
+        "correction": "The IPCC AR6 Synthesis Report concludes that human activities have unequivocally caused global warming, which reached 1.1°C above 1850–1900 in 2011–2020 (p.8). Emissions choices therefore shape how much further warming occurs."
+      },
+      "reflection_prompt": "Think about one ordinary day on your campus: which single activity releases the most greenhouse gases, and what would changing it involve?"
+    },
+    "sw": {
+      "title": "Mabadiliko ya Tabianchi ni Nini?",
+      "learning_objective": "Kueleza jinsi athari ya chumba cha joto (greenhouse effect) inavyopasha Dunia joto, na kutaja kiwango ambacho Dunia imekwisha pata, kwa kutumia tafiti za IPCC.",
+      "body_markdown": "Wacha gari likae jua la Kenya na ufunge madirisha yake. Ndani ya dakika chache, ndani ya gari huwa na joto zaidi kuliko hewa ya nje. Mwanga wa jua hupita kwenye kioo, lakini joto hushindwa kutoka kwa urahisi. Joto hilo lililojifunga ni mfano rahisi wa athari ya chumba cha joto (greenhouse effect).\n\nDunia hufanya kazi kwa mtindo unaoafanana. Gesi kama kaboni dioksidi (carbon dioxide) na metani (methane) huruhusu mwanga wa jua kufika kwenye uso wa Dunia, kisha hufyusha sehemu ya joto ambalo uso hurudisha angani. Athari hii asilia huifanya Dunia kuwa na joto linalotoshea maisha. Tatizo ni sehemu ya ziada inayotokana na binadamu: kuunguza makaa, mafuta ya petroli na gesi, na kuota misitu, huongeza gesi hizi katika angahewa.\n\nUshahidi ni wazi. IPCC inasema kwamba shughuli za binadamu zimesababisha ongezeko la joto kwa uhakika, na kwamba joto la uso wa Dunia lilikuwa wastani wa sentigredi 1.1 juu ya kiwango cha kati ya 1850 na 1900 katika kipindi cha 2011 hadi 2020 (IPCC AR6 SYR, uk.8). Nchi kavu imepasha joto zaidi kuliko bahari: takribani sentigredi 1.59 kwenye nchi kavu dhidi ya 0.88 kwenye bahari (IPCC AR6 SYR, uk.8). Visimbizi asilia husaidia: nchi kavu na bahari hufyusha takribani asilimia 56 ya kaboni dioksidi tunayoiacha kila mwaka (IPCC AR6 SYR, uk.8) — ila iliyobaki hujikusanya.\n\nKwa mfano, jengo la makazi (hostel) la chuo kikuu kilichoko bara, mbali na pwani, kiko juu ya nchi kavu inayopasha joto, si bahari; hivyo vyuo vya bara vinaweza kutarajia mabadiliko makali ya joto zaidi kuliko takwimu ya bahari pekee inavyoonyesha.\n\nKitendo cha vitendo: orodhesha mambo matatu ya kila siku chuo kwako yanayounguza mafuta ya kisukuku (fossil fuels), kisha chague kimoja utakachobadilisha wiki hii.",
+      "source_url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "source_citation": "IPCC AR6 SYR, uk.8, sehemu 2.1.1 (Observed Warming and its Causes) — takwimu kuu ya ongezeko la joto",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Athari ya chumba cha joto kwa hatua nne",
+          "body": "Kwanza, mwanga wa jua hufika kwenye uso wa Dunia na kuupasha joto. Pili, uso ulio joto hutuma joto kurudi angani. Tatu, gesi kama kaboni dioksidi na metani hufyusha sehemu ya joto hilo linalotoka na kulirudisha pande zote, hata chini. Nne, ongezeko la gesi za chumba cha joto (greenhouse gases) linamaanisha joto zaidi lililojifunga, hivyo uso wa Dunia huendelea kupasha joto. Athari hii asilia huifanya Dunia kuwa ya kuishi; tatizo ni kukua kwake kwa kasi kutokana na shughuli za binadamu."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Dunia imepasha joto kiasi gani?",
+          "stat": "1.1°C",
+          "stat_label": "wastani wa joto la uso wa Dunia juu ya kiwango cha 1850–1900, katika 2011–2020",
+          "body": "IPCC inahitimisha kwamba shughuli za binadamu zimesababisha ongezeko la joto kwa uhakika, na joto la uso wa Dunia lilifikia takribani sentigredi 1.1 juu ya wastani wa 1850–1900 katika kipindi cha 2011–2020.",
+          "source": "IPCC AR6 SYR uk.8"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Nchi kavu na bahari hupasha joto kwa kasi tofauti. Ipi imepasha joto zaidi tangu 1850–1900?",
+          "reveal": "Nchi kavu: takribani sentigredi 1.59 kwenye nchi kavu ikilinganishwa na takribani 0.88 kwenye bahari.",
+          "explanation": "Maji ya bahari hufyusha joto na kuchanganya kwa kina, ilhali uso wa nchi kavu hubadilika kwa haraka; hivyo maeneo ya bara hupasha joto zaidi kuliko wastani wa bahari. IPCC inatoa takwimu hizi za nchi kavu na bahari (IPCC AR6 SYR, uk.8)."
+        },
+        {
+          "type": "quiz",
+          "title": "Pima misingi yako ya tabianchi",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "IPCC inahitimisha nini kuhusu chanzo cha ongezeko la joto lililopimwa?",
+              "explanation": "IPCC inasema kwamba shughuli za binadamu zimesababisha ongezeko la joto kwa uhakika (uk.8). Mizunguko ya asili ya jua na volkeno peke yake haziwezi kuihueleza, na mabadiliko ya hali ya hewa ya muda mfupi ni kelele, si mwelekeo.",
+              "options": [
+                {"label": "Shughuli za binadamu, hasa kutoa gesi za chumba cha joto", "is_correct": true},
+                {"label": "Mizunguko ya asili ya jua pekee", "is_correct": false},
+                {"label": "Milipuko ya volkeno pekee", "is_correct": false},
+                {"label": "Mabadiliko ya bahati nasibu ya hali ya hewa yasiyo na sababu", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Katika kipindi cha 2011–2020, joto la uso wa Dunia lilikuwa juu ya wastani wa 1850–1900 kwa takribani:",
+              "explanation": "Takwimu iliyoripotiwa ni sentigredi 1.1 (uk.8). Sentigredi 0.1 hupunguza mabadiliko, na sentigredi 3 ni mkadirio wa karne hii katika njia za sasa, si kilichopimwa.",
+              "options": [
+                {"label": "Sentigredi 1.1", "is_correct": true},
+                {"label": "Sentigredi 0.1", "is_correct": false},
+                {"label": "Sentigredi 3", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Takribani asilimia ngapi ya kaboni dioksidi inayotokana na shughuli za binadamu hufyushwa na nchi kavu na bahari kila mwaka?",
+              "explanation": "IPCC inaripoti uwiano thabiti wa takribani asilimia 56 kwa mwaka (uk.8). Visimbizi (sinks) hufyusha kiasi kikubwa, si vyote — na si chochote kabisa.",
+              "options": [
+                {"label": "Takribani asilimia 56", "is_correct": true},
+                {"label": "Takribani asilimia 5", "is_correct": false},
+                {"label": "Yote kabisa", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Tabianchi imekuwa ikibadilika kiasili tangu zamani, hivyo ongezeko la joto la leo linaweza kuwa la asili pia.",
+          "correction": "Kweli tabianchi ya zamani ilibadilika kiasili, lakini IPCC inahitimisha kwamba ongezeko la joto la leo linasababishwa na shughuli za binadamu, hasa kutoa gesi za chumba cha joto (uk.8). Kulisema ni la asili kunakinzana na ushahidi wa kimwili unaotathminiwa na ripoti hiyo."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Maisha yako ya kila siku yanategemea wapi kuunguza mafuta ya kisukuku — usafiri, umeme, kupika? Ni hilo lipi unaweza kubadilisha kwanza?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Ni kauli ipi inaeleza vizuri zaidi athari ya chumba cha joto?",
+          "explanation": "Gesi za chumba cha joto huruhusu mwanga wa jua kuingia lakini hupunguza kasi ya joto linalotoka kwenye uso, hivyo hupasha angahewa ya chini joto (IPCC AR6 SYR, uk.8). Tundu la ozoni ni tatizo tofauti la mwanga wa urujuanimu; kaboni dioksidi hawasumbui mimea; na athari hii si joto la moja kwa moja la injini tu.",
+          "options": [
+            {"label": "Gesi katika hewa hujifunga sehemu ya joto linalotoka kwenye uso wa Dunia, hivyo hupandisha joto la Dunia", "is_correct": true},
+            {"label": "Tundu katika tabaka la ozoni huruhusu mwanga zaidi kufika na kupasha ardhi joto", "is_correct": false},
+            {"label": "Kaboni dioksidi hewani hunusirisha mimea na kuifanya itoe joto", "is_correct": false},
+            {"label": "Magari na viwanda hupasha hewa joto moja kwa moja kama tanuru ndogo", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "IPCC ilipima joto la uso wa Dunia kwa kipindi 2011–2020. Lilikuwa takribani:",
+          "explanation": "Thamani iliyopimwa ni sentigredi 1.1 juu ya wastani wa 1850–1900 (IPCC AR6 SYR, uk.8). Sentigredi 0.1 hupunguza mabadiliko, na sentigredi 3 ni mkadirio wa hatari wa karne hii, si kilichopimwa.",
+          "options": [
+            {"label": "Sentigredi 1.1 juu ya wastani wa 1850–1900", "is_correct": true},
+            {"label": "Sentigredi 0.1 juu ya wastani wa 1850–1900", "is_correct": false},
+            {"label": "Sentigredi 3 juu ya wastani wa 1850–1900", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Kwa nini maeneo ya bara ya Kenya yanakabiliwa na ongezeko la joto kali zaidi kuliko takwimu ya wastani wa bahari inavyoashiria?",
+          "explanation": "IPCC inaripoti ongezeko la joto la takribani sentigredi 1.59 kwenye nchi kavu dhidi ya 0.88 kwenye bahari (uk.8); hivyo maeneo ya bara hupata ongezeko kubwa zaidi kuliko bahari. Umbali na ikweta si sababu, na bahari hufyusha joto kweli.",
+          "options": [
+            {"label": "Kwa sababu nchi kavu imepasha joto zaidi kuliko bahari — takribani 1.59 dhidi ya 0.88", "is_correct": true},
+            {"label": "Kwa sababu maeneo ya bara hupata mwanga wa jua wa moja kwa moja zaidi kuliko bahari wazi", "is_correct": false},
+            {"label": "Kwa sababu bahari haifyushi joto kabisa", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Mabadiliko ya tabianchi ni mizunguko ya asili tu ambayo binadamu hawezi kuathiri.",
+        "verdict": "myth",
+        "correction": "Ripoti ya IPCC ya tathmini ya sita inahitimisha kwamba shughuli za binadamu zimesababisha ongezeko la joto kwa uhakika, na joto lilifikia sentigredi 1.1 juu ya kiwango cha 1850–1900 katika 2011–2020 (uk.8). Kwa hiyo uamuzi wetu wa kutoa gesi unaathiri joto linalofuata."
+      },
+      "reflection_prompt": "Fikiria siku moja ya kawaida chuo kwako: ni shughuli gani moja inatoa gesi za chumba cha joto nyingi zaidi, na kubadilisha itahitaji nini?"
+    }
+  }
+}

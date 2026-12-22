@@ -1,0 +1,393 @@
+{
+  "lesson_slug": "buy-use-dispose",
+  "topic_slug": "responsible-consumption",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Buy, Use, Dispose? Lifecycle Thinking for Campus Life",
+      "learning_objective": "Apply lifecycle thinking to everyday purchases and describe Kenyan best practices — separation at source, composting and recycling — documented in NEMA's waste management booklet.",
+      "body_markdown": "After a morning lecture you buy a soda in a plastic bottle, sip it for ten minutes, and toss it. Ten minutes of use — a long hidden life before, and centuries of afterlife after.\n\n### See the whole journey\n\nLifecycle thinking means seeing a product's full journey: raw materials extracted, factory energy burned, goods transported, the product used, and finally what happens when we are done. Every stage carries environmental cost, so the smartest questions sit at both ends: do I need this, and can it live again?\n\nKenya's National Environment Management Authority (NEMA) shows what happens when we skip this thinking. Nairobi produces around 2,400 tons of waste every day, yet only 38% is collected and less than 10% is recycled; most of the rest is dumped or burned (NEMA booklet, p.2). Plastics make up about 20% of Nairobi's waste, and only 45% of that is recycled (NEMA booklet, p.3).\n\n### Kenya's best practices show another path\n\nThe booklet documents working models: separating waste at source to extract recyclables (NEMA booklet, p.4); composting, a biological process in which microbes decompose organic waste (NEMA booklet, p.14); and paper recycling built on segregating paper by grade (NEMA booklet, p.12). Funkidz Furniture in Kikuyu town even makes eco-friendly children's furniture from waste on a reduce, reuse, recycle model (NEMA booklet, p.16), and since Kenya's 2017 plastic bag ban, young people earn income through reuse and art (NEMA booklet, p.16).\n\nImagine a hostel corridor with three labelled bins and a repair box: peelings to the compost bucket, clean bottles and graded paper to recycling, torn clothes to the sewing fundi.\n\n### Your action\n\nBefore buying, ask repair-or-reuse first. Carry a bottle and a bag, and give your waste a second life.",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2024/09/Environmental-Best-Practices-in-Waste-Management.pdf",
+      "source_citation": "PDF p.2 (Foreword); PDF p.3; PDF p.4; PDF p.12; PDF p.14 (Waste to Compost); PDF p.16 (printed p.14)",
+      "content_blocks": [
+        {
+          "type": "drag_sort",
+          "instruction": "Sort each item from your hostel room into the best first action.",
+          "categories": [
+            {
+              "id": "compost",
+              "label": "Compost (organic)"
+            },
+            {
+              "id": "recycle",
+              "label": "Recycle (clean and sorted)"
+            },
+            {
+              "id": "reuse_repair",
+              "label": "Reuse or repair"
+            }
+          ],
+          "items": [
+            {
+              "id": "peelings",
+              "label": "Vegetable and fruit peelings",
+              "correct_category_id": "compost",
+              "explanation": "Organic waste can decompose into compost under controlled conditions where microbes metabolise it (NEMA booklet, p.14)."
+            },
+            {
+              "id": "banana_peel",
+              "label": "Banana peel from breakfast",
+              "correct_category_id": "compost",
+              "explanation": "Like other food leftovers, a peel is biodegradable and belongs in composting, not the general bin (NEMA booklet, p.14)."
+            },
+            {
+              "id": "old_news",
+              "label": "A stack of old newspapers",
+              "correct_category_id": "recycle",
+              "explanation": "Paper is recycled after being segregated by grade — for example, old newspapers are a separate grade (NEMA booklet, p.12)."
+            },
+            {
+              "id": "bottle",
+              "label": "A clean plastic water bottle",
+              "correct_category_id": "recycle",
+              "explanation": "Only about 45% of Nairobi's plastic waste is recycled (NEMA booklet, p.3), so clean, sorted bottles give it the best chance."
+            },
+            {
+              "id": "zip",
+              "label": "A bag with a broken zip",
+              "correct_category_id": "reuse_repair",
+              "explanation": "Repair keeps the product in use and skips a whole new manufacturing footprint — try the campus fundi before replacing it."
+            },
+            {
+              "id": "shirt",
+              "label": "A torn shirt you still like",
+              "correct_category_id": "reuse_repair",
+              "explanation": "Reuse and mending come before disposal; since the 2017 plastic bag ban, young Kenyans even earn income through reuse and art (NEMA booklet, p.16)."
+            }
+          ]
+        },
+        {
+          "type": "visual_card",
+          "heading": "Nairobi's daily waste mountain",
+          "stat": "2,400 t",
+          "stat_label": "waste produced in Nairobi every day",
+          "body": "Only 38% of it is collected and less than 10% is recycled; most is dumped or burned. Sorting at source changes what survives that journey.",
+          "source": "NEMA Best Practices booklet, p.2"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "The five stages of a product's life",
+          "body": "Raw materials (mining, harvesting, drilling), manufacturing (energy, water, chemicals), transport and packaging, use (and reuse!), and end of life (landfill, dumpsite, burning — or composting and recycling). NEMA's booklet shows that what happens at the end depends on choices made earlier: waste separated at source is far easier to turn into compost, new paper or new products (NEMA booklet, p.4)."
+        },
+        {
+          "type": "quiz",
+          "title": "Quick practice",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "According to NEMA's booklet, what share of Nairobi's daily waste is collected — and how much is recycled?",
+              "explanation": "NEMA reports that Nairobi produces around 2,400 tons of waste daily, only 38% is collected, and less than 10% is recycled (NEMA booklet, p.2). The 45% figure refers to the share of plastic waste that is recycled (NEMA booklet, p.3).",
+              "options": [
+                {
+                  "label": "38% collected; less than 10% recycled",
+                  "is_correct": true
+                },
+                {
+                  "label": "62% collected; 45% recycled",
+                  "is_correct": false
+                },
+                {
+                  "label": "90% collected; 38% recycled",
+                  "is_correct": false
+                }
+              ]
+            },
+            {
+              "prompt": "What does the Funkidz Furniture case in NEMA's booklet demonstrate?",
+              "explanation": "Funkidz is a children's furniture company in Kikuyu town that uses waste to make eco-friendly furniture on a circular-economy model of reduce, reuse, recycle (NEMA booklet, p.16).",
+              "options": [
+                {
+                  "label": "A circular-economy business making children's furniture from waste",
+                  "is_correct": true
+                },
+                {
+                  "label": "A new way of burning plastic for energy",
+                  "is_correct": false
+                },
+                {
+                  "label": "A government fine for illegal dumping",
+                  "is_correct": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Once rubbish leaves my room in a bin bag, its story is over.",
+          "correction": "In Nairobi, 62% of waste is not collected — it ends up dumped by roadsides and in waterways, or burned, sending toxic emissions into the air (NEMA booklet, p.2). Separated waste keeps a story: organics become compost (p.14), graded paper becomes new paper (p.12), and creative reuse even builds furniture (p.16)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Walk your corridor tonight and list every bin you pass. Which item could move to a compost, recycling or repair route tomorrow — and which classmate or club could you team up with to make it happen?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "What does lifecycle thinking ask you to consider?",
+          "explanation": "Lifecycle thinking follows a product from raw material extraction through manufacturing, transport and use to end of life — because every stage carries environmental cost, and the biggest savings often sit at the beginning and the end.",
+          "options": [
+            {
+              "label": "Every stage of a product's life, from raw materials to disposal",
+              "is_correct": true
+            },
+            {
+              "label": "Only the moment of throwing something away",
+              "is_correct": false
+            },
+            {
+              "label": "Only the price and quality when buying",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Which statement matches NEMA's booklet on Nairobi's waste?",
+          "explanation": "Nairobi produces around 2,400 tons of waste daily; only 38% is collected and less than 10% is recycled (NEMA booklet, p.2), while plastics are about 20% of the waste with 45% of plastics recycled (NEMA booklet, p.3).",
+          "options": [
+            {
+              "label": "Only 38% of Nairobi's waste is collected and less than 10% is recycled",
+              "is_correct": true
+            },
+            {
+              "label": "More than half of Nairobi's waste is recycled into new products",
+              "is_correct": false
+            },
+            {
+              "label": "Nairobi collects all the waste it produces every day",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "What does the Funkidz Furniture case study show about waste in Kenya?",
+          "explanation": "Funkidz, in Kikuyu town, turns waste into eco-friendly children's furniture on a reduce, reuse, recycle (circular-economy) model — showing waste can be a raw material (NEMA booklet, p.16).",
+          "options": [
+            {
+              "label": "Waste can be a raw material for a circular-economy business",
+              "is_correct": true
+            },
+            {
+              "label": "Waste must always be exported for recycling",
+              "is_correct": false
+            },
+            {
+              "label": "Furniture cannot be made without new timber",
+              "is_correct": false
+            }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Recycling is the best first step for everything I throw away.",
+        "verdict": "partly_true",
+        "correction": "Recycling matters — NEMA documents paper sorted by grade and plastic recycling (NEMA booklet, pp.7,12) — but the booklet's ordering starts earlier: separation at source (p.4) and composting for organics (p.14), while reuse and repair avoid the need to recycle at all. Reduce and reuse first; recycle what remains."
+      },
+      "reflection_prompt": "Walk your corridor tonight and list every bin you pass. Which item could move to a compost, recycling or repair route tomorrow — and which classmate or club could you team up with to make it happen?"
+    },
+    "sw": {
+      "title": "Nunua, Tumia, Tupa? Mawazo ya Mzunguko wa Maisha ya Bidhaa kwa Maisha ya Chuo",
+      "learning_objective": "Kutumia mawazo ya mzunguko wa maisha ya bidhaa (lifecycle thinking) katika manunuzi ya kila siku na kufafanua mazoea bora ya Kenya — kutenganisha taka kwenye chanzo, mboji (composting) na kuchakata (recycling) — kutoka kitabu cha NEMA.",
+      "body_markdown": "Baada ya darasa asubuhi, unanunua soda kwenye chupa ya plastiki, unakunywa dakika kumi, kisha unaitupa. Matumizi ya dakika kumi — maisha marefu ya siri kabla, na karne nyingine ya baada.\n\n### Ona safari yote\n\nMawazo ya mzunguko wa maisha ya bidhaa (lifecycle thinking) yanamaanisha kuona safari kamili ya bidhaa: malighafi kuchimbwa, nishati ya kiwanda kuchomwa, kusafirishwa, kutumika, na hatimaye kinachotokea tunapokwisha nayo. Kila hatua ina gharama ya mazingira, hivyo maswali bora yapo pande zote mbili: Je, nahitaji hii? Je, inaweza kuishi tena?\n\nMamlaka ya Usimamizi wa Mazingira Kenya (NEMA) inaonyesha tunaporuka mawazo haya. Nairobi inazalisha takriban tani 2,400 za taka kila siku, ila asilimia 38 pekee hukusanywa na chini ya asilimia 10 huchakatwa; wingi unatupwa ovyo au kuchomwa (NEMA booklet, p.2). Plastiki ni takriban asilimia 20 ya taka za Nairobi, na asilimia 45 tu ndizo huchakatwa (NEMA booklet, p.3).\n\n### Mazoea bora ya Kenya yanaonyesha njia nyingine\n\nKitabu kinaweka bayana mifano inayofanya kazi: kutenganisha taka kwenye chanzo (separation at source) ili kutoa vifaa vya kuchakata (NEMA booklet, p.4); mboji (composting), mchakato wa kibaolojia ambao microorganismi (microbes) huharibu taka za asili (NEMA booklet, p.14); na kuchakata karatasi kwa kuitenganisha kwa daraja (NEMA booklet, p.12). Funkidz Furniture ya mji wa Kikuyu inatengeneza samani za watoto zinazohifadhi mazingira kutoka taka, kwa mfumo wa punguza, tumia tena, chakata (reduce, reuse, recycle) (NEMA booklet, p.16), na tangu marufuku ya mifuko ya plastiki ya 2017, vijana wanapata kipato kwa kutumia tena na sanaa (NEMA booklet, p.16).\n\nTasawwuru koridori wa malezi wenye vipoo vitatu vilivyowekewa majina na boksi la kurekebisha: maganda ya mboga kwenda bipu la mboji, chupa safi na karatasi zilizopangwa kwenda kuchakatwa, nguo zilizochanika kwenda kwa fundi wa ushonaji.\n\n### Kitendo chako\n\nKabla ya kununua, uliza kwanza: kurekebisha au kutumia tena. Beba chupa na mfuko, na uipe taka maisha ya pili.",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2024/09/Environmental-Best-Practices-in-Waste-Management.pdf",
+      "source_citation": "PDF p.2 (Foreword); PDF p.3; PDF p.4; PDF p.12; PDF p.14 (Waste to Compost); PDF p.16 (printed p.14)",
+      "content_blocks": [
+        {
+          "type": "drag_sort",
+          "instruction": "Panga kila kipengele kutoka chumbako kwenye kitendo bora cha kwanza.",
+          "categories": [
+            {
+              "id": "compost",
+              "label": "Mboji (taka za asili)"
+            },
+            {
+              "id": "recycle",
+              "label": "Kuchakata (safi na zilizopangwa)"
+            },
+            {
+              "id": "reuse_repair",
+              "label": "Tumia tena au rekebisha"
+            }
+          ],
+          "items": [
+            {
+              "id": "peelings",
+              "label": "Maganda ya mboga na matunda",
+              "correct_category_id": "compost",
+              "explanation": "Taka za asili zinaweza kuharibika na kuwa mboji chini ya vigezo vilivyodhibitiwa, ambapo microorganismi (microbes) hushughulikia taka hizo (NEMA booklet, p.14)."
+            },
+            {
+              "id": "banana_peel",
+              "label": "Goa la ndizi kutoka kiamsha kiamsha",
+              "correct_category_id": "compost",
+              "explanation": "Kama mabaki mengine ya chakula, goa la ndizi linaharibika kwa asili na linalengwa kwenye mboji, si dipa la jumla (NEMA booklet, p.14)."
+            },
+            {
+              "id": "old_news",
+              "label": "Mkondo wa magazeti ya zamani",
+              "correct_category_id": "recycle",
+              "explanation": "Karatasi huchakatwa baada ya kutenganishwa kwa daraja — kwa mfano, magazeti ya zamani ni daraja lake wenyewe (NEMA booklet, p.12)."
+            },
+            {
+              "id": "bottle",
+              "label": "Chupa safi ya maji ya plastiki",
+              "correct_category_id": "recycle",
+              "explanation": "Takriban asilimia 45 tu ya taka za plastiki za Nairobi huchakatwa (NEMA booklet, p.3), hivyo chupa safi na zilizopangwa zina nafasi bora zaidi."
+            },
+            {
+              "id": "zip",
+              "label": "Mfuko wenye zipu iliyovunjika",
+              "correct_category_id": "reuse_repair",
+              "explanation": "Kurekebisha kunaweka bidhaa katika matumizi na kunaruka footprint mpya kamili ya utengenezaji — jaribu fundi wa chuo kabla ya kubadilisha."
+            },
+            {
+              "id": "shirt",
+              "label": "Shati lililochanika ambalo bado upendi",
+              "correct_category_id": "reuse_repair",
+              "explanation": "Kutumia tena na kushona kunakuja kabla ya kutupa; tangu marufuku ya mifuko ya plastiki ya 2017, vijana wa Kenya hata wanapata kipato kwa kutumia tena na sanaa (NEMA booklet, p.16)."
+            }
+          ]
+        },
+        {
+          "type": "visual_card",
+          "heading": "Mlima wa taka wa Nairobi wa kila siku",
+          "stat": "tani 2,400",
+          "stat_label": "taka zinazozalishwa Nairobi kila siku",
+          "body": "Asilimia 38 tu ndizo hukusanywa na chini ya asilimia 10 huchakatwa; wingi unatupwa ovyo au kuchomwa. Kutenganisha taka kwenye chanzo kunabadilisha kinachosalia safari hiyo.",
+          "source": "Kitabu cha Mazoea Bora cha NEMA, p.2"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Hatua tano za maisha ya bidhaa",
+          "body": "Malighafi (uchimbaji, kuvuna, kuchimba mafuta), utengenezaji (nishati, maji, kemikali), usafirishaji na vifungashio, matumizi (na kutumia tena!), na mwisho wa maisha (dipu, kutupwa ovyo, kuchomwa — au mboji na kuchakata). Kitabu cha NEMA kinaonyesha kwamba kinachotokea mwishoni kinategemea machaguo yaliyofanywa mapema: taka zilizotenganishwa kwenye chanzo ni rahisi zaidi kuwa mboji, karatasi mpya au bidhaa mpya (NEMA booklet, p.4)."
+        },
+        {
+          "type": "quiz",
+          "title": "Mazoezi ya haraka",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Kwa mujibu wa kitabu cha NEMA, asilimia ngapi ya taka za kila siku za Nairobi hukusanywa — na asilimia ngapi huchakatwa?",
+              "explanation": "NEMA inaripoti kwamba Nairobi inazalisha takriban tani 2,400 za taka kila siku, asilimia 38 tu hukusanywa, na chini ya asilimia 10 huchakatwa (NEMA booklet, p.2). Asilimia 45 inahusu sehemu ya taka za plastiki tu inayochakatwa (NEMA booklet, p.3).",
+              "options": [
+                {
+                  "label": "Asilimia 38 zimekusanywa; chini ya asilimia 10 zimechakatwa",
+                  "is_correct": true
+                },
+                {
+                  "label": "Asilimia 62 zimekusanywa; asilimia 45 zimechakatwa",
+                  "is_correct": false
+                },
+                {
+                  "label": "Asilimia 90 zimekusanywa; asilimia 38 zimechakatwa",
+                  "is_correct": false
+                }
+              ]
+            },
+            {
+              "prompt": "Kesi ya Funkidz Furniture kwenye kitabu cha NEMA inaonyesha nini?",
+              "explanation": "Funkidz ni kampuni ya samani za watoto ya mji wa Kikuyu inayotumia taka kutengeneza samani zinazohifadhi mazingira kwa mfumo wa uchumi wa mzunguko: punguza, tumia tena, chakata (NEMA booklet, p.16).",
+              "options": [
+                {
+                  "label": "Biashara ya uchumi wa mzunguko inayotengeneza samani za watoto kutoka taka",
+                  "is_correct": true
+                },
+                {
+                  "label": "Njia mpya ya kuchoma plastiki kupata nishati",
+                  "is_correct": false
+                },
+                {
+                  "label": "Adhabu ya serikali kwa kutupa taka ovyo",
+                  "is_correct": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Pindi taka zinapotoka chumbangu kwenye mfuko wa dipa, hadithi yake inaisha.",
+          "correction": "Nairobi, asilimia 62 ya taka hazikusanywi — zinatupwa barabarani na mitoni au kuchomwa, hivyo kutoa uchafuzi wa hewa wenye sumu (NEMA booklet, p.2). Taka zilizotenganishwa zinaendelea na hadithi: za asili zinakuwa mboji (p.14), karatasi iliyopangwa inakuwa karatasi mpya (p.12), na kutumia tena kwa ubunifu hata hutengeneza samani (p.16)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Tembea koridori lako usiku huu na orodhesha kila dipa unalopita. Kipengele kipi kinaaweza kwenda njia ya mboji, kuchakata au kurekebisha kesho — na mwanafunzi au klabu ipi unaweza kuwashirikisha?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Mawazo ya mzunguko wa maisha ya bidhaa (lifecycle thinking) yanauliza nini?",
+          "explanation": "Mawazo haya yanafuatilia bidhaa kutoka uchimbaji wa malighafi, utengenezaji, usafirishaji na matumizi hadi mwisho wa maisha yake — kwa sababu kila hatua ina gharama ya mazingira, na okonoo kubwa mara nyingi yapo mwanzoni na mwishoni.",
+          "options": [
+            {
+              "label": "Kila hatua ya maisha ya bidhaa, kutoka malighafi hadi kutupa",
+              "is_correct": true
+            },
+            {
+              "label": "Wakati wa kutupa kitu pekee",
+              "is_correct": false
+            },
+            {
+              "label": "Bei na ubora wakati wa kununua pekee",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Kauli ipi inalingana na kitabu cha NEMA kuhusu taka za Nairobi?",
+          "explanation": "Nairobi inazalisha takriban tani 2,400 za taka kila siku; asilimia 38 tu hukusanywa na chini ya asilimia 10 huchakatwa (NEMA booklet, p.2), wakati plastiki ni takriban asilimia 20 ya taka na asilimia 45 ya plastiki huchakatwa (NEMA booklet, p.3).",
+          "options": [
+            {
+              "label": "Asilimia 38 tu ya taka za Nairobi hukusanywa na chini ya asilimia 10 huchakatwa",
+              "is_correct": true
+            },
+            {
+              "label": "Zaidi ya nusu ya taka za Nairobi huchakatwa kuwa bidhaa mpya",
+              "is_correct": false
+            },
+            {
+              "label": "Nairobi inakusanya taka zote inazozalisha kila siku",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Kesi ya Funkidz Furniture inaonyesha nini kuhusu taka Kenya?",
+          "explanation": "Funkidz, ya mji wa Kikuyu, inageuza taka kuwa samani za watoto zinazohifadhi mazingira kwa mfumo wa punguza, tumia tena, chakata (uchumi wa mzunguko) — taka zinaweza kuwa malighafi (NEMA booklet, p.16).",
+          "options": [
+            {
+              "label": "Taka zinaweza kuwa malighafi ya biashara ya uchumi wa mzunguko",
+              "is_correct": true
+            },
+            {
+              "label": "Taka lazima kila wakati zisafirishwe nje kwa kuchakatwa",
+              "is_correct": false
+            },
+            {
+              "label": "Samani haziwezi kutengenezwa bila mbao mpya",
+              "is_correct": false
+            }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Kuchakata (recycling) ni hatua bora ya kwanza kwa kila taka ninazotupa.",
+        "verdict": "partly_true",
+        "correction": "Kuchakata kuna umuhimu — NEMA inaweka bayana karatasi iliyotenganishwa kwa daraja na kuchakata plastiki (NEMA booklet, pp.7,12) — ila mpangilio wa kitabu huanza mapema: kutenganisha taka kwenye chanzo (p.4) na mboji kwa taka za asili (p.14), wakati kutumia tena na kurekebisha kunazuia haja ya kuchakata kabisa. Punguza na tumia tena kwanza; chakata kilichobaki."
+      },
+      "reflection_prompt": "Tembea koridori lako usiku huu na orodhesha kila dipa unalopita. Kipengele kipi kinaaweza kwenda njia ya mboji, kuchakata au kurekebisha kesho — na mwanafunzi au klabu ipi unaweza kuwashirikisha?"
+    }
+  }
+}

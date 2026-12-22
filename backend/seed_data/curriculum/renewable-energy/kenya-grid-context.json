@@ -1,0 +1,319 @@
+{
+  "lesson_slug": "kenya-grid-context",
+  "topic_slug": "renewable-energy",
+  "is_new_lesson": false,
+  "estimated_minutes": 15,
+  "sdg_focus": ["SDG 7"],
+  "translations": {
+    "en": {
+      "title": "Energy Detective: Reading Kenya's Renewable Grid",
+      "learning_objective": "Read Kenya's national grid data — renewable share, generation mix and peak demand — and connect it to energy choices on your own campus.",
+      "body_markdown": "The lights are on across your campus this evening. Kettles hum in the hostels, laboratory freezers hold their cold, and lecture halls glow. All of that power flows through Kenya's national grid — and most of it comes from sources that will not run out.\n\nKenya is one of the world's greener electricity producers. In the year ended June 2026, renewable sources produced 81.13% of the country's electrical energy, up from 80.48% the year before (EPRA 2026, p.7, Foreword). Geothermal led the interconnected mix with 40.91% of generated energy (EPRA 2026, p.15, Fig. 2.3). Note the wording carefully: this is energy actually generated, not just machines built — a distinction you will use below.\n\nThe system is growing. Total installed capacity reached 3,987.20 MW by June 2026, including 70 MW of new geothermal at Menengai in Nakuru County (EPRA 2026, p.13, §2.1.1). Demand is growing too: peak demand set a record of 2,514.28 MW on 29 June 2026 — the first time above 2,500 MW in five years (EPRA 2026, p.7, Foreword). Connections grew as well, with 411,710 new customers joining the grid (EPRA 2026, p.16, §2.1.5).\n\nWhy should a student care? Because your campus lives inside this national picture. When thousands of students cook, shower and charge devices in the same evening window, the grid feels it at exactly the hours when demand peaks. Every kilowatt-hour a dorm saves at 7 pm relieves pressure at the hardest moment of the day.\n\nStart like a detective: estimate your room's monthly electricity below, then work through the evening-peak scenario. Observing first and concluding second is the core skill of sustainable energy management.",
+      "source_url": "https://www.epra.go.ke/sites/default/files/2026-09/Energy%20%26%20Petroleum%20Statistics%20Report%202026.pdf",
+      "source_citation": "EPRA 2026: PDF p.7 (Foreword), p.13 (§2.1.1, Table 2.1), p.15 (§2.1.3, Figure 2.3), p.16 (§2.1.5)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Kenya's grid at a glance (FY 2025/26)",
+          "stat": "81.13%",
+          "stat_label": "of electrical energy generated in 2025/26 came from renewable sources",
+          "body": "Total generation rose 8.44% to 15,692.81 GWh. In the interconnected mix, geothermal supplied 40.91%, hydro 22.65%, wind 12.31% and imports 12.19% (EPRA 2026, pp.7, 15).",
+          "source": "EPRA 2026, p.7 Foreword; p.15 Fig. 2.3"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Before looking at any data: what share of Kenya's generated electricity do you think came from renewable sources in 2025/26? Pick a number and commit to it.",
+          "reveal": "The real figure is 81.13% — up from 80.48% the previous year.",
+          "explanation": "Most people guess far lower, assuming fossil fuels dominate everywhere. Kenya is an exception: geothermal alone supplied 40.91% of interconnected generation (EPRA 2026, p.7 Foreword; p.15 Fig. 2.3)."
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Capacity vs generation — two different numbers",
+          "body": "Installed capacity (3,987.20 MW) is the total power all connected plants could produce at full output (EPRA 2026, p.13, Table 2.1). Generation (15,692.81 GWh across the year) is what plants actually produced (EPRA 2026, p.7). The gap exists because sources run at different times: wind stalls on calm days, hydro depends on water levels, and plants pause for maintenance. A diverse mix is what keeps the lights on."
+        },
+        {
+          "type": "calculation",
+          "title": "Estimate the CO2e from your dorm's electricity",
+          "formula_kind": "electricity_co2e",
+          "inputs": [
+            {
+              "key": "kwh",
+              "label": "Electricity your room or dorm section uses per month",
+              "unit": "kWh",
+              "default": 120
+            }
+          ],
+          "note": "Educational estimate computed by EcoLearn's backend formulas. Not an official statistic."
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "It is a weekday evening. The hostel corridor lights are unusually bright, several empty rooms have heaters left running, and your block's electricity use has been creeping above the neighbouring blocks for three weeks. The warden asks the floor reps what to do. What is your first move?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Report immediately that students are wasting power and ask for fines.",
+              "feedback": "Punishment before evidence rarely fixes the cause. You have not yet checked when, where or why the extra use happens — you might fine the wrong people entirely."
+            },
+            {
+              "id": "b",
+              "label": "Investigate first: log which floors and hours show the spike, check for appliances left running in empty rooms, compare the block meter with neighbouring blocks, then bring findings to the warden.",
+              "feedback": "This is the energy-detective sequence: observe, measure, compare, then act. It mirrors how grid operators treat the national evening peak — understand the pattern before intervening."
+            },
+            {
+              "id": "c",
+              "label": "Do nothing — Kenya's grid is about 81% renewable, so wasted electricity is not a problem.",
+              "feedback": "Even on a renewable-heavy grid, wasted electricity still costs money and pushes up peak demand, which reached a record 2,514.28 MW on 29 June 2026 (EPRA 2026, p.7). Efficiency remains necessary."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Anchor the discussion in EPRA's record peak of 2,514.28 MW (EPRA 2026, pp.7, 16, §2.1.4). National peaks form in the evening, when campus dorm use also rises, so local behaviour and national system stress share the same clock."
+        },
+        {
+          "type": "quiz",
+          "title": "Practice: reading the grid",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Roughly what share of Kenya's electrical energy generated in 2025/26 came from renewable sources?",
+              "explanation": "Renewables supplied 81.13% of generated energy, up from 80.48% the previous year (EPRA 2026, p.7, Foreword).",
+              "options": [
+                { "label": "About 81%", "is_correct": true },
+                { "label": "About 100%", "is_correct": false },
+                { "label": "About 50%", "is_correct": false },
+                { "label": "About 25%", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which source supplied the largest share of the interconnected generation mix in 2025/26?",
+              "explanation": "Geothermal led at 40.91%, ahead of hydro at 22.65% (EPRA 2026, p.15, Fig. 2.3).",
+              "options": [
+                { "label": "Geothermal", "is_correct": true },
+                { "label": "Hydropower", "is_correct": false },
+                { "label": "Wind", "is_correct": false },
+                { "label": "Electricity imports", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kenya's record peak demand, set on 29 June 2026, was closest to which figure?",
+              "explanation": "Peak demand reached 2,514.28 MW. The distractors are installed capacity (3,987.20 MW), the previous year's peak (2,316.22 MW) and total generation in GWh (EPRA 2026, pp.7, 13, 16).",
+              "options": [
+                { "label": "2,514 MW", "is_correct": true },
+                { "label": "3,987 MW", "is_correct": false },
+                { "label": "2,316 MW", "is_correct": false },
+                { "label": "15,692 MW", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kenya's grid is 100% renewable.",
+          "correction": "Partly true in spirit, not in fact. Renewables generated 81.13% of the country's electrical energy in 2025/26 — remarkable, but the remainder still came from thermal plants and other non-renewable sources (EPRA 2026, p.7, Foreword)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "You now know Kenya's grid is about 81% renewable yet still set a record peak demand. In your own daily routine, which single change would most reduce your evening-peak electricity use — and what evidence would convince your friends to join you?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Campus Resource Mission",
+          "description": "Take your detective skills into the Campus Resources challenge: audit the electricity habits of one shared space, log the results for two weeks, and propose one measurable saving to your student council.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "In 2025/26, what share of Kenya's electrical energy came from renewable sources?",
+          "explanation": "Renewables generated 81.13% of electrical energy, up from 80.48% the previous year (EPRA 2026, p.7, Foreword).",
+          "options": [
+            { "label": "About 81%", "is_correct": true },
+            { "label": "Exactly 100%", "is_correct": false },
+            { "label": "About 50%", "is_correct": false },
+            { "label": "About 25%", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which source supplied the largest share of Kenya's interconnected generation mix in 2025/26?",
+          "explanation": "Geothermal led at 40.91%, ahead of hydro at 22.65% (EPRA 2026, p.15, Fig. 2.3).",
+          "options": [
+            { "label": "Geothermal (40.91%)", "is_correct": true },
+            { "label": "Hydropower", "is_correct": false },
+            { "label": "Wind", "is_correct": false },
+            { "label": "Electricity imports", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kenya's record peak demand, set on 29 June 2026, was closest to which figure?",
+          "explanation": "Peak demand reached 2,514.28 MW. The other figures are installed capacity (3,987.20 MW), the previous year's peak (2,316.22 MW) and total generation in GWh (EPRA 2026, pp.7, 13, 16).",
+          "options": [
+            { "label": "2,514 MW", "is_correct": true },
+            { "label": "3,987 MW", "is_correct": false },
+            { "label": "2,316 MW", "is_correct": false },
+            { "label": "15,692 MW", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Kenya's grid is 100% renewable.",
+        "verdict": "partly_true",
+        "correction": "Partly true in spirit, not in fact. Renewables generated 81.13% of the country's electrical energy in 2025/26 — remarkable, but the remainder still came from thermal plants and other non-renewable sources (EPRA 2026, p.7, Foreword)."
+      },
+      "reflection_prompt": "You now know Kenya's grid is about 81% renewable yet still set a record peak demand. In your own daily routine, which single change would most reduce your evening-peak electricity use — and what evidence would convince your friends to join you?"
+    },
+    "sw": {
+      "title": "Mpelelezi wa Nishati: Kusoma Gridi ya Umeme ya Kenya",
+      "learning_objective": "Kusoma takwimu za gridi ya taifa ya Kenya — asilimia ya nishati mbadala (renewable energy), mchanganyiko wa uzalishaji, na mahitaji ya juu zaidi (peak demand) — na kuyahusisha na chaguo za nishati kwenye chuo chako.",
+      "body_markdown": "Ni jioni, na taa zimewaka kila pembe ya chuo. Mabati yanatoa mlio hostelini, friji za maabara zinaendelea kufanya kazi, na madarasa yanaangaza. Umeme huo wote unapita katika gridi ya taifa (national grid) — na sehemu kubwa yake inatoka kwenye vyanzo ambavyo havitakwisha.\n\nKenya ni miongoni mwa nchi zinazozalisha umeme kwa njia safi zaidi duniani. Mwaka ulioishia Juni 2026, nishati mbadala (renewable energy) ilizalisha asilimia 81.13 ya umeme wote wa nchi, ikipanda kutoka asilimia 80.48 mwaka uliopita (EPRA 2026, uk. 7, Utangulizi). Nishati ya joto la ardhi (geothermal) iliongoza mchanganyiko kwa asilimia 40.91 ya uzalishaji (EPRA 2026, uk. 15, Kielelezo 2.3). Soma maneno hayo kwa makini: haya ni nishati iliyozalishwa kweli, si mitambo iliyosakafwa tu — tofauti utakayoitumia hapa chini.\n\nMfumo unakua. Jumla ya uwezo wa uzalishaji (installed capacity) ulifikia megawati 3,987.20 ifikapo Juni 2026, ikiwemo megawati 70 mpya za joto la ardhi Menengai, Kaunti ya Nakuru (EPRA 2026, uk. 13, §2.1.1). Mahitaji yanakua pia: mahitaji ya juu zaidi (peak demand) yaliweka rekodi ya megawati 2,514.28 tarehe 29 Juni 2026 — mara ya kwanza kuvuka 2,500 katika miaka mitano (EPRA 2026, uk. 7, Utangulizi). Wateja wapya 411,710 pia waliunganishwa kwenye gridi (EPRA 2026, uk. 16, §2.1.5).\n\nKwa nini mwanafunzi ajali haya? Kwa sababu chuo chako kinaishi ndani ya picha hii ya kitaifa. Wanafunzi elfu kadhaa wanapopika, kuoga na kuchaja vifaa katika kipindi kimoja cha jioni, gridi inajisikia saa hasa ambazo mahitaji yanofika kilele. Kila kilowati-saa (kilowatt-hour) ambayo hosteli inaokoa saa 7 jioni hupunguza mkazo wa dakika ngumu zaidi za siku.\n\nAnza kama mpelelezi: kadiri matumizi ya chumba chako kwa mwezi hapa chini, kisha pitia tukio la jioni la kilele. Kuangalia kwanza na kuhitimisha baadaye ndiyo ujuzi mkuu wa usimamizi wa nishati endelevu.",
+      "source_url": "https://www.epra.go.ke/sites/default/files/2026-09/Energy%20%26%20Petroleum%20Statistics%20Report%202026.pdf",
+      "source_citation": "EPRA 2026: PDF uk. 7 (Utangulizi), uk. 13 (§2.1.1, Jedwali 2.1), uk. 15 (§2.1.3, Kielelezo 2.3), uk. 16 (§2.1.5)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Gridi ya Kenya kwa muhtasari (FY 2025/26)",
+          "stat": "81.13%",
+          "stat_label": "ya nishati ya umeme iliyozalishwa mwaka 2025/26 ilitoka kwenye nishati mbadala",
+          "body": "Uzalishaji kwa jumla ulipanda 8.44% kufikia GWh 15,692.81 (gigawati-saa). Katika mchanganyiko uliounganishwa, joto la ardhi lilitoa asilimia 40.91, maji asilimia 22.65, upepo asilimia 12.31 na umeme unaoingizwa (imports) asilimia 12.19 (EPRA 2026, uk. 7 na 15).",
+          "source": "EPRA 2026, uk. 7 Utangulizi; uk. 15 Kielelezo 2.3"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Kabla ya kuangalia takwimu yoyote: unafikiri asilimia ngapi ya umeme wa Kenya uliozalishwa mwaka 2025/26 ulitoka kwenye nishati mbadala? Chagua namba na usimame nayo.",
+          "reveal": "Jibu halisi ni asilimia 81.13 — imepanda kutoka asilimia 80.48 mwaka uliopita.",
+          "explanation": "Watu wengi hukadiria chini sana, wakidhani mafuta yanatawala kila nchi. Kenya ni ubingwa: joto la ardhi peke yake lilitoa asilimia 40.91 ya uzalishaji uliounganishwa (EPRA 2026, uk. 7 Utangulizi; uk. 15 Kielelezo 2.3)."
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Uwezo dhidi ya uzalishaji — namba mbili tofauti",
+          "body": "Uwezo wa uzalishaji (installed capacity) — megawati 3,987.20 — ni jumla ya nguvu ambayo mitambo yote iliyounganishwa inaweza kutoa ikifanya kazi kwa kasi kamili (EPRA 2026, uk. 13, Jedwali 2.1). Uzalishaji (GWh 15,692.81 kwa mwaka) ni ile inayotengenezwa kweli (EPRA 2026, uk. 7). Tofauti hii inatokea kwa sababu vyanzo vinafanya kazi kwa nyakati tofauti: upepo unapungua siku tulivu, maji ya mabwawa yanategemea mvua, na mitambo inasimama kwa matunzo. Mchanganyiko tofauti tofauti ndiyo unaoihakikishia nchi taa zisizozimika."
+        },
+        {
+          "type": "calculation",
+          "title": "Kadiria CO2e kutoka kwa umeme wa hosteli yako",
+          "formula_kind": "electricity_co2e",
+          "inputs": [
+            {
+              "key": "kwh",
+              "label": "Umeme ambao chumba chako au sehemu ya hosteli hutumia kwa mwezi",
+              "unit": "kWh",
+              "default": 120
+            }
+          ],
+          "note": "Kikokotoo hiki ni kikadirio cha kielimu kinachokokotwa na fomula za seva za EcoLearn. Si takwimu rasmi."
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Ni jioni ya siku za kazi. Mwanga wa koridori za hosteli unaangaa zaidi ya kawaida, vyumba kadhaa tupu vimeacha vipasha joto (heaters) vikiwaka, na matumizi ya umeme ya bloku yako yamekuwa yakipanda juu ya bloku jirani kwa wiki tatu mfululizo. Mlezi wa hosteli anauliza viongozi wa sakafu kufanya nini. Ni hatua gani ya kwanza?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ripoti mara moja kwamba wanafunzi wanatupa taka umeme na kuomba adhabu itolewe.",
+              "feedback": "Kuadhibu kabla ya ushahidi mara nyingi hakitatua chanzo cha tatizo. Bado hujachunguza linapotokea, wapi, au kwa nini matumizi ya ziada yanatokea — huenda ukatoa adhabu kwa watu wasio na hatia."
+            },
+            {
+              "id": "b",
+              "label": "Chunguza kwanza: rekodi sakafu zipi na saa zipi zinaonyesha ongezeko, angalia vifaa vilivyoachwa vikifanya kazi katika vyumba tupu, linganisha kipimo cha bloku yako na cha majirani, kisha peleke matokeo kwa mlezi.",
+              "feedback": "Hii ni mfululizo wa mpelelezi wa nishati: angalia, pima, linganisha, kisha tenda. Ndiyo jinsi waendeshaji wa gridi wanavyoshughulikia kilele cha jioni kitaifa — elewa mfuatano kabla ya kuingilia."
+            },
+            {
+              "id": "c",
+              "label": "Usifanye chochote — gridi ya Kenya ni takriban asilimia 81 nishati mbadala, kwa hiyo umeme unaotupwa si tatizo.",
+              "feedback": "Hata kwenye gridi yenye nishati mbadala nyingi, umeme unaoharibiwa bado unagharimu pesa na unainua mahitaji ya kilele, yaliyoweka rekodi ya megawati 2,514.28 tarehe 29 Juni 2026 (EPRA 2026, uk. 7). Utumiaji bora unabaki muhimu."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Anzisha majadiliano kwa rekodi ya kilele cha EPRA ya megawati 2,514.28 (EPRA 2026, uk. 7 na 16, §2.1.4). Kilele cha kitaifa huunda jioni, wakati matumizi ya hosteli za vyuo pia yanapoongezeka — tabia za ndani na mkazo wa mfumo wa kitaifa vinaishi saa moja."
+        },
+        {
+          "type": "quiz",
+          "title": "Zoezi: kusoma gridi",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Kwa takriban, asilimia ngapi ya nishati ya umeme ya Kenya iliyozalishwa mwaka 2025/26 ilitoka kwenye nishati mbadala?",
+              "explanation": "Nishati mbadala ilitoa asilimia 81.13 ya nishati iliyozalishwa, ikipanda kutoka asilimia 80.48 (EPRA 2026, uk. 7, Utangulizi).",
+              "options": [
+                { "label": "Takriban asilimia 81", "is_correct": true },
+                { "label": "Takriban asilimia 100", "is_correct": false },
+                { "label": "Takriban asilimia 50", "is_correct": false },
+                { "label": "Takriban asilimia 25", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Ni chanzo kipi kilitoa asilimia kubwa zaidi ya uzalishaji uliounganishwa mwaka 2025/26?",
+              "explanation": "Joto la ardhi liliongoza kwa asilimia 40.91, likitangulia maji kwa asilimia 22.65 (EPRA 2026, uk. 15, Kielelezo 2.3).",
+              "options": [
+                { "label": "Joto la ardhi (geothermal)", "is_correct": true },
+                { "label": "Umeme wa maji (hydro)", "is_correct": false },
+                { "label": "Nishati ya upepo", "is_correct": false },
+                { "label": "Umeme unaoingizwa (imports)", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Rekodi ya mahitaji ya juu zaidi (peak demand) ya Kenya, iliyowekwa tarehe 29 Juni 2026, ilifikia karibu namba ipi?",
+              "explanation": "Kilele kilifika megawati 2,514.28; megawati 2,316.22 ilikuwa kilele cha mwaka uliopita, na megawati 3,987.20 ni uwezo uliosakafwa (EPRA 2026, uk. 7, 13 na 16).",
+              "options": [
+                { "label": "Megawati 2,514", "is_correct": true },
+                { "label": "Megawati 3,987", "is_correct": false },
+                { "label": "Megawati 2,316", "is_correct": false },
+                { "label": "Megawati 15,692", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Gridi ya Kenya ni nishati mbadala 100%.",
+          "correction": "Sehemu yake kubwa ni, lakini si kwa uzima. Nishati mbadala ilizalisha asilimia 81.13 ya nishati ya umeme ya nchi mwaka 2025/26 — ya kushangaza, lakini iliyobaki ilitoka kwenye mitambo ya mafuta na vyanzo vingine visivyo mbadala (EPRA 2026, uk. 7, Utangulizi)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Unajua sasa kuwa gridi ya Kenya ni takriban asilimia 81 nishati mbadala, ila bado ikaweka rekodi ya kilele cha mahitaji. Katika ratiba yako ya kila siku, ni mabadiliko gani moja yangepunguza zaidi matumizi yako ya umeme saa za jioni za kilele — na ni ushahidi gani ungeashawishi marafiki zako kujiunga nawe?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Missioni ya Rasilimali za Chuo",
+          "description": "Hamisha ujuzi wako wa upelelezi kwenye changamoto ya Rasilimali za Chuo: chunguza tabia za umeme za nafasi moja inayotumiwa na wote, rekodi matokeo kwa wiki mbili, na pendekeza okoa moja inayopimika kwa kamati ya wanafunzi.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Mwaka 2025/26, asilimia ngapi ya nishati ya umeme ya Kenya ilitoka kwenye vyanzo vya nishati mbadala?",
+          "explanation": "Nishati mbadala ilizalisha asilimia 81.13 ya nishati ya umeme, ikipanda kutoka asilimia 80.48 mwaka uliopita (EPRA 2026, uk. 7, Utangulizi).",
+          "options": [
+            { "label": "Takriban asilimia 81", "is_correct": true },
+            { "label": "Asilimia 100 kamili", "is_correct": false },
+            { "label": "Takriban asilimia 50", "is_correct": false },
+            { "label": "Takriban asilimia 25", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Ni chanzo kipi kilichotoa asilimia kubwa zaidi katika mchanganyiko wa uzalishaji uliounganishwa wa Kenya mwaka 2025/26?",
+          "explanation": "Joto la ardhi liliongoza kwa asilimia 40.91, likitangulia maji kwa asilimia 22.65 (EPRA 2026, uk. 15, Kielelezo 2.3).",
+          "options": [
+            { "label": "Joto la ardhi (asilimia 40.91)", "is_correct": true },
+            { "label": "Umeme wa maji", "is_correct": false },
+            { "label": "Nishati ya upepo", "is_correct": false },
+            { "label": "Umeme unaoingizwa", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Rekodi ya kilele cha mahitaji ya umeme ya Kenya, iliyowekwa tarehe 29 Juni 2026, ilifikia karibu namba ipi?",
+          "explanation": "Kilele kilifika megawati 2,514.28. Namba nyingine ni uwezo uliosakafwa (3,987.20), kilele cha mwaka uliopita (2,316.22) na uzalishaji kwa jumla kwa GWh (EPRA 2026, uk. 7, 13 na 16).",
+          "options": [
+            { "label": "Megawati 2,514", "is_correct": true },
+            { "label": "Megawati 3,987", "is_correct": false },
+            { "label": "Megawati 2,316", "is_correct": false },
+            { "label": "Megawati 15,692", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Gridi ya Kenya ni nishati mbadala 100%.",
+        "verdict": "partly_true",
+        "correction": "Sehemu yake kubwa ni, lakini si kwa uzima. Nishati mbadala ilizalisha asilimia 81.13 ya nishati ya umeme ya nchi mwaka 2025/26 — ya kushangaza, lakini iliyobaki ilitoka kwenye mitambo ya mafuta na vyanzo vingine visivyo mbadala (EPRA 2026, uk. 7, Utangulizi)."
+      },
+      "reflection_prompt": "Unajua sasa kuwa gridi ya Kenya ni takriban asilimia 81 nishati mbadala, ila bado ikaweka rekodi ya kilele cha mahitaji. Katika ratiba yako ya kila siku, ni mabadiliko gani moja yangepunguza zaidi matumizi yako ya umeme saa za jioni za kilele — na ni ushahidi gani ungeashawishi marafiki zako kujiunga nawe?"
+    }
+  }
+}

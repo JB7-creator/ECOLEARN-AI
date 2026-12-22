@@ -1,0 +1,395 @@
+{
+  "lesson_slug": "waste-segregation-basics",
+  "topic_slug": "waste-management",
+  "is_new_lesson": false,
+  "estimated_minutes": 14,
+  "sdg_focus": ["SDG 11", "SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Waste Detective: Sort, Spot Contamination, Verify Recycling",
+      "learning_objective": "Sort campus waste into correct streams, prevent contamination, and explain why only verified recovery - not classification - counts as recycling.",
+      "body_markdown": "Two bins stand outside the cafeteria. A student drops a plastic bottle into the blue one and walks away satisfied. Has the bottle been recycled? No - nothing has happened yet except a correct guess.\n\nKenyan law starts at the source. Section 20 of the Sustainable Waste Management Act 2022 requires every waste generator to segregate waste at source and dispose of it only through licensed service providers or designated collection points; breach attracts a fine of up to KSh 20,000 and/or up to six months' imprisonment (SWMA 2022, s.20). Section 13 adds Extended Producer Responsibility (EPR): producers bear obligations to reduce pollution and environmental impacts of products they introduce to the Kenyan market, individually or through compliance schemes (s.13).\n\nThe scale of the challenge is real. Nairobi generates roughly 2,400 tons of waste each day; only about 38% is collected, and less than 10% is recycled (NEMA Best Practices, p.2). Separating waste at source aids extracting recyclable materials - contamination, by contrast, can send a whole batch to the dumpsite.\n\nNow the honesty rule. Classification - by a person, a colour-coded bin, or EcoLearn's AI - guides sorting. Recycling happens only when material reaches an authorised recycler with verifiable weight and receipt records. Until that evidence exists, we say 'classified recyclable', never 'recycled'. The same discipline applies to diversion sums: an educational percentage is an estimate, not an official statistic.\n\nIllustrative campus case: the paper bin at the library is contaminated with food waste. If the collection driver rejects the batch, the well-sorted paper goes to landfill with it.\n\nYour action: sort correctly, guard the bin against contamination, and ask one question of any recycling claim - where is the verified recovery record?",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2025/10/SWMA-2022.pdf",
+      "source_citation": "SWMA 2022 (Cap. 387C): s.20 (PDF p.17), s.13 (PDF p.13); NEMA, Environmental Best Practices in Waste Management, PDF p.2 (Foreword)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Classification is not recycling",
+          "body": "Three different things often get mixed up: classifying an item (deciding which stream it belongs to), collecting it (getting it to a licensed provider or designated point, as s.20 requires), and recovering it (an authorised recycler processing it with verifiable weight and receipt records). Only the third counts as recycling. EcoLearn's AI can help with the first step - it can never certify the third."
+        },
+        {
+          "type": "visual_card",
+          "heading": "The Nairobi reality check",
+          "stat": "2,400 t",
+          "stat_label": "Waste produced daily in Nairobi - only about 38% collected, less than 10% recycled",
+          "body": "NEMA's best-practices booklet sizes the challenge: of Nairobi's roughly 2,400 tons of daily waste, the remainder is dumped, burned, or left on roadsides and waterways. Source segregation is the cheapest point to change that curve - which is why SWMA 2022 makes it a legal duty.",
+          "source": "NEMA, Environmental Best Practices in Waste Management, PDF p.2 (Foreword)"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Sort each campus item into the correct stream. E-waste has special handling, and one item is already contaminated.",
+          "categories": [
+            { "id": "organic", "label": "Organic waste" },
+            { "id": "recyclable", "label": "Dry recyclables" },
+            { "id": "ewaste", "label": "E-waste (special handling)" },
+            { "id": "contaminated", "label": "Contaminated - general waste" }
+          ],
+          "items": [
+            {
+              "id": "o1",
+              "label": "Banana peel from the cafeteria",
+              "correct_category_id": "organic",
+              "explanation": "Food waste is organic; composting decomposes it under controlled conditions (NEMA Best Practices, p.14)."
+            },
+            {
+              "id": "o2",
+              "label": "Empty, clean plastic water bottle",
+              "correct_category_id": "recyclable",
+              "explanation": "Clean and dry plastics belong in dry recyclables - residue can contaminate a whole batch."
+            },
+            {
+              "id": "o3",
+              "label": "Broken laptop charger",
+              "correct_category_id": "ewaste",
+              "explanation": "E-waste must be segregated from other waste and taken to collection or buy-back centres - never the general bin (NEMA E-Waste Guidelines, p.36)."
+            },
+            {
+              "id": "o4",
+              "label": "Cardboard box from a delivery",
+              "correct_category_id": "recyclable",
+              "explanation": "Cardboard is a classic dry recyclable; flatten it to save bin space."
+            },
+            {
+              "id": "o5",
+              "label": "Greasy food container with leftovers inside",
+              "correct_category_id": "contaminated",
+              "explanation": "Food residue contaminates paper and plastic batches. Empty solids into organics; if the container cannot be cleaned, it belongs in general waste."
+            },
+            {
+              "id": "o6",
+              "label": "Dead keyboard from the lab",
+              "correct_category_id": "ewaste",
+              "explanation": "IT equipment is Category 3 (IT and telecommunications) in NEMA's Table 4.1 (p.32) - a special-handling stream."
+            }
+          ]
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Thursday morning: the recyclables collection point outside the library is contaminated - someone has tipped half-eaten food into the paper bin, and the collection driver arrives within the hour. As the duty waste monitor, what do you do?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Leave it - recycling companies clean up contamination during processing.",
+              "feedback": "Risky assumption. Contamination can get a whole batch rejected toward dumpsite disposal, undoing everyone's sorting (NEMA Best Practices, p.4, on how separation aids extraction)."
+            },
+            {
+              "id": "b",
+              "label": "Remove what you safely can, report the contamination to facilities and the waste committee, and log it so signage and reminders target the cause.",
+              "feedback": "Correct. Protect the batch where possible, report honestly, and fix the system - that is the segregation duty of s.20 put into practice (SWMA 2022, s.20)."
+            },
+            {
+              "id": "c",
+              "label": "Tip the whole bin into general waste to be safe.",
+              "feedback": "Overkill. You discard clean recyclables along with the contaminated part - it is better to salvage and report than to scrap the batch."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Contamination is a system failure, not just a personal one. Praise the salvage-plus-report pattern and connect it to s.20's duty to use designated collection points properly."
+        },
+        {
+          "type": "calculation",
+          "title": "Diversion estimate for your bin",
+          "formula_kind": "waste_diverted_pct",
+          "inputs": [
+            { "key": "total_kg", "label": "Total waste collected (kg)", "unit": "kg", "default": 50 },
+            { "key": "recycled_kg", "label": "Material sent to a verified recycler (kg)", "unit": "kg", "default": 15 }
+          ],
+          "note": "Educational estimate computed by EcoLearn's backend formulas. Not an official statistic. A diverted share is not proof of recovery - count only material with verified receipts from licensed recyclers."
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "EcoLearn's AI classifies a dropped bottle as 'plastic - recyclable'. Can the campus now report that bottle as recycled?",
+          "reveal": "No. Classification only guides sorting. A material counts as recycled when there is verified recovery: the item reaches an authorised recycler with verifiable weight and receipt records. Until then, the honest phrase is 'classified as recyclable'.",
+          "explanation": "This is EcoLearn's honesty rule for waste. Kenya's law parallels it: s.20 requires disposal via licensed providers or designated collection points (SWMA 2022, s.20), because what happens after the bin - collection, recovery, evidence - is where recycling actually happens."
+        },
+        {
+          "type": "quiz",
+          "title": "Waste Detective practice",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Under SWMA 2022 s.20, what must every waste generator do?",
+              "explanation": "The duty is segregation at source plus disposal through licensed providers or designated collection points, with penalties for breach.",
+              "options": [
+                { "label": "Segregate waste at source and dispose of it only via licensed providers or designated collection points.", "is_correct": true },
+                { "label": "Burn waste on site to save space.", "is_correct": false },
+                { "label": "Wait for the county to sort mixed waste.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "A batch of clean paper is contaminated with food waste at collection. What is the likely consequence?",
+              "explanation": "Contamination threatens the whole batch - materials recovery depends on clean streams, which is why source segregation is the law.",
+              "options": [
+                { "label": "The batch may be rejected and landfilled with general waste.", "is_correct": true },
+                { "label": "Contamination improves composting.", "is_correct": false },
+                { "label": "Nothing - recyclers accept any mix.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which statement is honest about EcoLearn's diversion calculation?",
+              "explanation": "It is an educational estimate built on declared inputs. Official rates need audited, verified recovery data.",
+              "options": [
+                { "label": "It is an educational estimate, not an official statistic or proof of recovery.", "is_correct": true },
+                { "label": "It is an official national recycling rate.", "is_correct": false },
+                { "label": "It proves every item classified recyclable was recycled.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "If an item is classified as recyclable, it has been recycled.",
+          "correction": "Myth. Classification guides sorting; recycling requires verified recovery - delivery to an authorised recycler with weight and receipt evidence. Until that record exists, say 'classified recyclable', not 'recycled'."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Where does contamination start along your daily route, and which one system change - signage, bin placement, or a monitoring rota - would prevent the most of it?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Waste Detective Mission",
+          "description": "Take the Waste challenge: audit one collection point this week - sort it, log contaminated items, and record the kilograms that went to a verified recycler with receipts.",
+          "challenge_domain": "waste"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "A student sorts a bottle correctly into the recycling bin. When can the campus count it as recycled?",
+          "explanation": "Classification guides sorting; recycling happens at verified recovery. Until receipts exist, say 'classified recyclable'.",
+          "options": [
+            { "label": "Immediately - correct sorting equals recycling.", "is_correct": false },
+            { "label": "Only when there is verified recovery at an authorised recycler with weight and receipt evidence.", "is_correct": true },
+            { "label": "As soon as EcoLearn's AI labels it recyclable.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which section of SWMA 2022 places the duty to segregate waste at source on every generator?",
+          "explanation": "s.20 requires source segregation and disposal via licensed providers or designated points, with fines for breach.",
+          "options": [
+            { "label": "s.20.", "is_correct": true },
+            { "label": "s.32.", "is_correct": false },
+            { "label": "The Water Act 2016.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Nairobi produces about 2,400 tons of waste daily. Per NEMA's booklet, roughly how much is recycled?",
+          "explanation": "The booklet reports only about 38% collected and less than 10% recycled (p.2).",
+          "options": [
+            { "label": "Less than 10%.", "is_correct": true },
+            { "label": "About 60%.", "is_correct": false },
+            { "label": "Nearly 100%.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Classified recyclable equals recycled.",
+        "verdict": "myth",
+        "correction": "Classification only guides sorting. Recycling means verified recovery - the material reaches an authorised recycler with verifiable weight and receipt records (the same chain s.20 requires: licensed providers and designated points). Without that evidence, EcoLearn reports 'classified recyclable', never 'recycled'."
+      },
+      "reflection_prompt": "Where does contamination start along your daily route, and which one system change - signage, bin placement, or a monitoring rota - would prevent the most of it?"
+    },
+    "sw": {
+      "title": "Mchunguzi wa Taka: Panga, Gunda Uchafuzi, Thibitisha Uchakavu",
+      "learning_objective": "Kutenganisha taka chuoani kwenye mitaro sahihi, kuzuia uchafuzi (contamination), na kueleza kwa nini urejesho uliothibitishwa tu - si utambulisho - unahesabiwa kama uchakavu (recycling).",
+      "body_markdown": "Vikapu viwili viko nje ya kisima chakula. Mwanafunzi anatupa chupa ya plastiki kwenye kikapu cha bluu na kutoka amefurahi. Je, chupa imechakatwa (recycled)? Hapana - hakuna kilichotokea bado isipokuwa tahadhari sahihi.\n\nSheria ya Kenya inaanza kwenye chanzo. Kifungu 20 cha Sustainable Waste Management Act 2022 kinataka kila mzalidhuru wa taka (waste generator) kutenganisha taka kwenye chanzo na kutupa kwa watoa huduma walioidhinishwa au vituo vilivyoteuliwa vya kukusanyia; kuvunja huku kunavuta faini hadi KSh 20,000 na/au gerezani hadi miezi sita (SWMA 2022, s.20). Kifungu 13 kinaweka Wajibu Uliyounganishwa wa Mzalishaji (Extended Producer Responsibility, EPR): walishaji wanabeba wajibu wa kupunguza uchafuzi wa bidhaa wanazoingiza sokoni Kenya, peke yao au kwa mpango wa pamoja (s.13).\n\nUkubwa wa changamoto ni halisi. Nairobi inazalisha takriban tani 2,400 za taka kila siku; asilimia 38 tu inakusanywa, na chini ya asilimia 10 inachakatwa (NEMA Best Practices, p.2). Kutenganisha taka kwenye chanzo husaidia kuvuna vifaa vinavyochakatwa - uchafuzi, kinyume chake, unaweza kutuma mzigo mzima bapa la taka.\n\nSasa kanira ya uaminifu. Utambulisho (classification) - kwa mtu, kikapu cha rangi maalum, au AI ya EcoLearn - unaongoza upangaji. Uchakavu hutokea tu pale vifaa vinapofika kwa mchakataji aliyeidhinishwa akina rekodi za uzito na risiti. Hadi ushahidi huo upo, tunasema 'imetambulika kuwa inachakatwa', si 'imechakatwa'. Nidhamu hiyo hiyo inatumika kwa hesabu za kuepusha taka: asilimia ya kielimu ni makadirio, si takwimu rasmi.\n\nMfano chuoani (wa kufikirika): kikapu cha karatasi maktabani kimechafuka na mabaki ya chakula. Ikiwa dereva atakataa mzigo mzima, karatasi iliyopangwa vizuri itaishia zamwe nayo.\n\nJukumu lako: panga vizuri, linda kikapu dhidi ya uchafuzi, na uliza swali moja kwa kila madai ya uchakavu - wapi rekodi ya urejesho uliothibitishwa?",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2025/10/SWMA-2022.pdf",
+      "source_citation": "SWMA 2022 (Cap. 387C): s.20 (PDF p.17), s.13 (PDF p.13); NEMA, Environmental Best Practices in Waste Management, PDF p.2 (Foreword)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Utambulisho si uchakavu",
+          "body": "Mambo matatu yanayotofautishwa mara nyingi huchanganyika: kutambua kitu (kuamua mitaro yake), kukikusanya (kukifikisha kwa mtoa huduma aliyeidhinishwa au kituo kilichoteuliwa, kama s.20 inavyotaka), na kukirejesha (mchakataji aliyeidhinishwa ukishughulikia kwa rekodi za uzito na risiti). Ni hatua ya tatu tu inayohesabiwa kama uchakavu. AI ya EcoLearn inaweza kusaidia hatua ya kwanza - haiwezi kamwe kuthibitisha ya tatu."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Ukimmeli wa Nairobi",
+          "stat": "Tani 2,400",
+          "stat_label": "Taka zinazozalishwa Nairobi kila siku - asilimia 38 tu inakusanywa, chini ya 10 inachakatwa",
+          "body": "Kitabu cha mazoea mazuri cha NEMA kinapima changamoto: sehemu iliyobaki ya taka za Nairobi huishia bapa la taka, mitaa na mitoni, au kuunguzwa. Kutenganisha kwenye chanzo ndiyo gharama ndogo ya kubadilisha mstari huo - ndiyo maana SWMA 2022 inauweka kuwa wajibu wa kisheria.",
+          "source": "NEMA, Environmental Best Practices in Waste Management, PDF p.2 (Foreword)"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Panga vitu vya chuo kwenye mitaro sahihi. Taka za kielektroniki (e-waste) zina utunzi maalum, na kitu kimoja tayari kimechafuka.",
+          "categories": [
+            { "id": "organic", "label": "Taka za kibaolojia (organic)" },
+            { "id": "recyclable", "label": "Vitu vinavyochakatwa (dry recyclables)" },
+            { "id": "ewaste", "label": "Taka za kielektroniki (utunzi maalum)" },
+            { "id": "contaminated", "label": "Imechafuka - taka za jumla" }
+          ],
+          "items": [
+            {
+              "id": "o1",
+              "label": "Ganda la ndizi kutoka kisima chakula",
+              "correct_category_id": "organic",
+              "explanation": "Mabaki ya chakula ni taka za kibaolojia; komposti (composting) inayakoa chini ya mazingira yaliyodhibitiwa (NEMA Best Practices, p.14)."
+            },
+            {
+              "id": "o2",
+              "label": "Chupa ya plastiki iliyo wazi na safi",
+              "correct_category_id": "recyclable",
+              "explanation": "Plastiki safi na kavu huelekea vitu vinavyochakatwa - mabaki yanaweza kuchafua mzigo mzima."
+            },
+            {
+              "id": "o3",
+              "label": "Chaji ya laptop iliyovunjika",
+              "correct_category_id": "ewaste",
+              "explanation": "Taka za kielektroniki zinatenganishwa na taka nyingine na kufikishwa vituoni vya ukusanyaji au kununua-upya - si kikapu cha jumla (NEMA E-Waste Guidelines, p.36)."
+            },
+            {
+              "id": "o4",
+              "label": "Karatasi ya kasahu ya delivery",
+              "correct_category_id": "recyclable",
+              "explanation": "Kasahu (cardboard) ni kati ya vitu vinavyochakatwa kavu; ibana iliyoipunguza nafasi ya kikapu."
+            },
+            {
+              "id": "o5",
+              "label": "Chombo cha chakula chenye mafuta na mabaki",
+              "correct_category_id": "contaminated",
+              "explanation": "Mabaki ya chakula yanachafua mizigo ya karatasi na plastiki. Mimina makaya kwenye taka za kibaolojia; kama chombo hakiwezi kusafishwa, huelekea taka za jumla."
+            },
+            {
+              "id": "o6",
+              "label": "Kibodi iliyo kufa kutoka maabara",
+              "correct_category_id": "ewaste",
+              "explanation": "Vifaa vya IT ni Jamii 3 (IT na mawasiliano) kwenye Jedwali 4.1 la NEMA (p.32) - mitaro wa utunzi maalum."
+            }
+          ]
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Alhamisi asubuhi: kituo cha kukusanyia vitu vinavyochakatwa nje ya maktaba kimechafuka - mtu amemwaga mabaki ya chakula kwenye kikapu cha karatasi, na dereva wa ukusanyaji anafika ndani ya saa moja. Kama mlinzi wa taka wa siku, unafanya nini?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Iache - makampuni ya uchakavu husafisha uchafuzi wakati wa kushughulikia.",
+              "feedback": "Dhani ya hatari. Uchafuzi unaweza kukataa mzigo mzima na kuutuma bapa la taka, kuangamiza juhudi za wote (NEMA Best Practices, p.4, jinsi kutenganisha kunavyosaidia kuvuna)."
+            },
+            {
+              "id": "b",
+              "label": "Ondoa unachoweza kwa usalama, ripoti uchafuzi kwa idara ya miundombinu na kamati ya taka, na kurekodi ili matangazo na vikumbusho vilenge sababu.",
+              "feedback": "Sahihi. Linda mzigo pale inapowezekana, ripoti kwa uaminifu, na urekebishe mfumo - ndiyo wajibu wa s.20 unavyotumika (SWMA 2022, s.20)."
+            },
+            {
+              "id": "c",
+              "label": "Mimina kikapu chote kwenye taka za jumla kwa usalama.",
+              "feedback": "Kupita kiasi. Unatupa vitu vizuri vinavyochakatwa pamoja na kilichochafuka - ni bora kuokoa na kuripoti kuliko kutupa mzima."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Uchafuzi ni kushindwa kwa mfumo, si kosa la mtu mmoja tu. Pongeza mwavu wa kuokoa-na-kuripoti na uunganishe na wajibu wa s.20 wa kutumia vituo vilivyoteuliwa vizuri."
+        },
+        {
+          "type": "calculation",
+          "title": "Makadirio ya taka zilizoepukwa bapa la taka",
+          "formula_kind": "waste_diverted_pct",
+          "inputs": [
+            { "key": "total_kg", "label": "Jumla ya taka zilizokusanywa (kg)", "unit": "kg", "default": 50 },
+            { "key": "recycled_kg", "label": "Vifaa vilivyofika mchakataji aliyethibitishwa (kg)", "unit": "kg", "default": 15 }
+          ],
+          "note": "Makadirio ya kielimu yanayokokotwa na fomula za backend ya EcoLearn. Si takwimu rasmi. Asilimia ya kuepusha si uthibitisho wa urejesho - hesabu tu vifaa vyenye risiti za watoa huduma walioidhinishwa."
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "AI ya EcoLearn inatambua chupa iliyotupwa kuwa 'plastiki - inachakatwa'. Je, chuo sasa kinaweza kuripoti chupa hiyo kama imechakatwa?",
+          "reveal": "Hapana. Utambulisho unaongoza upangaji tu. Vifaa huhesabiwa kama vimechakatwa pale kuna urejesho uliothibitishwa: kitu kinafika kwa mchakataji aliyeidhinishwa akina rekodi za uzito na risiti. Hadi wakati huo, msemo mwaminifu ni 'imetambulika kuwa inachakatwa'.",
+          "explanation": "Hii ni kanira ya uaminifu ya EcoLearn kwa taka. Sheria ya Kenya inafanana nayo: s.20 inataka utupaji kwa watoa huduma walioidhinishwa au vituo vilivyoteuliwa (SWMA 2022, s.20), kwa sababu kilichotokea baada ya kikapu - ukusanyaji, urejesho, ushahidi - ndipo uchakavu unapotokea."
+        },
+        {
+          "type": "quiz",
+          "title": "Mazoezi ya Mchunguzi wa Taka",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Chini ya SWMA 2022 s.20, kila mzalidhuru wa taka anatakiwa nini?",
+              "explanation": "Wajibu ni kutenganisha kwenye chanzo pamoja na kutupa kwa watoa huduma walioidhinishwa au vituo vilivyoteuliwa, na adhabu kwa kuvunja.",
+              "options": [
+                { "label": "Kutenganisha taka kwenye chanzo na kutupa kwa watoa huduma walioidhinishwa au vituo vilivyoteuliwa tu.", "is_correct": true },
+                { "label": "Kuchoma taka palepale kupunguza nafasi.", "is_correct": false },
+                { "label": "Kusubiri kaunti ipange taka mchanganyiko.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Mzigo wa karatasi safi umechafuka na mabaki ya chakula wakati wa ukusanyaji. Matokeo yanayoweza kutokea ni yapi?",
+              "explanation": "Uchafuzi unatishia mzigo mzima - urejesho wa vifaa unategemea mitaro safi, ndiyo maana kutenganisha kwenye chanzo ni sheria.",
+              "options": [
+                { "label": "Mzigo unaweza kukataliwa na kuishia zamwe na taka za jumla.", "is_correct": true },
+                { "label": "Uchafuzi huboresha komposti.", "is_correct": false },
+                { "label": "Hakuna - wachakataji wanakubali mchanganyiko wowote.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Taarifa gani ni ya uaminifu kuhusu hesabu ya kuepusha taka ya EcoLearn?",
+              "explanation": "Ni makadirio ya kielimu yanayotokana na ingizo zilizotangazwa. Viwango rasmi vinahitaji takwimu za urejesho zilizoandaliwa na kuthibitishwa.",
+              "options": [
+                { "label": "Ni makadirio ya kielimu, si takwimu rasmi wala uthibitisho wa urejesho.", "is_correct": true },
+                { "label": "Ni kiwango rasmi cha kitaifa cha uchakavu.", "is_correct": false },
+                { "label": "Inathibitisha kila kitu kilichotambuliwa kilichakatwa.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kama kitu kimetambuliwa kuwa kinachakatwa, basi kimachakatwa.",
+          "correction": "Si kweli. Utambulisho unaongoza upangaji; uchakavu unahitaji urejesho uliothibitishwa - kufika kwa mchakataji aliyeidhinishwa akina uzito na risiti. Hadi kumbukumbu hiyo ipo, sema 'imetambulika kuwa inachakatwa', si 'imechakatwa'."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Uchafuzi unaanzia wapi njia yako ya kila siku, na mabadiliko mawili ya mfumo - matangazo, mahali pa vikapu, au ratiba ya uangalizi - kingezuia vipi kwa wingi?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Jukumu la Mchunguzi wa Taka",
+          "description": "Chukua changamoto ya Taka: fanya ukaguzi wa kituo kimoja cha ukusanyaji wiki hii - panga, rekodi vitu vilivychafuka, na kumbuka kilogramu zilizofika kwa mchakataji aliyethibitishwa akina risiti.",
+          "challenge_domain": "waste"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Mwanafunzi anatupa chupa vizuri kwenye kikapu cha uchakavu. Lini chuo kinaweza kuihesabu kama imechakatwa?",
+          "explanation": "Utambulisho unaongoza upangaji; uchakavu hutokea kwa urejesho uliothibitishwa. Hadi risiti zipo, sema 'imetambulika kuwa inachakatwa'.",
+          "options": [
+            { "label": "Mara moja - kupanga vizuri ni sawa na kuchakatwa.", "is_correct": false },
+            { "label": "Tu pale kuna urejesho uliothibitishwa kwa mchakataji aliyeidhinishwa akina uzito na risiti.", "is_correct": true },
+            { "label": "Kwa haraka AI ya EcoLearn ikiitambua kuwa inachakatwa.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kifungu gani cha SWMA 2022 kinaweka wajibu wa kutenganisha taka kwenye chanzo kwa kila mzalidhuru?",
+          "explanation": "s.20 inataka kutenganisha kwenye chanzo na kutupa kwa watoa huduma walioidhinishwa au vituo vilivyoteuliwa, na faini kwa kuvunja.",
+          "options": [
+            { "label": "s.20.", "is_correct": true },
+            { "label": "s.32.", "is_correct": false },
+            { "label": "Water Act 2016.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Nairobi inazalisha takriban tani 2,400 za taka kila siku. Kwa mujibu wa kitabu cha NEMA, takriban kiasi gani kinachakatwa?",
+          "explanation": "Kitabu kinaripoti asilimia 38 tu inakusanywa na chini ya asilimia 10 inachakatwa (p.2).",
+          "options": [
+            { "label": "Chini ya asilimia 10.", "is_correct": true },
+            { "label": "Takriban asilimia 60.", "is_correct": false },
+            { "label": "Karibia asilimia 100.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Imetambulika kuwa inachakatwa ni sawa na imechakatwa.",
+        "verdict": "myth",
+        "correction": "Utambulisho unaongoza upangaji tu. Uchakavu unamaanisha urejesho uliothibitishwa - vifaa vinafika kwa mchakataji aliyeidhinishwa akina rekodi za uzito na risiti (mnyororo huo huo unaotakiwa na s.20: watoa huduma walioidhinishwa na vituo vilivyoteuliwa). Bila ushahidi huo, EcoLearn inaripoti 'imetambulika kuwa inachakatwa', si 'imechakatwa'."
+      },
+      "reflection_prompt": "Uchafuzi unaanzia wapi njia yako ya kila siku, na mabadiliko mawili ya mfumo - matangazo, mahali pa vikapu, au ratiba ya uangalizi - kingezuia vipi kwa wingi?"
+    }
+  }
+}

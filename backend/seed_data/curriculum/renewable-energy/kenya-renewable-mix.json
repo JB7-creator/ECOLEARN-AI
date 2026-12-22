@@ -1,0 +1,317 @@
+{
+  "lesson_slug": "kenya-renewable-mix",
+  "topic_slug": "renewable-energy",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 7"],
+  "translations": {
+    "en": {
+      "title": "Kenya's Renewable Mix: Geothermal, Hydro, Wind and Sun",
+      "learning_objective": "Compare the main sources in Kenya's 2025/26 electricity mix and explain why a varied mix keeps supply stable.",
+      "body_markdown": "Ask a classmate where Kenya's electricity comes from and you will probably hear one word: solar. The real answer is more interesting — and mostly underground.\n\nIn 2025/26, geothermal supplied 40.91% of Kenya's interconnected generation — 6,420.51 GWh of steam-driven power (EPRA 2026, p.15, Fig. 2.3). Hydropower followed at 22.65% (3,554.31 GWh), wind at 12.31% (1,931.72 GWh), and electricity imports at 12.19% (1,913.66 GWh). Most imports — 1,577.66 GWh, or 82.45% of the total — flowed in from Ethiopia through the shared interconnection (EPRA 2026, p.15, §2.1.3).\n\nCapacity and generation tell different stories. On installed capacity, geothermal holds 25.42%, hydro 21.88%, solar 14.73% and wind 10.94% (EPRA 2026, p.13, Table 2.1). Solar ranks high in capacity, but the report's extracted text does not show a clean share for solar generation — so treat any precise solar-generation figure with caution.\n\nWhy does the variety matter? Geothermal steam flows day and night, whatever the weather. Hydro depends on dam levels, which track the rains. Wind rises and falls with the seasons. Imports shift with supply in neighbouring countries. Because these patterns differ, a dip in one source can be partly covered by another, keeping supply steadier than any single source could.\n\nTotal generation climbed 8.44% to 15,692.81 GWh in 2025/26 (EPRA 2026, p.7, Foreword) — a bigger system running the same balancing act. Next time someone answers 'solar', share the mix chart with them.",
+      "source_url": "https://www.epra.go.ke/sites/default/files/2026-09/Energy%20%26%20Petroleum%20Statistics%20Report%202026.pdf",
+      "source_citation": "EPRA 2026: PDF p.7 (Foreword), p.13 (§2.1.1, Table 2.1), p.15 (§2.1.3, Figure 2.3)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "The 2025/26 interconnected mix",
+          "stat": "40.91%",
+          "stat_label": "geothermal's share of interconnected generation — the largest of any source",
+          "body": "Hydro supplied 22.65%, wind 12.31% and imports 12.19% of the mix. In installed capacity, geothermal holds 25.42%, hydro 21.88%, solar 14.73% and wind 10.94% (EPRA 2026, pp.13, 15).",
+          "source": "EPRA 2026, p.15, Fig. 2.3; p.13, Table 2.1"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Which single source supplied the most generated electricity in Kenya in 2025/26 — solar, geothermal, hydro or wind? Commit to your answer before checking.",
+          "reveal": "Geothermal — 40.91% of interconnected generation, about 6,420.51 GWh.",
+          "explanation": "Many people guess solar because panels are visible everywhere. But solar's clearest role appears in installed capacity (14.73%, Table 2.1), while geothermal dominates actual generation (EPRA 2026, pp.13, 15)."
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Why the mix matters",
+          "body": "Each source has a different rhythm: geothermal steam is steady, hydro follows rainfall, wind follows seasons, and imports follow regional supply. When one source dips, another can partly cover it. That complementarity is why a varied mix supports a stable grid better than any single source would."
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Sort each energy source into the category that matches how it captures energy.",
+          "categories": [
+            { "id": "geo", "label": "Geothermal" },
+            { "id": "hydro", "label": "Hydropower" },
+            { "id": "wind", "label": "Wind" },
+            { "id": "solar", "label": "Solar" }
+          ],
+          "items": [
+            {
+              "id": "i1",
+              "label": "Steam piped up from hot rock deep underground at Menengai",
+              "correct_category_id": "geo",
+              "explanation": "Menengai in Nakuru County added 70 MW of new geothermal in FY2025/26 (EPRA 2026, p.13, §2.1.1)."
+            },
+            {
+              "id": "i2",
+              "label": "Water released from dams, spinning turbines as it flows downhill",
+              "correct_category_id": "hydro",
+              "explanation": "Hydropower generated 3,554.31 GWh in 2025/26 (EPRA 2026, p.15, Fig. 2.3)."
+            },
+            {
+              "id": "i3",
+              "label": "Tall turbines turned by moving air across open land",
+              "correct_category_id": "wind",
+              "explanation": "Wind supplied 1,931.72 GWh, 12.31% of the mix (EPRA 2026, p.15, Fig. 2.3)."
+            },
+            {
+              "id": "i4",
+              "label": "Panels converting sunlight directly into electric current",
+              "correct_category_id": "solar",
+              "explanation": "Solar holds 14.73% of installed capacity (587.45 MW) (EPRA 2026, p.13, Table 2.1)."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Practice: know your sources",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Which source had the largest share of interconnected generation in 2025/26?",
+              "explanation": "Geothermal supplied 40.91% (6,420.51 GWh) (EPRA 2026, p.15, Fig. 2.3).",
+              "options": [
+                { "label": "Geothermal", "is_correct": true },
+                { "label": "Hydropower", "is_correct": false },
+                { "label": "Wind", "is_correct": false },
+                { "label": "Electricity imports", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "About how much of Kenya's generated electricity came from wind in 2025/26?",
+              "explanation": "Wind supplied 12.31% (1,931.72 GWh); 12.19% was the imports share (EPRA 2026, p.15, Fig. 2.3).",
+              "options": [
+                { "label": "12.31%", "is_correct": true },
+                { "label": "40.91%", "is_correct": false },
+                { "label": "22.65%", "is_correct": false },
+                { "label": "12.19%", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Why does Kenya benefit from generating electricity from many sources?",
+              "explanation": "Because weather, water and regional supply patterns differ, one source can partly cover another's weak period, steadying the grid (EPRA 2026, p.15, Fig. 2.3).",
+              "options": [
+                { "label": "Because the patterns of the sources differ, so one can cover another's dip", "is_correct": true },
+                { "label": "Because the mix makes electricity free for students", "is_correct": false },
+                { "label": "Because hydropower dams must be switched off every evening", "is_correct": false },
+                { "label": "Because geothermal steam only flows during rainy seasons", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Solar panels produce most of Kenya's electricity because they are visible everywhere.",
+          "correction": "The data tells a different story. In 2025/26 geothermal supplied 40.91% of interconnected generation, while solar held 14.73% of installed capacity. The report's extracted text does not show a clean solar generation share, so the impression from visible panels is misleading (EPRA 2026, pp.13, 15)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kenya's mix leans on underground heat more than on sunshine. Which source would you argue your county should expand next, and what would you need to check first — water availability, wind patterns, land, or grid connections?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Mix Detective Mission",
+          "description": "Build a one-page poster contrasting what people believe Kenya's energy mix is with what the 2025/26 data shows, and present it in class to earn education challenge credit.",
+          "challenge_domain": "education"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Which source supplied the largest share of Kenya's interconnected generation in 2025/26?",
+          "explanation": "Geothermal supplied 40.91% (6,420.51 GWh), ahead of hydro at 22.65% (EPRA 2026, p.15, Fig. 2.3).",
+          "options": [
+            { "label": "Geothermal (40.91%)", "is_correct": true },
+            { "label": "Hydropower", "is_correct": false },
+            { "label": "Wind", "is_correct": false },
+            { "label": "Electricity imports", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "How much of Kenya's total electricity imports in 2025/26 came from Ethiopia?",
+          "explanation": "Ethiopia supplied 1,577.66 GWh, about 82.45% of all imports (EPRA 2026, p.15, §2.1.3).",
+          "options": [
+            { "label": "82.45%", "is_correct": true },
+            { "label": "12.19%", "is_correct": false },
+            { "label": "8.44%", "is_correct": false },
+            { "label": "25.42%", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "What is the main reason a varied generation mix supports a stable electricity supply?",
+          "explanation": "The sources follow different patterns — steam is steady, hydro follows rains, wind follows seasons, imports follow neighbours — so they cover one another's dips (EPRA 2026, p.15, Fig. 2.3).",
+          "options": [
+            { "label": "The sources peak at different times, so they cover one another's weak periods", "is_correct": true },
+            { "label": "It allows every other plant to be closed permanently", "is_correct": false },
+            { "label": "It makes the grid independent of rainfall forever", "is_correct": false },
+            { "label": "It removes the need for any maintenance", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Solar panels produce most of Kenya's electricity.",
+        "verdict": "myth",
+        "correction": "In 2025/26 geothermal supplied 40.91% of interconnected generation — by far the largest share — while solar held 14.73% of installed capacity. Solar panels are simply more visible than underground steam wells (EPRA 2026, pp.13, 15)."
+      },
+      "reflection_prompt": "Kenya's mix leans on underground heat more than on sunshine. Which source would you argue your county should expand next, and what would you need to check first — water availability, wind patterns, land, or grid connections?"
+    },
+    "sw": {
+      "title": "Mchanganyiko wa Nishati Mbadala wa Kenya: Joto la Ardhi, Maji, Upepo na Jua",
+      "learning_objective": "Kulinganisha vyanzo vikuu vya umeme wa Kenya katika mwaka 2025/26 na kueleza kwa nini mchanganyiko tofauti tofauti unadumisha uimara wa usambazaji.",
+      "body_markdown": "Muulize mwanafunzi mwenzako umeme wa Kenya unatokaje, na labda atajibu neno moja: jua. Jibu halisi lina jambo la kuvutia zaidi — na liko chini ya ardhi hasa.\n\nMwaka 2025/26, nishati ya joto la ardhi (geothermal) ilitoa asilimia 40.91 ya uzalishaji uliounganishwa wa Kenya — GWh 6,420.51 (gigawati-saa) za umeme kutoka mvuke (EPRA 2026, uk. 15, Kielelezo 2.3). Umeme wa maji (hydropower) ulifuata kwa asilimia 22.65 (GWh 3,554.31), upepo kwa asilimia 12.31 (GWh 1,931.72), na umeme unaoingizwa (imports) kwa asilimia 12.19 (GWh 1,913.66). Uingizaji mwingi — GWh 1,577.66, yaani asilimia 82.45 ya jumla — ulitoka Ethiopia kupitia mistari inayounganisha nchi jirani (EPRA 2026, uk. 15, §2.1.3).\n\nUwezo na uzalishaji vinasimulia hadithi tofauti. Katika uwezo wa uzalishaji (installed capacity), joto la ardhi lina asilimia 25.42, maji asilimia 21.88, jua asilimia 14.73 na upepo asilimia 10.94 (EPRA 2026, uk. 13, Jedwali 2.1). Jua lina nafasi kubwa katika uwezo, ila maandishi ya ripoti hayaonyeshi asilimia safi ya uzalishaji wa jua — hivyo kuwa makini na namba yoyote kamili ya uzalishaji wa jua unayokutana nayo.\n\nKwa nini aina nyingi ni muhimu? Mvuke wa joto la ardhi unapita mchana na usiku, bila kujali hali ya hewa. Umeme wa maji unategemea kiwango cha mabwawa, yanayofuata mvua. Upepo hupanda na kushuka kadiri misimu inavyobadilika. Uingizaji unabadilika na hali ya nchi jirani. Kwa kuwa mfuatano huu hutofautiana, kupungua kwa chanzo kimoja kunaweza kufunikwa na chanzo kingine — hali inayodumisha usambazaji imara zaidi kuliko chanzo kimoja kingeweza.\n\nUzalishaji kwa jumla ulipanda 8.44% kufikia GWh 15,692.81 mwaka 2025/26 (EPRA 2026, uk. 7, Utangulizi) — mfumo mkubwa zaidi, ukifanya zoezi lile lile la kusawazisha. Wakati mwingine mtu akijibu 'jua', mwoneshe mchoro wa mchanganyiko.",
+      "source_url": "https://www.epra.go.ke/sites/default/files/2026-09/Energy%20%26%20Petroleum%20Statistics%20Report%202026.pdf",
+      "source_citation": "EPRA 2026: PDF uk. 7 (Utangulizi), uk. 13 (§2.1.1, Jedwali 2.1), uk. 15 (§2.1.3, Kielelezo 2.3)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Mchanganyiko uliounganishwa wa 2025/26",
+          "stat": "40.91%",
+          "stat_label": "asilimia ya joto la ardhi katika uzalishaji uliounganishwa — kubwa kuliko vyanzo vyote",
+          "body": "Maji ilitoa asilimia 22.65, upepo asilimia 12.31 na uingizaji asilimia 12.19 ya mchanganyiko. Katika uwezo uliosakafwa, joto la ardhi lina asilimia 25.42, maji asilimia 21.88, jua asilimia 14.73 na upepo asilimia 10.94 (EPRA 2026, uk. 13 na 15).",
+          "source": "EPRA 2026, uk. 15, Kielelezo 2.3; uk. 13, Jedwali 2.1"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Ni chanzo kipi kimoja kilichotoa umeme mwingi zaidi uliozalishwa nchini Kenya mwaka 2025/26 — jua, joto la ardhi, maji au upepo? Simama na jibu lako kabla ya kuangalia.",
+          "reveal": "Joto la ardhi — asilimia 40.91 ya uzalishaji uliounganishwa, takriban GWh 6,420.51.",
+          "explanation": "Watu wengi hujibu jua kwa sababu paneli zinaonekana kila mahali. Ila jukumu la jua linaonekana wazi zaidi katika uwezo uliosakafwa (asilimia 14.73, Jedwali 2.1), wakati joto la ardhi linatawala uzalishaji halisi (EPRA 2026, uk. 13 na 15)."
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Kwa nini mchanganyiko ni muhimu",
+          "body": "Kila chanzo kina mduara wake wa muda: mvuke wa joto la ardhi ni thabiti, maji yanafuata mvua, upepo unafuata misimu, na uingizaji unafuata usambazaji wa nchi jirani. Chanzo kimoja kikipungua, kingine kinaweza kufunikia sehemu yake. Ushirikiano huu ndiyo unaoifanya mchanganyiko tofauti tofauti kuunga mkono gridi imara zaidi kuliko chanzo kimoja choweza."
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Panga kila chanzo cha nishati katika aina inayolingana na jinsi inavyopata nishati.",
+          "categories": [
+            { "id": "geo", "label": "Joto la ardhi (Geothermal)" },
+            { "id": "hydro", "label": "Umeme wa maji (Hydropower)" },
+            { "id": "wind", "label": "Nishati ya upepo" },
+            { "id": "solar", "label": "Nishati ya jua" }
+          ],
+          "items": [
+            {
+              "id": "i1",
+              "label": "Mvuke unaochotwa kutoka mwamba moto ulio chini ya ardhi Menengai",
+              "correct_category_id": "geo",
+              "explanation": "Menengai, Kaunti ya Nakuru, iliongeza megawati 70 mpya za joto la ardhi katika FY2025/26 (EPRA 2026, uk. 13, §2.1.1)."
+            },
+            {
+              "id": "i2",
+              "label": "Maji yanayotolewa kutoka mabwawa, yakizungusha turbine zinapotua chini",
+              "correct_category_id": "hydro",
+              "explanation": "Umeme wa maji ulizalisha GWh 3,554.31 mwaka 2025/26 (EPRA 2026, uk. 15, Kielelezo 2.3)."
+            },
+            {
+              "id": "i3",
+              "label": "Turbine ndefu zinazozungushwa na upepo unaoenda katika nchi wazi",
+              "correct_category_id": "wind",
+              "explanation": "Upepo ulitoa GWh 1,931.72, asilimia 12.31 ya mchanganyiko (EPRA 2026, uk. 15, Kielelezo 2.3)."
+            },
+            {
+              "id": "i4",
+              "label": "Paneli zinazogeza mwanga wa jua moja kwa moja kuwa umeme",
+              "correct_category_id": "solar",
+              "explanation": "Jua lina asilimia 14.73 ya uwezo uliosakafwa (MW 587.45) (EPRA 2026, uk. 13, Jedwali 2.1)."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Zoezi: fahama vyanzo vyako",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Ni chanzo kipi kilikuwa na asilimia kubwa zaidi ya uzalishaji uliounganishwa mwaka 2025/26?",
+              "explanation": "Joto la ardhi lilitoa asilimia 40.91 (GWh 6,420.51) (EPRA 2026, uk. 15, Kielelezo 2.3).",
+              "options": [
+                { "label": "Joto la ardhi (geothermal)", "is_correct": true },
+                { "label": "Umeme wa maji (hydro)", "is_correct": false },
+                { "label": "Nishati ya upepo", "is_correct": false },
+                { "label": "Umeme unaoingizwa (imports)", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Takriban, umeme mangapi wa Kenya uliozalishwa mwaka 2025/26 ulitoka kwenye upepo?",
+              "explanation": "Upepo ulitoa asilimia 12.31 (GWh 1,931.72); asilimia 12.19 ilikuwa sehemu ya uingizaji (EPRA 2026, uk. 15, Kielelezo 2.3).",
+              "options": [
+                { "label": "Asilimia 12.31", "is_correct": true },
+                { "label": "Asilimia 40.91", "is_correct": false },
+                { "label": "Asilimia 22.65", "is_correct": false },
+                { "label": "Asilimia 12.19", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kwa nini Kenya hufaidika na kuzalisha umeme kutoka vyanzo vingi?",
+              "explanation": "Kwa sababu hali ya hewa, maji na usambazaji wa nchi jirani hufuata mfuatano tofauti, chanzo kimoja kinaweza kufunikia kupungua kwa kingine, hali inayodumisha gridi (EPRA 2026, uk. 15, Kielelezo 2.3).",
+              "options": [
+                { "label": "Kwa sababu vyanzo vinafanya kazi vizuri kwa nyakati tofauti, kimoja kinafunikia kupungua kwa kingine", "is_correct": true },
+                { "label": "Kwa sababu mchanganyiko unaifanya umeme kuwa bure kwa wanafunzi", "is_correct": false },
+                { "label": "Kwa sababu mabwawa ya umeme wa maji lazima yazimwe kila jioni", "is_correct": false },
+                { "label": "Kwa sababu mvuke wa joto la ardhi unapita tu katika misimu ya mvua", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Paneli za jua ndizo zinazozalisha umeme mwingi zaidi wa Kenya kwa sababu zinaonekana kila mahali.",
+          "correction": "Takwimu zinaonyesha hadithi tofauti. Mwaka 2025/26 joto la ardhi lilitoa asilimia 40.91 ya uzalishaji uliounganishwa, ilhali jua lilikuwa na asilimia 14.73 ya uwezo uliosakafwa. Maandishi ya ripoti hayaonyeshi asilimia safi ya uzalishaji wa jua, kwa hiyo mwonekano wa paneli ni mtazamo unaodanganya (EPRA 2026, uk. 13 na 15)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Mchanganyiko wa Kenya unategemea joto la chini ya ardhi kuliko jua la angani. Ni chanzo kipi ungepende kaunti yako kiweke nguvu kifanye kazi kipya, na ni nini ungelazimika kupima kwanza — upatikanaji wa maji, mfuatano wa upepo, ardhi, au miunganisho ya gridi?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Missioni ya Mpelelezi wa Mchanganyiko",
+          "description": "Tengeneza bango la ukurasa mmoja linaloonyesha tofauti kati ya imani ya watu kuhusu mchanganyiko wa nishati ya Kenya na takwimu halisi za 2025/26, kisha uwasilishe darasani kupata alama za changamoto ya elimu.",
+          "challenge_domain": "education"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Ni chanzo kipi kilichotoa asilimia kubwa zaidi ya uzalishaji uliounganishwa wa Kenya mwaka 2025/26?",
+          "explanation": "Joto la ardhi lilitoa asilimia 40.91 (GWh 6,420.51), likitangulia maji kwa asilimia 22.65 (EPRA 2026, uk. 15, Kielelezo 2.3).",
+          "options": [
+            { "label": "Joto la ardhi (asilimia 40.91)", "is_correct": true },
+            { "label": "Umeme wa maji", "is_correct": false },
+            { "label": "Nishati ya upepo", "is_correct": false },
+            { "label": "Umeme unaoingizwa", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Umeme mwingi kiasi gani wa Kenya unaoingizwa mwaka 2025/26 ulitoka Ethiopia?",
+          "explanation": "Uingizaji kutoka Ethiopia ulikuwa GWh 1,577.66 — asilimia 82.45 ya jumla ya umeme unaoingizwa (EPRA 2026, uk. 15, §2.1.3).",
+          "options": [
+            { "label": "Asilimia 82.45", "is_correct": true },
+            { "label": "Asilimia 12.19", "is_correct": false },
+            { "label": "Asilimia 8.44", "is_correct": false },
+            { "label": "Asilimia 25.42", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Ni sababu kuu gani inayofanya mchanganyiko tofauti tofauti wa uzalishaji kuunga mkono usambazaji imara wa umeme?",
+          "explanation": "Vyanzo vinafika kilele kwa nyakati tofauti — mvuke ni thabiti, maji yanafuata mvua, upepo unafuata misimu, uingizaji unafuata majirani — hivyo vinafunikiana vipindi dhaifu (EPRA 2026, uk. 15, Kielelezo 2.3).",
+          "options": [
+            { "label": "Vyanzo vinafanya kazi vizuri kwa nyakati tofauti, hivyo vinafunikiana vipindi dhaifu", "is_correct": true },
+            { "label": "Huruhusu mitambo yote mingine kufungwa milele", "is_correct": false },
+            { "label": "Inafanya gridi kuwa huru na mvua milele", "is_correct": false },
+            { "label": "Inaondoa haja ya matunzo yoyote", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Paneli za jua ndizo zinazozalisha umeme mwingi zaidi wa Kenya.",
+        "verdict": "myth",
+        "correction": "Mwaka 2025/26 joto la ardhi lilitoa asilimia 40.91 ya uzalishaji uliounganishwa — sehemu kubwa zaidi kwa mbali — ilhali jua lilikuwa na asilimia 14.73 ya uwezo uliosakafwa. Paneli za jua zinaonekana zaidi tu kuliko visima vya mvuke chini ya ardhi (EPRA 2026, uk. 13 na 15)."
+      },
+      "reflection_prompt": "Mchanganyiko wa Kenya unategemea joto la chini ya ardhi kuliko jua la angani. Ni chanzo kipi ungepende kaunti yako kiweke nguvu kifanye kazi kipya, na ni nini ungelazimika kupima kwanza — upatikanaji wa maji, mfuatano wa upepo, ardhi, au miunganisho ya gridi?"
+    }
+  }
+}
