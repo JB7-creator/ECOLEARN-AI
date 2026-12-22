@@ -13,6 +13,17 @@ Guardrails:
 2. PII (emails, phone numbers) is redacted before leaving EcoLearn AI.
 3. All M1 lesson citations are verified against retrieved approved lesson_ids.
 4. Circuit breaker skips rate-limited/failing providers automatically for AI_CIRCUIT_COOLDOWN_SECONDS.
+5. Bounded failover: the whole provider chain must finish within AI_FAILOVER_BUDGET_SECONDS
+   (deadline is checked before starting each provider except the first) so a request can never
+    hang cycling through every provider.
+6. Transient errors (rate limits, timeouts, connection errors, 5xx) are retried on the SAME
+   provider with short exponential backoff (AI_TRANSIENT_RETRY_ATTEMPTS, capped 1s per sleep)
+   before the provider is marked failed; a provider only trips its circuit after retries are
+   exhausted and AI_CIRCUIT_FAILURE_THRESHOLD consecutive failures have been recorded.
+7. Optional telemetry: set ``gateway.usage_recorder = fn`` to receive an ``AIUsageEvent``
+   after every provider attempt concludes (success, transient_failure while retrying, or
+   final failure). Recorder exceptions are logged and swallowed — telemetry can never
+   break a user-facing completion.
 """
 
 from __future__ import annotations
@@ -90,6 +101,27 @@ class GatewayResponse:
 
 
 @dataclass(frozen=True, slots=True)
+class AIUsageEvent:
+    """Per-provider-attempt telemetry emitted via the optional ``usage_recorder`` hook.
+
+    ``status`` is one of "success", "transient_failure" (an intermediate attempt
+    that will be retried on the same provider), or "failure" (final attempt that
+    marks the provider failed). Observability-only; never used for control flow.
+    """
+
+    task: str
+    provider: str
+    model: str
+    status: str
+    attempt: int
+    latency_ms: int
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    error_type: str | None
+    fallback_used: bool
+
+
+@dataclass(frozen=True, slots=True)
 class CitationCheckResult:
     verified_ids: tuple[str, ...]
     stripped_ids: tuple[str, ...]
@@ -102,6 +134,44 @@ class AIGatewayUnavailableError(RuntimeError):
     def __init__(self, message: str, attempted: list[str]) -> None:
         super().__init__(message)
         self.attempted = attempted
+
+
+# Error type names treated as retryable provider hiccups. Matched by type NAME
+# (never an openai import at module level) so provider SDK exceptions from any
+# OpenAI-compatible client qualify without a hard dependency.
+_TRANSIENT_ERROR_TYPE_NAMES = frozenset(
+    {
+        "RateLimitError",
+        "APITimeoutError",
+        "APIConnectionError",
+        "InternalServerError",
+        "TimeoutError",
+        "ConnectionError",
+    }
+)
+_TRANSIENT_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
+
+
+def is_transient_ai_error(exc: BaseException) -> bool:
+    """Best-effort classification of provider errors as retryable/transient.
+
+    Uses safe getattr chains over common SDK shapes (openai raises exceptions
+    carrying ``status_code``; some clients expose ``status`` or an httpx
+    ``response``). Never imports openai at module level.
+    """
+    if type(exc).__name__ in _TRANSIENT_ERROR_TYPE_NAMES:
+        return True
+    status_code = getattr(exc, "status_code", None)
+    if isinstance(status_code, int) and status_code in _TRANSIENT_HTTP_STATUSES:
+        return True
+    status_attr = getattr(exc, "status", None)
+    if isinstance(status_attr, int) and status_attr in _TRANSIENT_HTTP_STATUSES:
+        return True
+    response = getattr(exc, "response", None)
+    response_status = getattr(response, "status_code", None)
+    if isinstance(response_status, int) and response_status in _TRANSIENT_HTTP_STATUSES:
+        return True
+    return False
 
 
 def redact_pii(text: str) -> str:
@@ -286,12 +356,17 @@ class AIGateway:
         settings: Settings | None = None,
         completion_fn: CompletionFn | None = None,
         clock: Callable[[], float] | None = None,
+        sleeper: Callable[[float], None] | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.providers = build_provider_registry(self.settings)
         self._complete = completion_fn or _default_openai_completion
         self._clock = clock or time.monotonic
+        self._sleeper = sleeper or time.sleep
         self._circuits: dict[str, CircuitState] = {}
+        # Optional per-attempt telemetry hook; settable post-construction:
+        #   gateway.usage_recorder = lambda event: ...
+        self.usage_recorder: Callable[[AIUsageEvent], None] | None = None
 
     def _sanitize_messages(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if not self.settings.ai_pii_redaction_enabled:
@@ -336,17 +411,57 @@ class AIGateway:
         state = self._circuits.setdefault(provider_name, CircuitState())
         state.failures += 1
         state.last_error = type(exc).__name__
-        state.open_until = now + self.settings.ai_circuit_cooldown_seconds
-        logger.warning(
-            "AI provider '%s' circuit opened for %ss after %s",
-            provider_name,
-            self.settings.ai_circuit_cooldown_seconds,
-            type(exc).__name__,
-        )
+        # Always record the failure + last_error; only OPEN the circuit once the
+        # configured consecutive-failure threshold is reached (default 1 preserves
+        # the original single-failure trip behavior).
+        if state.failures >= self.settings.ai_circuit_failure_threshold:
+            state.open_until = now + self.settings.ai_circuit_cooldown_seconds
+            logger.warning(
+                "AI provider '%s' circuit opened for %ss after %s (failures=%s)",
+                provider_name,
+                self.settings.ai_circuit_cooldown_seconds,
+                type(exc).__name__,
+                state.failures,
+            )
 
     def _record_success(self, provider_name: str) -> None:
         if provider_name in self._circuits:
             self._circuits[provider_name] = CircuitState()
+
+    def _emit_usage(
+        self,
+        *,
+        task: AITask,
+        provider: str,
+        model: str,
+        status: str,
+        attempt: int,
+        latency_ms: int,
+        prompt_tokens: int | None,
+        completion_tokens: int | None,
+        error_type: str | None,
+        fallback_used: bool,
+    ) -> None:
+        """Safely publish one AIUsageEvent; recorder failures must never break completion."""
+        recorder = self.usage_recorder
+        if recorder is None:
+            return
+        event = AIUsageEvent(
+            task=task.value,
+            provider=provider,
+            model=model,
+            status=status,
+            attempt=attempt,
+            latency_ms=latency_ms,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            error_type=error_type,
+            fallback_used=fallback_used,
+        )
+        try:
+            recorder(event)
+        except Exception:  # noqa: BLE001 - telemetry is advisory only
+            logger.warning("AI usage recorder raised; event ignored.", exc_info=True)
 
     def generate(
         self,
@@ -370,41 +485,97 @@ class AIGateway:
         safe_messages = self._sanitize_messages(messages)
         attempted: list[str] = []
         warnings: list[str] = []
+        deadline = self._clock() + self.settings.ai_failover_budget_seconds
+        retries_allowed = max(0, int(self.settings.ai_transient_retry_attempts))
 
         for idx, (spec, model) in enumerate(chain):
+            # Bounded failover: never START a new provider past the deadline
+            # (the first provider is always given its one chance).
+            if idx > 0 and self._clock() >= deadline:
+                raise AIGatewayUnavailableError(
+                    f"Failover budget exhausted for task '{task.value}'.",
+                    attempted=attempted,
+                )
             attempted.append(spec.name)
             started = self._clock()
-            try:
-                text, p_tok, c_tok = self._complete(
-                    spec,
-                    model,
-                    safe_messages,
-                    temperature,
-                    max_tokens,
-                    self.settings.ai_request_timeout_seconds,
-                )
-                if not text:
-                    raise ValueError("Empty completion returned.")
-                self._record_success(spec.name)
-                if spec.prototype_only:
-                    warnings.append(f"Provider '{spec.name}' is prototyping/non-commercial only.")
-                latency_ms = int((self._clock() - started) * 1000)
-                return GatewayResponse(
-                    text=text,
-                    provider=spec.name,
-                    model=model,
-                    task=task,
-                    latency_ms=latency_ms,
-                    attempted_providers=tuple(attempted),
-                    fallback_used=idx > 0,
-                    prompt_tokens=p_tok,
-                    completion_tokens=c_tok,
-                    warnings=tuple(warnings),
-                    advisory_label=advisory_label,
-                )
-            except Exception as exc:
-                self._record_failure(spec.name, exc)
-                warnings.append(f"{spec.name} failed ({type(exc).__name__}); trying next.")
+            attempt = 0
+            while True:
+                try:
+                    text, p_tok, c_tok = self._complete(
+                        spec,
+                        model,
+                        safe_messages,
+                        temperature,
+                        max_tokens,
+                        self.settings.ai_request_timeout_seconds,
+                    )
+                    if not text:
+                        raise ValueError("Empty completion returned.")
+                    self._record_success(spec.name)
+                    if spec.prototype_only:
+                        warnings.append(f"Provider '{spec.name}' is prototyping/non-commercial only.")
+                    latency_ms = int((self._clock() - started) * 1000)
+                    self._emit_usage(
+                        task=task,
+                        provider=spec.name,
+                        model=model,
+                        status="success",
+                        attempt=attempt + 1,
+                        latency_ms=latency_ms,
+                        prompt_tokens=p_tok,
+                        completion_tokens=c_tok,
+                        error_type=None,
+                        fallback_used=idx > 0,
+                    )
+                    return GatewayResponse(
+                        text=text,
+                        provider=spec.name,
+                        model=model,
+                        task=task,
+                        latency_ms=latency_ms,
+                        attempted_providers=tuple(attempted),
+                        fallback_used=idx > 0,
+                        prompt_tokens=p_tok,
+                        completion_tokens=c_tok,
+                        warnings=tuple(warnings),
+                        advisory_label=advisory_label,
+                    )
+                except Exception as exc:
+                    transient = is_transient_ai_error(exc)
+                    latency_ms = int((self._clock() - started) * 1000)
+                    if transient and attempt < retries_allowed:
+                        self._emit_usage(
+                            task=task,
+                            provider=spec.name,
+                            model=model,
+                            status="transient_failure",
+                            attempt=attempt + 1,
+                            latency_ms=latency_ms,
+                            prompt_tokens=None,
+                            completion_tokens=None,
+                            error_type=type(exc).__name__,
+                            fallback_used=idx > 0,
+                        )
+                        self._sleeper(min(1.0, 0.25 * (2**attempt)))
+                        attempt += 1
+                        continue
+                    # Retries exhausted (or non-transient): the provider is now
+                    # marked failed for circuit-breaker purposes.
+                    self._record_failure(spec.name, exc)
+                    self._emit_usage(
+                        task=task,
+                        provider=spec.name,
+                        model=model,
+                        status="failure",
+                        attempt=attempt + 1,
+                        latency_ms=latency_ms,
+                        prompt_tokens=None,
+                        completion_tokens=None,
+                        error_type=type(exc).__name__,
+                        fallback_used=idx > 0,
+                    )
+                    warnings.append(f"{spec.name} failed ({type(exc).__name__}); trying next.")
+                    break
 
         raise AIGatewayUnavailableError(
             f"All providers failed for task '{task.value}'.",
