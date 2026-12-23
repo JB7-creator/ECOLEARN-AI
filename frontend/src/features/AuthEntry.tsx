@@ -111,7 +111,7 @@ export function AuthEntry() {
         aria-hidden="true"
         className="absolute inset-0 -z-30 h-full w-full object-cover object-[58%_center]"
       />
-      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[linear-gradient(90deg,rgba(7,24,15,0.82)_0%,rgba(7,24,15,0.58)_43%,rgba(7,24,15,0.22)_100%)] max-lg:bg-[linear-gradient(180deg,rgba(7,24,15,0.78)_0%,rgba(7,24,15,0.42)_34%,rgba(7,24,15,0.62)_100%)]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[linear-gradient(90deg,rgba(7,24,15,0.88)_0%,rgba(7,24,15,0.66)_43%,rgba(7,24,15,0.5)_100%)] max-lg:bg-[linear-gradient(180deg,rgba(7,24,15,0.82)_0%,rgba(7,24,15,0.5)_34%,rgba(7,24,15,0.68)_100%)]" />
 
       <div className="mx-auto flex min-h-[100dvh] max-w-[1440px] flex-col px-4 py-0 sm:px-8 lg:px-12">
         <header className="flex items-center justify-between gap-2 py-4 sm:gap-4 sm:py-7">
@@ -163,7 +163,7 @@ export function AuthEntry() {
           </section>
 
           <section aria-labelledby="auth-title" className="w-full max-w-xl justify-self-center lg:justify-self-end">
-            <div className="rounded-[14px] border border-white/55 bg-[#FFFEFB]/[0.92] p-5 shadow-[0_24px_80px_rgba(7,24,15,0.38)] backdrop-blur-[18px] sm:p-7 lg:p-8">
+            <div className="rounded-[14px] border border-white/60 bg-[#FFFEFB]/[0.97] p-5 shadow-[0_24px_80px_rgba(7,24,15,0.45)] backdrop-blur-[8px] sm:p-7 lg:p-8">
               {supabaseReady ? (
                 <div role="group" aria-label="Account access" className="grid grid-cols-2 rounded-[8px] bg-[#EDF3EF] p-1">
                   <button
@@ -238,7 +238,7 @@ export function AuthEntry() {
                     type="button"
                     disabled={loading}
                     onClick={() => void signInWithOAuth("google")}
-                    className="mt-5 flex min-h-11 w-full items-center justify-center gap-2.5 rounded-[7px] border border-[#C9D0C8] bg-white px-4 py-2.5 text-sm font-semibold text-[#193527] transition-colors hover:border-[#1B4332] hover:bg-[#F7F9F6] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-5 flex min-h-11 w-full items-center justify-center gap-2.5 rounded-[7px] border border-[#0C241B] bg-[#0C241B] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#1B4332] hover:bg-[#1B4332] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span aria-hidden="true" className="font-bold text-[#4285F4]">G</span>
                     Continue with Google
