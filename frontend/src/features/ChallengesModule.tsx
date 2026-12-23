@@ -1,13 +1,25 @@
 import {
   CheckCircle2,
   ClipboardCheck,
+  Info,
   Plus,
   RefreshCw,
   Send,
+  ShieldCheck,
   Trophy,
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   createChallenge,
   fetchChallenges,
@@ -23,11 +35,37 @@ import {
 } from "../api/challenges";
 import { ApiError, type UserRole } from "../api/client";
 import { ROLE_LABELS, useAuth } from "../auth/AuthContext";
-import { EmptyDataState, StatusPill } from "../components/ui";
+import { EmptyDataState, PageBanner, StatusPill } from "../components/ui";
+import { HERO_MEDIA } from "../lib/media";
+import { AIMissionSuggestions } from "./challenges/AIMissionSuggestions";
 
 type TabKey = "browse" | "mine" | "queue" | "leaderboard";
 
 const VERIFIER_ROLES: UserRole[] = ["educator", "waste_staff", "facilities_staff", "admin"];
+
+const PREVIEW_CHALLENGES = [
+  {
+    id: "preview-1",
+    title: "Native tree planting drive",
+    description: "Join the campus green club to plant indigenous seedlings around the north walkway.",
+    domain: "campaign",
+    points: 40,
+  },
+  {
+    id: "preview-2",
+    title: "Clean plastics audit",
+    description: "Sort rinsed PET bottles correctly across Hostel Block A collection points.",
+    domain: "waste",
+    points: 25,
+  },
+  {
+    id: "preview-3",
+    title: "Water conservation check",
+    description: "Complete the water anomaly module and submit a campus conservation reflection.",
+    domain: "education",
+    points: 20,
+  },
+];
 
 export function ChallengesModule() {
   const { user } = useAuth();
@@ -45,15 +83,11 @@ export function ChallengesModule() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Participation submission state
   const [submitTarget, setSubmitTarget] = useState<Challenge | null>(null);
   const [summaryNote, setSummaryNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  // Verification note state
   const [verifyNoteById, setVerifyNoteById] = useState<Record<string, string>>({});
 
-  // Admin create challenge state
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
@@ -79,9 +113,7 @@ export function ChallengesModule() {
         setQueue(pending);
       }
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Could not reach the challenges API."
-      );
+      setError(err instanceof ApiError ? err.message : "Could not reach the challenges API.");
     } finally {
       setLoading(false);
     }
@@ -127,11 +159,7 @@ export function ChallengesModule() {
       );
       await loadData();
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not process verification decision."
-      );
+      setError(err instanceof ApiError ? err.message : "Could not process verification decision.");
     }
   };
 
@@ -162,41 +190,68 @@ export function ChallengesModule() {
     challenges.find((c) => c.id === id)?.title ?? "Campus challenge";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Green challenges and verification
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Zero points are granted on submission. Self-verification is blocked for every role.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <StatusPill tone="forest" label="SELECT FOR UPDATE ledger lock" />
+    <div className="space-y-5">
+      <PageBanner
+        eyebrow="Campus participation"
+        title="Green"
+        accentWord="challenges"
+        description="Complete practical sustainability actions on campus. Points enter your verified record only after independent staff review."
+        imageSrc={HERO_MEDIA.greenChallenges.src}
+        imageAlt={HERO_MEDIA.greenChallenges.alt}
+        caption={HERO_MEDIA.greenChallenges.caption}
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0B1F17]/55 px-3 py-1 text-xs font-medium text-[#E8F1EC] backdrop-blur-sm">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#A7E2BC]" aria-hidden="true" />
+            Independently verified by staff
+          </span>
           {!isPreview && token ? (
             <button
               type="button"
               onClick={() => void loadData()}
               disabled={loading}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] border border-[#2B624A] bg-[#143628] px-3 text-xs font-semibold text-white transition-colors hover:border-[#E87A33] disabled:opacity-60"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/25 bg-[#0B1F17]/55 px-3 text-xs font-semibold text-white backdrop-blur-sm hover:bg-[#0B1F17]/75 disabled:opacity-60"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
               Refresh
             </button>
           ) : null}
         </div>
-      </div>
+      </PageBanner>
 
       {isPreview || !token ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <EmptyDataState
-              title="Live challenges require a signed-in account"
-              description="Preview workspaces carry no campus identity. Sign in with your Supabase account to browse active challenges, submit participation, verify entries, and view verified leaderboard points."
-            />
+        <div className="space-y-5">
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-[10px] border border-[#E6C7AE] bg-[#FAF3ED] px-4 py-3 text-sm text-[#4A2E1F]"
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
+            <div>
+              <span className="font-semibold text-[#3B2418]">Preview catalogue.</span>{" "}
+              Sign in with your Supabase account to submit real participation notes, review verification queues, and view the live verified leaderboard.
+            </div>
           </div>
-          <VerificationRulesCard />
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+              {PREVIEW_CHALLENGES.map((ch) => (
+                <article key={ch.id} className="eco-card flex flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <StatusPill tone="coffee" label={ch.domain} />
+                      <StatusPill tone="forest" label={`${ch.points} pts upon verification`} />
+                    </div>
+                    <h2 className="mt-3 font-display text-base font-bold text-[#0C241B]">{ch.title}</h2>
+                    <p className="mt-1.5 text-xs leading-5 text-[#566B60]">{ch.description}</p>
+                  </div>
+                  <p className="mt-4 border-t border-[#EDF1EE] pt-3 text-xs font-medium text-[#9E3F0B]">
+                    Sign in to participate
+                  </p>
+                </article>
+              ))}
+            </div>
+            <VerificationRulesCard />
+          </div>
         </div>
       ) : (
         <>
@@ -218,10 +273,10 @@ export function ChallengesModule() {
                   role="tab"
                   aria-selected={tab === item.key}
                   onClick={() => setTab(item.key)}
-                  className={`min-h-10 rounded-[6px] border px-3.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-10 rounded-[9px] border px-3.5 text-xs font-semibold transition-colors ${
                     tab === item.key
-                      ? "border-[#E5884A] bg-[#B84E10] text-white"
-                      : "border-[#2B624A] bg-[#143628] text-[#B7CBC0] hover:text-white"
+                      ? "border-[#B84E10] bg-[#B84E10] text-white shadow-sm"
+                      : "border-[#DCE3DF] bg-white text-[#344A3F] hover:border-[#B84E10]/50"
                   }`}
                 >
                   {item.label}
@@ -233,29 +288,23 @@ export function ChallengesModule() {
               <button
                 type="button"
                 onClick={() => setShowCreate((prev) => !prev)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-3.5 text-xs font-semibold text-white hover:bg-[#CF5E18]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[9px] bg-[#1B4332] px-3.5 text-xs font-semibold text-white hover:bg-[#143628]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 {showCreate ? "Close form" : "New challenge"}
               </button>
             ) : null}
           </div>
 
           {error ? (
-            <div
-              role="alert"
-              className="rounded-[8px] border border-[#E5884A] bg-[#29170E] px-4 py-3 text-sm text-[#FFCAA5]"
-            >
+            <div role="alert" className="eco-card border-[#E6B993] bg-[#FFF4EB] px-4 py-3 text-sm text-[#7A3109]">
               {error}
             </div>
           ) : null}
 
           {notice ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-[8px] border border-[#2B624A] bg-[#143628] px-4 py-3 text-sm text-[#EDF3EF]"
-            >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E87A33]" />
+            <div role="status" className="eco-card flex items-center gap-2 border-[#C2DACB] bg-[#E8F3EC] px-4 py-3 text-sm text-[#143628]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" aria-hidden="true" />
               <span>{notice}</span>
             </div>
           ) : null}
@@ -263,28 +312,28 @@ export function ChallengesModule() {
           {isAdmin && showCreate ? (
             <form
               onSubmit={(e) => void handleCreateChallenge(e)}
-              className="grid grid-cols-1 gap-4 rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5 md:grid-cols-2"
+              className="eco-card grid grid-cols-1 gap-4 p-5 md:grid-cols-2"
             >
-              <h3 className="font-display text-lg font-bold text-white md:col-span-2">
+              <h2 className="font-display text-lg font-bold text-[#0C241B] md:col-span-2">
                 Create institutional challenge
-              </h3>
+              </h2>
               <div>
-                <label className="block text-xs font-medium text-[#EADBD0]">Title</label>
+                <label className="block text-xs font-medium text-[#344A3F]">Title</label>
                 <input
                   required
                   minLength={3}
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="mt-1 min-h-10 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 text-sm text-white"
+                  className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#EADBD0]">Domain</label>
+                  <label className="block text-xs font-medium text-[#344A3F]">Domain</label>
                   <select
                     value={newDomain}
                     onChange={(e) => setNewDomain(e.target.value as ChallengeDomain)}
-                    className="mt-1 min-h-10 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] px-2.5 text-sm text-white"
+                    className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-2.5 text-sm text-[#0C241B]"
                   >
                     <option value="waste">Waste</option>
                     <option value="resources">Resources</option>
@@ -293,48 +342,44 @@ export function ChallengesModule() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#EADBD0]">Points (1–500)</label>
+                  <label className="block text-xs font-medium text-[#344A3F]">Points (1–500)</label>
                   <input
                     type="number"
                     min={1}
                     max={500}
                     value={newPoints}
                     onChange={(e) => setNewPoints(e.target.value)}
-                    className="mt-1 min-h-10 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 text-sm text-white"
+                    className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
                   />
                 </div>
               </div>
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-[#EADBD0]">Description</label>
+                <label className="block text-xs font-medium text-[#344A3F]">Description</label>
                 <textarea
                   required
                   minLength={5}
                   rows={2}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
-                  className="mt-1 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] p-3 text-sm text-white"
+                  className="mt-1 w-full rounded-[8px] border border-[#DCE3DF] bg-white p-3 text-sm text-[#0C241B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#EADBD0]">
-                  Allowed verifier role
-                </label>
+                <label className="block text-xs font-medium text-[#344A3F]">Allowed verifier role</label>
                 <select
                   value={newVerifierRole}
                   onChange={(e) => setNewVerifierRole(e.target.value as UserRole)}
-                  className="mt-1 min-h-10 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] px-2.5 text-sm text-white"
+                  className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-2.5 text-sm text-[#0C241B]"
                 >
                   {VERIFIER_ROLES.map((role) => (
-                    <option key={role} value={role}>
-                      {ROLE_LABELS[role]}
-                    </option>
+                    <option key={role} value={role}>{ROLE_LABELS[role]}</option>
                   ))}
                 </select>
               </div>
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="min-h-10 w-full rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-4 text-sm font-semibold text-white"
+                  className="min-h-10 w-full rounded-[8px] bg-[#B84E10] px-4 text-sm font-semibold text-white hover:bg-[#9E3F0B]"
                 >
                   Publish challenge
                 </button>
@@ -343,8 +388,8 @@ export function ChallengesModule() {
           ) : null}
 
           {tab === "browse" ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-8">
                 {challenges.length === 0 ? (
                   <EmptyDataState
                     title="No active challenges yet"
@@ -352,25 +397,19 @@ export function ChallengesModule() {
                   />
                 ) : (
                   challenges.map((ch) => (
-                    <article
-                      key={ch.id}
-                      className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5"
-                    >
+                    <article key={ch.id} className="eco-card-interactive p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <StatusPill tone="coffee" label={ch.domain} />
                             <StatusPill tone="forest" label={`${ch.points_reward} pts`} />
                           </div>
-                          <h3 className="mt-2 font-display text-lg font-bold text-white">
+                          <h3 className="mt-2 font-display text-lg font-bold text-[#0C241B]">
                             {ch.title}
                           </h3>
-                          <p className="mt-1 text-sm text-[#B7CBC0]">{ch.description}</p>
-                          <p className="mt-2 text-xs text-[#9EB9AA]">
-                            Verifiers:{" "}
-                            {ch.allowed_verifier_roles
-                              .map((r) => ROLE_LABELS[r] || r)
-                              .join(", ")}
+                          <p className="mt-1 text-sm text-[#566B60]">{ch.description}</p>
+                          <p className="mt-2 text-xs text-[#687C71]">
+                            Verified by: {ch.allowed_verifier_roles.map((r) => ROLE_LABELS[r] || r).join(", ")}
                           </p>
                         </div>
                         <button
@@ -379,9 +418,9 @@ export function ChallengesModule() {
                             setSubmitTarget(ch);
                             setSummaryNote("");
                           }}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-3 text-xs font-semibold text-white hover:bg-[#CF5E18]"
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-[8px] bg-[#B84E10] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9E3F0B]"
                         >
-                          <Send className="h-3.5 w-3.5" />
+                          <Send className="h-3.5 w-3.5" aria-hidden="true" />
                           Submit
                         </button>
                       </div>
@@ -392,14 +431,13 @@ export function ChallengesModule() {
                 {submitTarget ? (
                   <form
                     onSubmit={(e) => void handleSubmitParticipation(e)}
-                    className="space-y-3 rounded-[8px] border border-[#E5884A] bg-[#29170E] p-5"
+                    className="eco-card space-y-3 border-[#F0C29E] bg-[#FFF8F2] p-5"
                   >
-                    <h4 className="font-display text-base font-bold text-white">
+                    <h4 className="font-display text-base font-bold text-[#0C241B]">
                       Submit participation: {submitTarget.title}
                     </h4>
-                    <p className="text-xs text-[#EADBD0]">
-                      Saved strictly as <strong>self-reported</strong> (0 points until approved by
-                      an authorized verifier).
+                    <p className="text-xs text-[#5B290F]">
+                      Saved strictly as <strong>self-reported</strong> (0 points until verified by an authorized role).
                     </p>
                     <textarea
                       required
@@ -409,20 +447,20 @@ export function ChallengesModule() {
                       value={summaryNote}
                       onChange={(e) => setSummaryNote(e.target.value)}
                       placeholder="Describe what you completed, location, and observable impact."
-                      className="w-full rounded-[6px] border border-[#6B4531] bg-[#0C241B] p-3 text-sm text-white focus:border-[#E87A33] focus:outline-none"
+                      className="w-full rounded-[8px] border border-[#DCE3DF] bg-white p-3 text-sm text-[#0C241B] focus:border-[#B84E10] focus:outline-none"
                     />
                     <div className="flex gap-2">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="min-h-10 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-4 text-sm font-semibold text-white disabled:opacity-60"
+                        className="min-h-10 rounded-[8px] bg-[#B84E10] px-4 text-sm font-semibold text-white disabled:opacity-60"
                       >
                         {submitting ? "Submitting…" : "Send for verification"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setSubmitTarget(null)}
-                        className="min-h-10 rounded-[6px] border border-[#6B4531] px-4 text-sm text-[#EADBD0]"
+                        className="min-h-10 rounded-[8px] border border-[#DCE3DF] bg-white px-4 text-sm text-[#344A3F]"
                       >
                         Cancel
                       </button>
@@ -430,7 +468,11 @@ export function ChallengesModule() {
                   </form>
                 ) : null}
               </div>
-              <VerificationRulesCard />
+              <div className="space-y-5 lg:col-span-4">
+                <VerificationRulesCard />
+                {/* AI mission coach — recommendations only, never awards points */}
+                {token && !isPreview ? <AIMissionSuggestions token={token} /> : null}
+              </div>
             </div>
           ) : null}
 
@@ -443,19 +485,12 @@ export function ChallengesModule() {
             ) : (
               <div className="space-y-3">
                 {mySubmissions.map((s) => (
-                  <div
-                    key={s.id}
-                    className="flex flex-wrap items-start justify-between gap-3 rounded-[8px] border border-[#2B624A] bg-[#143628] p-4"
-                  >
+                  <div key={s.id} className="eco-card flex flex-wrap items-start justify-between gap-3 p-4">
                     <div>
-                      <p className="font-semibold text-white">
-                        {challengeTitleById(s.challenge_id)}
-                      </p>
-                      <p className="mt-1 text-sm text-[#B7CBC0]">{s.summary_note}</p>
-                      <p className="mt-1 text-xs text-[#9EB9AA]">
-                        {new Date(s.created_at).toLocaleString("en-KE", {
-                          timeZone: "Africa/Nairobi",
-                        })}
+                      <p className="font-semibold text-[#0C241B]">{challengeTitleById(s.challenge_id)}</p>
+                      <p className="mt-1 text-sm text-[#566B60]">{s.summary_note}</p>
+                      <p className="mt-1 text-xs text-[#687C71]">
+                        {new Date(s.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })}
                       </p>
                     </div>
                     <StatusPill
@@ -483,17 +518,14 @@ export function ChallengesModule() {
             ) : (
               <div className="space-y-3">
                 {queue.map((s) => (
-                  <div
-                    key={s.id}
-                    className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5"
-                  >
+                  <div key={s.id} className="eco-card border-[#DEC8B7] bg-[#FAF5F0] p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                          <ClipboardCheck className="h-4 w-4 text-[#E87A33]" />
+                        <div className="flex items-center gap-2 text-sm font-semibold text-[#0C241B]">
+                          <ClipboardCheck className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
                           <span>{challengeTitleById(s.challenge_id)}</span>
                         </div>
-                        <p className="mt-1 text-sm text-[#EADBD0]">{s.summary_note}</p>
+                        <p className="mt-1 text-sm text-[#344A3F]">{s.summary_note}</p>
                       </div>
                       <StatusPill tone="coffee" label="self reported" />
                     </div>
@@ -504,22 +536,22 @@ export function ChallengesModule() {
                           setVerifyNoteById((prev) => ({ ...prev, [s.id]: e.target.value }))
                         }
                         placeholder="Optional verifier note"
-                        className="min-h-9 min-w-[200px] flex-1 rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 text-xs text-white"
+                        className="min-h-9 min-w-[200px] flex-1 rounded-[7px] border border-[#DCE3DF] bg-white px-3 text-xs text-[#0C241B]"
                       />
                       <button
                         type="button"
                         onClick={() => void handleVerify(s.id, "verified")}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-[6px] border border-[#2B624A] bg-[#1B4332] px-3 text-xs font-semibold text-white hover:bg-[#245943]"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-[7px] bg-[#1B4332] px-3 text-xs font-semibold text-white hover:bg-[#143628]"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Verify
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleVerify(s.id, "rejected")}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-3 text-xs font-semibold text-white hover:bg-[#CF5E18]"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-[7px] bg-[#B84E10] px-3 text-xs font-semibold text-white hover:bg-[#9E3F0B]"
                       >
-                        <XCircle className="h-3.5 w-3.5" />
+                        <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Reject
                       </button>
                     </div>
@@ -536,29 +568,55 @@ export function ChallengesModule() {
                 description="Self-reported submissions remain separate from verified points. Points appear here only after an authorized domain verifier approves another user's entry."
               />
             ) : (
-              <div className="overflow-x-auto rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[#2B624A] text-xs text-[#B7CBC0]">
-                      <th className="py-2 pr-4 font-medium">Rank</th>
-                      <th className="py-2 pr-4 font-medium">Participant</th>
-                      <th className="py-2 text-right font-medium">Verified points</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B624A]/60">
-                    {leaderboard.map((row) => (
-                      <tr key={row.user_id}>
-                        <td className="py-3 pr-4 font-display font-bold text-[#E87A33]">
-                          #{row.rank}
-                        </td>
-                        <td className="py-3 pr-4 font-medium text-white">{row.display_name}</td>
-                        <td className="py-3 text-right font-mono font-semibold text-white">
-                          {row.verified_points.toLocaleString("en-US")}
-                        </td>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="eco-card p-5 lg:col-span-6">
+                  <h2 className="font-display text-base font-bold text-[#0C241B]">
+                    Points distribution
+                  </h2>
+                  <div className="mt-3 h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={leaderboard.slice(0, 8)}
+                        layout="vertical"
+                        margin={{ left: 10, right: 16, top: 4, bottom: 4 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke="#EDF1EE" horizontal={false} />
+                        <XAxis type="number" tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
+                        <YAxis type="category" dataKey="display_name" width={100} tick={{ fontSize: 11, fill: "#0C241B" }} axisLine={false} tickLine={false} />
+                        <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                        <Bar dataKey="verified_points" radius={[0, 6, 6, 0]}>
+                          {leaderboard.slice(0, 8).map((entry, idx) => (
+                            <Cell key={entry.user_id} fill={idx === 0 ? "#B84E10" : "#1B4332"} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="eco-card overflow-x-auto p-5 lg:col-span-6">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-[#E2E8E4] text-xs font-semibold text-[#52645A]">
+                        <th className="py-2 pr-4">Rank</th>
+                        <th className="py-2 pr-4">Participant</th>
+                        <th className="py-2 text-right">Verified points</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#EDF1EE]">
+                      {leaderboard.map((row) => (
+                        <tr key={row.user_id}>
+                          <td className="py-3 pr-4 font-display font-bold text-[#B84E10]">
+                            #{row.rank}
+                          </td>
+                          <td className="py-3 pr-4 font-medium text-[#0C241B]">{row.display_name}</td>
+                          <td className="py-3 text-right font-semibold text-[#1B4332] tabular-nums">
+                            {row.verified_points.toLocaleString("en-US")}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )
           ) : null}
@@ -570,18 +628,15 @@ export function ChallengesModule() {
 
 function VerificationRulesCard() {
   return (
-    <aside className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5 lg:col-span-5">
-      <div className="flex items-center gap-2 text-sm font-semibold text-white">
-        <Trophy className="h-4 w-4 text-[#E87A33]" />
+    <aside className="eco-card h-fit border-[#DEC8B7] bg-[#FAF5F0] p-5 lg:col-span-4">
+      <div className="flex items-center gap-2 text-sm font-semibold text-[#3B2418]">
+        <Trophy className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
         <span>Verification rules</span>
       </div>
-      <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#EADBD0]">
-        <li>Student, staff, and admin self-approval all return HTTP 403.</li>
-        <li>
-          Verifier role must match the challenge domain (for example waste staff for recycling
-          drives).
-        </li>
-        <li>Unique ledger constraint blocks duplicate point awards during concurrent clicks.</li>
+      <ul className="mt-3 space-y-2.5 text-xs leading-5 text-[#5E4535]">
+        <li>No one — including students, staff, or admins — can verify their own submission.</li>
+        <li>Verifier role must match the challenge domain (for example waste staff for recycling drives).</li>
+        <li>Unique ledger constraints prevent duplicate point awards during concurrent clicks.</li>
       </ul>
     </aside>
   );

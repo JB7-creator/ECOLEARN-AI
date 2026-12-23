@@ -3,12 +3,24 @@ import {
   AlertTriangle,
   CheckCircle2,
   Droplets,
+  Info,
   Plus,
   RefreshCw,
   ShieldAlert,
   Zap,
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { ApiError } from "../api/client";
 import {
   fetchMeterForecast,
@@ -26,6 +38,7 @@ import {
 } from "../api/resources";
 import { useAuth } from "../auth/AuthContext";
 import { EmptyDataState, StatusPill, SyntheticDataBanner } from "../components/ui";
+import { AnomalyAIExplainer } from "./resources/AnomalyAIExplainer";
 
 function formatDateTime(iso: string): string {
   try {
@@ -62,6 +75,16 @@ const ANOMALY_STATUS_TONES: Record<
   resolved: "forest",
 };
 
+const PREVIEW_TELEMETRY = [
+  { day: "Mon", water: 112, power: 146, upper: 158 },
+  { day: "Tue", water: 118, power: 151, upper: 162 },
+  { day: "Wed", water: 138, power: 159, upper: 165 },
+  { day: "Thu", water: 124, power: 149, upper: 160 },
+  { day: "Fri", water: 119, power: 154, upper: 162 },
+  { day: "Sat", water: 98, power: 128, upper: 144 },
+  { day: "Sun", water: 94, power: 121, upper: 140 },
+];
+
 export function ResourcesModule() {
   const { user } = useAuth();
   const token = user?.token ?? null;
@@ -80,18 +103,16 @@ export function ResourcesModule() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Reading form state
   const [readingValue, setReadingValue] = useState("");
   const [recordedAt, setRecordedAt] = useState(nowLocalInputValue);
   const [isReset, setIsReset] = useState(false);
   const [submittingReading, setSubmittingReading] = useState(false);
 
-  // Void form state
   const [voidTargetId, setVoidTargetId] = useState<string | null>(null);
   const [voidReason, setVoidReason] = useState("");
 
-  // Anomaly investigation state
   const [activeAnomalyId, setActiveAnomalyId] = useState<string | null>(null);
+  const [explainAnomalyId, setExplainAnomalyId] = useState<string | null>(null);
   const [decision, setDecision] = useState<InvestigationDecision>("confirmed_issue");
   const [investigationNote, setInvestigationNote] = useState("");
 
@@ -154,6 +175,20 @@ export function ResourcesModule() {
   }, [selectedMeterId, loadMeterDetails]);
 
   const selectedMeter = meters.find((m) => m.id === selectedMeterId) ?? null;
+
+  const readingChartData = useMemo(() => {
+    return [...readings]
+      .filter((r) => !r.voided_at && r.delta_value !== null)
+      .reverse()
+      .slice(-24)
+      .map((r) => ({
+        date: new Date(r.recorded_at).toLocaleDateString("en-KE", {
+          month: "short",
+          day: "numeric",
+        }),
+        delta: r.delta_value ?? 0,
+      }));
+  }, [readings]);
 
   const handleLogReading = async (event: FormEvent) => {
     event.preventDefault();
@@ -235,14 +270,14 @@ export function ResourcesModule() {
 
   if (!canRead) {
     return (
-      <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-6 text-white">
+      <div className="eco-card border-[#F0C29E] bg-[#FFF4EB] p-6">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="h-5 w-5 text-[#FFE3D1]" />
-          <h2 className="font-display text-xl font-bold">
-            Restricted facilities view (HTTP 403)
+          <ShieldAlert className="h-5 w-5 text-[#B84E10]" aria-hidden="true" />
+          <h2 className="font-display text-xl font-bold text-[#0C241B]">
+            Restricted facilities view
           </h2>
         </div>
-        <p className="mt-2 max-w-xl text-sm text-[#FFF0E5]">
+        <p className="mt-2 max-w-xl text-sm text-[#5B290F]">
           Water and electricity monitoring is restricted to Facilities Staff, Management, and
           Administrator accounts.
         </p>
@@ -251,15 +286,14 @@ export function ResourcesModule() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8E4] pb-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Water and electricity monitoring
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Manual meter entry with idempotency protection, Africa/Nairobi buckets, and tiered
-            statistical anomaly detection.
+          <h1 className="font-display text-2xl font-bold text-[#0C241B]">
+            Water &amp; electricity <span className="text-[#1B4332]">monitoring</span>
+          </h1>
+          <p className="mt-1 text-sm text-[#566B60]">
+            Log building meter readings, spot usage spikes, and track investigations.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -269,60 +303,83 @@ export function ResourcesModule() {
               type="button"
               onClick={() => void loadWorkspace()}
               disabled={loading}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] border border-[#2B624A] bg-[#143628] px-3 text-xs font-semibold text-white transition-colors hover:border-[#E87A33] disabled:opacity-60"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-xs font-semibold text-[#344A3F] transition-colors hover:border-[#B84E10] hover:text-[#B84E10] disabled:opacity-60"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
               Refresh
             </button>
           ) : null}
         </div>
       </div>
 
-      {/* Tier explanation cards */}
+      {/* Data readiness guide */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-          <p className="text-xs font-medium text-[#B7CBC0]">Less than 14 days</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">Insufficient history</p>
-          <p className="mt-1 text-xs text-[#B7CBC0]">No synthetic curve or false alert generated.</p>
+        <div className="eco-card p-4">
+          <p className="text-xs font-semibold text-[#566B60]">Under 14 days</p>
+          <p className="mt-1 font-display text-base font-bold text-[#0C241B]">Building history</p>
+          <p className="mt-0.5 text-xs text-[#566B60]">Readings are saved without generating false alerts.</p>
         </div>
-        <div className="rounded-[8px] border border-[#E5884A] bg-[#B84E10] p-5 text-white">
-          <p className="text-xs font-medium text-[#FFE3D1]">14 to 59 days</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">AutoETS / SeasonalNaive</p>
-          <p className="mt-1 text-xs text-[#FFF0E5]">
-            95% prediction intervals flag spikes for investigation.
-          </p>
+        <div className="eco-card border-[#F0C29E] bg-[#FFF4EB] p-4">
+          <p className="text-xs font-semibold text-[#B84E10]">14 to 59 days</p>
+          <p className="mt-1 font-display text-base font-bold text-[#0C241B]">Seasonal trend alerts</p>
+          <p className="mt-0.5 text-xs text-[#5B290F]">Flags unusual spikes for physical inspection.</p>
         </div>
-        <div className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5">
-          <p className="text-xs font-medium text-[#F6B384]">60 days or more</p>
-          <p className="mt-1 font-display text-lg font-bold text-white">XGBoost + SHAP</p>
-          <p className="mt-1 text-xs text-[#EADBD0]">
-            Benchmarked strictly against SeasonalNaive baseline.
-          </p>
+        <div className="eco-card border-[#C2DACB] bg-[#E8F3EC] p-4">
+          <p className="text-xs font-semibold text-[#1B4332]">60 days or more</p>
+          <p className="mt-1 font-display text-base font-bold text-[#0C241B]">Forecasting active</p>
+          <p className="mt-0.5 text-xs text-[#344A3F]">Long-term consumption forecast compared to baseline.</p>
         </div>
       </div>
 
       {isPreview || !token ? (
-        <EmptyDataState
-          title="Live resource monitoring requires a signed-in account"
-          description="You are browsing a preview workspace, which has no campus identity attached. Sign in with Facilities Staff, Management, or Administrator credentials to view meters, log readings, and investigate anomalies."
-        />
+        <div className="space-y-4">
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-[10px] border border-[#E6C7AE] bg-[#FAF3ED] px-4 py-3 text-sm text-[#4A2E1F]"
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
+            <div>
+              <span className="font-semibold text-[#3B2418]">Interactive preview chart.</span>{" "}
+              Sign in with Facilities Staff, Management, or Administrator credentials to log real meter readings and inspect verified anomaly alerts.
+            </div>
+          </div>
+          <div className="eco-card p-5">
+            <h2 className="font-display text-base font-bold text-[#0C241B]">
+              Sample daily utility trend (preview layout)
+            </h2>
+            <p className="text-xs text-[#566B60]">Water flow (m³), electricity (kWh), and upper threshold.</p>
+            <div className="mt-4 h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={PREVIEW_TELEMETRY} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="resWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#1C6E8C" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#1C6E8C" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#EDF1EE" vertical={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 8, borderColor: "#DFE6E1", fontSize: 12 }} />
+                  <Area type="monotone" dataKey="water" stroke="#1C6E8C" strokeWidth={2} fill="url(#resWaterGrad)" name="Water (m³)" />
+                  <Line type="monotone" dataKey="power" stroke="#B84E10" strokeWidth={2.5} dot={{ r: 3 }} name="Power (kWh)" />
+                  <Line type="monotone" dataKey="upper" stroke="#1B4332" strokeDasharray="5 4" strokeWidth={1.5} dot={false} name="95% upper bound" />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
       ) : (
         <>
           {error ? (
-            <div
-              role="alert"
-              className="rounded-[8px] border border-[#E5884A] bg-[#29170E] px-4 py-3 text-sm text-[#FFCAA5]"
-            >
+            <div role="alert" className="eco-card border-[#E6B993] bg-[#FFF4EB] px-4 py-3 text-sm text-[#7A3109]">
               {error}
             </div>
           ) : null}
 
           {notice ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-[8px] border border-[#2B624A] bg-[#143628] px-4 py-3 text-sm text-[#EDF3EF]"
-            >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E87A33]" />
+            <div role="status" className="eco-card flex items-center gap-2 border-[#C2DACB] bg-[#E8F3EC] px-4 py-3 text-sm text-[#143628]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" aria-hidden="true" />
               <span>{notice}</span>
             </div>
           ) : null}
@@ -330,28 +387,24 @@ export function ResourcesModule() {
           {forecast?.contains_synthetic_data ? <SyntheticDataBanner active /> : null}
 
           {loading && meters.length === 0 ? (
-            <p className="text-sm text-[#B7CBC0]">Loading campus meters and anomalies…</p>
+            <p className="text-sm text-[#566B60]">Loading campus meters and anomalies…</p>
           ) : meters.length === 0 ? (
             <EmptyDataState
               title="No campus meters registered yet"
-              description="Register water or electricity meters via /api/resources/meters before logging readings or generating consumption forecasts."
+              description="Add campus water or electricity meters to begin logging readings and viewing trends."
             />
           ) : (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Left: Meter selector & reading entry */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-5">
-                <section className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-                  <label
-                    htmlFor="meter-selector"
-                    className="block text-xs font-semibold uppercase tracking-wide text-[#B7CBC0]"
-                  >
+                <section className="eco-card p-5">
+                  <label htmlFor="meter-selector" className="block text-xs font-semibold text-[#344A3F]">
                     Active meter
                   </label>
                   <select
                     id="meter-selector"
                     value={selectedMeterId}
                     onChange={(e) => setSelectedMeterId(e.target.value)}
-                    className="mt-2 min-h-11 w-full rounded-[6px] border border-[#2B624A] bg-[#0C241B] px-3 text-sm font-medium text-white focus:border-[#E87A33] focus:outline-none"
+                    className="mt-2 min-h-11 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm font-medium text-[#0C241B] focus:border-[#B84E10] focus:outline-none"
                   >
                     {meters.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -361,12 +414,12 @@ export function ResourcesModule() {
                   </select>
 
                   {selectedMeter ? (
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#B7CBC0]">
-                      <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#2B624A] bg-[#0C241B] px-2 py-1 text-white">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#566B60]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#DCE3DF] bg-[#F7F9F8] px-2.5 py-1 font-medium text-[#0C241B]">
                         {selectedMeter.utility_type === "water" ? (
-                          <Droplets className="h-3.5 w-3.5 text-[#E87A33]" />
+                          <Droplets className="h-3.5 w-3.5 text-[#1C6E8C]" aria-hidden="true" />
                         ) : (
-                          <Zap className="h-3.5 w-3.5 text-[#E87A33]" />
+                          <Zap className="h-3.5 w-3.5 text-[#B84E10]" aria-hidden="true" />
                         )}
                         {selectedMeter.utility_type}
                       </span>
@@ -376,9 +429,9 @@ export function ResourcesModule() {
                   ) : null}
 
                   {forecast ? (
-                    <div className="mt-4 rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3.5 text-xs">
+                    <div className="mt-4 rounded-[10px] border border-[#E2E8E4] bg-[#F7F9F8] p-3.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-[#0C241B]">
                           History: {forecast.history_days} day(s)
                         </span>
                         <StatusPill
@@ -386,7 +439,7 @@ export function ResourcesModule() {
                           label={forecast.model_name || forecast.tier || forecast.status}
                         />
                       </div>
-                      <p className="mt-2 leading-relaxed text-[#B7CBC0]">{forecast.note}</p>
+                      <p className="mt-2 leading-relaxed text-[#566B60]">{forecast.note}</p>
                     </div>
                   ) : null}
                 </section>
@@ -394,17 +447,14 @@ export function ResourcesModule() {
                 {canWrite && selectedMeter ? (
                   <form
                     onSubmit={(e) => void handleLogReading(e)}
-                    className="space-y-4 rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5"
+                    className="eco-card space-y-4 p-5"
                   >
-                    <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                      <Plus className="h-4 w-4 text-[#E87A33]" />
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#0C241B]">
+                      <Plus className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
                       <span>Log manual reading</span>
                     </div>
                     <div>
-                      <label
-                        htmlFor="reading-value"
-                        className="block text-xs font-medium text-[#EADBD0]"
-                      >
+                      <label htmlFor="reading-value" className="block text-xs font-medium text-[#344A3F]">
                         Reading value ({selectedMeter.unit})
                       </label>
                       <input
@@ -416,14 +466,11 @@ export function ResourcesModule() {
                         value={readingValue}
                         onChange={(e) => setReadingValue(e.target.value)}
                         placeholder={`Enter ${selectedMeter.reading_kind} value`}
-                        className="mt-1 min-h-10 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 text-sm text-white focus:border-[#E87A33] focus:outline-none"
+                        className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B] focus:border-[#B84E10] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label
-                        htmlFor="reading-timestamp"
-                        className="block text-xs font-medium text-[#EADBD0]"
-                      >
+                      <label htmlFor="reading-timestamp" className="block text-xs font-medium text-[#344A3F]">
                         Recorded at
                       </label>
                       <input
@@ -432,22 +479,22 @@ export function ResourcesModule() {
                         required
                         value={recordedAt}
                         onChange={(e) => setRecordedAt(e.target.value)}
-                        className="mt-1 min-h-10 w-full rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 text-sm text-white focus:border-[#E87A33] focus:outline-none"
+                        className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B] focus:border-[#B84E10] focus:outline-none"
                       />
                     </div>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#EADBD0]">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#344A3F]">
                       <input
                         type="checkbox"
                         checked={isReset}
                         onChange={(e) => setIsReset(e.target.checked)}
-                        className="accent-[#E87A33]"
+                        className="h-4 w-4 accent-[#B84E10]"
                       />
-                      <span>Meter was replaced or reset (allow lower cumulative value)</span>
+                      <span>Meter was replaced or reset</span>
                     </label>
                     <button
                       type="submit"
                       disabled={submittingReading}
-                      className="min-h-10 w-full rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#CF5E18] disabled:opacity-60"
+                      className="min-h-10 w-full rounded-[8px] bg-[#B84E10] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#9E3F0B] disabled:opacity-60"
                     >
                       {submittingReading ? "Saving reading…" : "Save meter reading"}
                     </button>
@@ -455,167 +502,186 @@ export function ResourcesModule() {
                 ) : null}
               </div>
 
-              {/* Right: History table */}
-              <section className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5 lg:col-span-7">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Activity className="h-4 w-4 text-[#E87A33]" />
-                    <span>Reading history</span>
-                  </div>
-                  <span className="text-xs text-[#B7CBC0]">
-                    {detailLoading ? "Updating…" : `${readings.length} record(s)`}
-                  </span>
-                </div>
-
-                {readings.length === 0 ? (
-                  <p className="mt-4 text-sm text-[#B7CBC0]">
-                    No meter readings logged yet for this meter.
-                  </p>
-                ) : (
-                  <div className="mt-4 overflow-x-auto">
-                    <table className="w-full min-w-[520px] border-collapse text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[#2B624A] text-[#B7CBC0]">
-                          <th className="py-2 pr-3 font-medium">Recorded (EAT)</th>
-                          <th className="py-2 pr-3 font-medium">Value</th>
-                          <th className="py-2 pr-3 font-medium">Delta</th>
-                          <th className="py-2 pr-3 font-medium">Source</th>
-                          <th className="py-2 font-medium">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#2B624A]/60">
-                        {readings.map((r) => (
-                          <tr key={r.id} className={r.voided_at ? "opacity-60" : ""}>
-                            <td className="py-2.5 pr-3 text-white">
-                              {formatDateTime(r.recorded_at)}
-                            </td>
-                            <td className="py-2.5 pr-3 font-mono text-white">
-                              {r.value.toLocaleString("en-US")} {selectedMeter?.unit}
-                            </td>
-                            <td className="py-2.5 pr-3 font-mono text-[#B7CBC0]">
-                              {r.delta_value !== null
-                                ? `${r.delta_value.toLocaleString("en-US")} ${selectedMeter?.unit}`
-                                : "—"}
-                            </td>
-                            <td className="py-2.5 pr-3 text-[#B7CBC0]">{r.source_type}</td>
-                            <td className="py-2.5">
-                              {r.voided_at ? (
-                                <span
-                                  title={r.void_reason || undefined}
-                                  className="text-[#FFCAA5]"
-                                >
-                                  Voided
-                                </span>
-                              ) : canWrite ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setVoidTargetId(r.id);
-                                    setVoidReason("");
-                                  }}
-                                  className="text-[#E87A33] underline-offset-2 hover:underline"
-                                >
-                                  Void
-                                </button>
-                              ) : (
-                                <span className="text-[#B7CBC0]">Active</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                {voidTargetId ? (
-                  <form
-                    onSubmit={(e) => void handleVoidReading(e)}
-                    className="mt-4 flex flex-wrap items-end gap-2 rounded-[6px] border border-[#E5884A] bg-[#29170E] p-3"
-                  >
-                    <div className="min-w-[200px] flex-1">
-                      <label
-                        htmlFor="void-reason"
-                        className="block text-xs font-medium text-[#EADBD0]"
-                      >
-                        Void reason (minimum 4 characters)
-                      </label>
-                      <input
-                        id="void-reason"
-                        required
-                        minLength={4}
-                        value={voidReason}
-                        onChange={(e) => setVoidReason(e.target.value)}
-                        placeholder="e.g. Transposed digit on clipboard"
-                        className="mt-1 min-h-9 w-full rounded-[6px] border border-[#6B4531] bg-[#0C241B] px-3 text-xs text-white focus:border-[#E87A33] focus:outline-none"
-                      />
+              <section className="space-y-5 lg:col-span-7">
+                {readingChartData.length > 0 ? (
+                  <div className="eco-card p-5">
+                    <h2 className="font-display text-base font-bold text-[#0C241B]">
+                      Consumption delta trend ({selectedMeter?.unit})
+                    </h2>
+                    <div className="mt-3 h-52 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={readingChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                          <defs>
+                            <linearGradient id="meterDeltaGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#1B4332" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#1B4332" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#EDF1EE" vertical={false} />
+                          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#566B60" }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fontSize: 10, fill: "#566B60" }} axisLine={false} tickLine={false} />
+                          <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                          <Area type="monotone" dataKey="delta" stroke="#1B4332" strokeWidth={2} fill="url(#meterDeltaGrad)" />
+                        </AreaChart>
+                      </ResponsiveContainer>
                     </div>
-                    <button
-                      type="submit"
-                      className="min-h-9 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-3 text-xs font-semibold text-white"
-                    >
-                      Confirm void
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setVoidTargetId(null)}
-                      className="min-h-9 rounded-[6px] border border-[#6B4531] px-3 text-xs text-[#EADBD0]"
-                    >
-                      Cancel
-                    </button>
-                  </form>
+                  </div>
                 ) : null}
+
+                <div className="eco-card p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#0C241B]">
+                      <Activity className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
+                      <span>Reading history</span>
+                    </div>
+                    <span className="text-xs text-[#566B60]">
+                      {detailLoading ? "Updating…" : `${readings.length} record(s)`}
+                    </span>
+                  </div>
+
+                  {readings.length === 0 ? (
+                    <p className="mt-4 text-sm text-[#566B60]">
+                      No meter readings logged yet for this meter.
+                    </p>
+                  ) : (
+                    <div className="mt-4 overflow-x-auto">
+                      <table className="w-full min-w-[520px] border-collapse text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-[#E2E8E4] text-[#52645A]">
+                            <th className="py-2 pr-3 font-semibold">Recorded (EAT)</th>
+                            <th className="py-2 pr-3 font-semibold">Value</th>
+                            <th className="py-2 pr-3 font-semibold">Delta</th>
+                            <th className="py-2 pr-3 font-semibold">Source</th>
+                            <th className="py-2 font-semibold">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EDF1EE]">
+                          {readings.map((r) => (
+                            <tr key={r.id} className={r.voided_at ? "opacity-55" : ""}>
+                              <td className="py-2.5 pr-3 text-[#0C241B]">{formatDateTime(r.recorded_at)}</td>
+                              <td className="py-2.5 pr-3 font-medium text-[#0C241B] tabular-nums">
+                                {r.value.toLocaleString("en-US")} {selectedMeter?.unit}
+                              </td>
+                              <td className="py-2.5 pr-3 text-[#566B60] tabular-nums">
+                                {r.delta_value !== null
+                                  ? `${r.delta_value.toLocaleString("en-US")} ${selectedMeter?.unit}`
+                                  : "—"}
+                              </td>
+                              <td className="py-2.5 pr-3 text-[#566B60]">{r.source_type}</td>
+                              <td className="py-2.5">
+                                {r.voided_at ? (
+                                  <span title={r.void_reason || undefined} className="text-[#9E3F0B]">
+                                    Voided
+                                  </span>
+                                ) : canWrite ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setVoidTargetId(r.id);
+                                      setVoidReason("");
+                                    }}
+                                    className="font-semibold text-[#B84E10] hover:underline"
+                                  >
+                                    Void
+                                  </button>
+                                ) : (
+                                  <span className="text-[#1B4332]">Active</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {voidTargetId ? (
+                    <form
+                      onSubmit={(e) => void handleVoidReading(e)}
+                      className="mt-4 flex flex-wrap items-end gap-2 rounded-[10px] border border-[#E6B993] bg-[#FFF4EB] p-3.5"
+                    >
+                      <div className="min-w-[200px] flex-1">
+                        <label htmlFor="void-reason" className="block text-xs font-medium text-[#3B2418]">
+                          Void reason (minimum 4 characters)
+                        </label>
+                        <input
+                          id="void-reason"
+                          required
+                          minLength={4}
+                          value={voidReason}
+                          onChange={(e) => setVoidReason(e.target.value)}
+                          placeholder="e.g. Transposed digit on clipboard"
+                          className="mt-1 min-h-9 w-full rounded-[7px] border border-[#DCE3DF] bg-white px-3 text-xs text-[#0C241B]"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="min-h-9 rounded-[7px] bg-[#B84E10] px-3 text-xs font-semibold text-white"
+                      >
+                        Confirm void
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVoidTargetId(null)}
+                        className="min-h-9 rounded-[7px] border border-[#DCE3DF] bg-white px-3 text-xs text-[#344A3F]"
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  ) : null}
+                </div>
               </section>
             </div>
           )}
 
-          {/* Persisted Anomaly Investigation Queue */}
-          <section className="rounded-[8px] border border-[#6B4531] bg-[#3B2418] p-5">
+          <section className="eco-card border-[#DEC8B7] bg-[#FAF5F0] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <AlertTriangle className="h-4 w-4 text-[#E87A33]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#3B2418]">
+                <AlertTriangle className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
                 <span>Anomaly investigation queue</span>
               </div>
-              <span className="text-xs text-[#EADBD0]">
-                Anomalies trigger investigation — never treated as automatic proof of a leak.
+              <span className="text-xs text-[#5E4535]">
+                Anomalies trigger investigation — never automatic proof of a leak.
               </span>
             </div>
 
             {anomalies.length === 0 ? (
-              <p className="mt-4 text-sm text-[#EADBD0]">
-                No anomalies flagged yet. Detections appear automatically once a meter reaches
-                sufficient history and spikes exceed the 95% upper bound.
+              <p className="mt-4 text-sm text-[#5E4535]">
+                No anomalies flagged yet. Detections appear automatically once a meter exceeds its 95% upper bound.
               </p>
             ) : (
               <div className="mt-4 space-y-3">
                 {anomalies.map((a) => (
-                  <div
-                    key={a.id}
-                    className="rounded-[6px] border border-[#6B4531] bg-[#29170E] p-4"
-                  >
+                  <div key={a.id} className="rounded-[10px] border border-[#E5D6C8] bg-white p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-white">
+                        <p className="text-sm font-semibold text-[#0C241B]">
                           {a.meter_code} ({a.meter_label}) · {a.bucket_date}
                         </p>
-                        <p className="mt-1 text-xs text-[#EADBD0]">
-                          Observed: <strong className="text-white">{a.observed_delta}</strong>
+                        <p className="mt-1 text-xs text-[#344A3F]">
+                          Observed: <strong>{a.observed_delta}</strong>
                           {a.expected_value !== null ? ` · Expected: ${a.expected_value}` : ""}
-                          {a.upper_bound !== null ? ` · Upper bound: ${a.upper_bound}` : ""} ·{" "}
-                          {a.detector_method}
+                          {a.upper_bound !== null ? ` · Upper bound: ${a.upper_bound}` : ""} · {a.detector_method}
                         </p>
-                        <p className="mt-1 text-xs text-[#B7CBC0]">{a.explanation}</p>
+                        <p className="mt-1 text-xs text-[#566B60]">{a.explanation}</p>
                         {a.investigation_note ? (
-                          <p className="mt-2 text-xs text-[#FFE3D1]">
-                            Note: {a.investigation_note}
-                          </p>
+                          <p className="mt-2 text-xs font-medium text-[#3B2418]">Note: {a.investigation_note}</p>
                         ) : null}
                       </div>
                       <div className="flex items-center gap-2">
-                        <StatusPill
-                          tone={ANOMALY_STATUS_TONES[a.anomaly_status]}
-                          label={ANOMALY_STATUS_LABELS[a.anomaly_status]}
-                        />
+                        <StatusPill tone={ANOMALY_STATUS_TONES[a.anomaly_status]} label={ANOMALY_STATUS_LABELS[a.anomaly_status]} />
+                        {canWrite ? (
+                          <button
+                            type="button"
+                            aria-expanded={explainAnomalyId === a.id}
+                            onClick={() =>
+                              setExplainAnomalyId(explainAnomalyId === a.id ? null : a.id)
+                            }
+                            className="rounded-[7px] border border-[#C2DACB] bg-[#E8F3EC] px-2.5 py-1 text-xs font-semibold text-[#1B4332] transition-colors hover:border-[#B84E10] hover:text-[#B84E10]"
+                          >
+                            {explainAnomalyId === a.id ? "Hide AI explanation" : "Explain with AI"}
+                          </button>
+                        ) : null}
                         {canWrite ? (
                           <button
                             type="button"
@@ -623,23 +689,30 @@ export function ResourcesModule() {
                               setActiveAnomalyId(a.id);
                               setInvestigationNote(a.investigation_note || "");
                             }}
-                            className="rounded-[5px] border border-[#E5884A] px-2.5 py-1 text-xs font-semibold text-[#FFE3D1] hover:bg-[#B84E10]"
+                            className="rounded-[7px] border border-[#F0C29E] bg-[#FFF4EB] px-2.5 py-1 text-xs font-semibold text-[#9E3F0B] hover:bg-[#B84E10] hover:text-white"
                           >
                             Update
                           </button>
                         ) : null}
                       </div>
                     </div>
+                    {explainAnomalyId === a.id && token ? (
+                      <AnomalyAIExplainer
+                        token={token}
+                        anomalyId={a.id}
+                        onClose={() => setExplainAnomalyId(null)}
+                      />
+                    ) : null}
 
                     {activeAnomalyId === a.id ? (
                       <form
                         onSubmit={(e) => void handleInvestigate(e)}
-                        className="mt-3 grid grid-cols-1 gap-2 border-t border-[#6B4531] pt-3 sm:grid-cols-12"
+                        className="mt-3 grid grid-cols-1 gap-2 border-t border-[#EDF1EE] pt-3 sm:grid-cols-12"
                       >
                         <select
                           value={decision}
                           onChange={(e) => setDecision(e.target.value as InvestigationDecision)}
-                          className="min-h-9 rounded-[6px] border border-[#6B4531] bg-[#0C241B] px-2.5 text-xs text-white sm:col-span-3"
+                          className="min-h-9 rounded-[7px] border border-[#DCE3DF] bg-white px-2.5 text-xs text-[#0C241B] sm:col-span-3"
                         >
                           <option value="confirmed_issue">Confirmed issue</option>
                           <option value="false_positive">False positive</option>
@@ -651,19 +724,16 @@ export function ResourcesModule() {
                           value={investigationNote}
                           onChange={(e) => setInvestigationNote(e.target.value)}
                           placeholder="Brief field finding or action taken"
-                          className="min-h-9 rounded-[6px] border border-[#6B4531] bg-[#0C241B] px-3 text-xs text-white sm:col-span-6"
+                          className="min-h-9 rounded-[7px] border border-[#DCE3DF] bg-white px-3 text-xs text-[#0C241B] sm:col-span-6"
                         />
                         <div className="flex gap-2 sm:col-span-3">
-                          <button
-                            type="submit"
-                            className="min-h-9 flex-1 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-3 text-xs font-semibold text-white"
-                          >
+                          <button type="submit" className="min-h-9 flex-1 rounded-[7px] bg-[#B84E10] px-3 text-xs font-semibold text-white">
                             Save
                           </button>
                           <button
                             type="button"
                             onClick={() => setActiveAnomalyId(null)}
-                            className="min-h-9 rounded-[6px] border border-[#6B4531] px-3 text-xs text-[#EADBD0]"
+                            className="min-h-9 rounded-[7px] border border-[#DCE3DF] bg-white px-3 text-xs text-[#344A3F]"
                           >
                             Cancel
                           </button>
