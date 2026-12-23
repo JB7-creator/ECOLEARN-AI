@@ -35,6 +35,32 @@
 
 ---
 
+## AI Intelligence Layer (`feature/ai-layer`)
+
+Six AI capabilities, all served through one hardened gateway (`backend/app/services/ai_gateway.py`) and one governance layer (**cache → quota → invoke → usage**; cache hits never consume quota):
+
+| # | Capability | What it does | Role gating |
+|---|---|---|---|
+| 1 | **Lesson Tutor** | Grounded per-lesson actions (ask, explain simply, hint, example, quiz me) with verified citations; declines when no approved source supports an answer | Any signed-in user, inside approved lessons |
+| 2 | **Learning Coach** | Next-best-action suggestions + stateless spaced review computed from attempts/progress | Students |
+| 3 | **Lesson Studio & EN/SW translations** | Educator-supplied source → AI draft → **admin approves per language** before anything is published; drafts never self-publish | Educators create/edit; **admin approves** |
+| 4 | **Management insights** | KPI envelopes → recommendations carrying evidence, suggested owner role, and synthetic/missing-data labels | `management` / `admin` |
+| 5 | **Facilities anomaly explainer** | Anomaly facts + approved lessons → possible causes and an inspection checklist, framed as *indication, not confirmed fault* | `facilities_staff` / `admin` |
+| 6 | **Mission coach** | Ranks active challenges for the signed-in student; never mutates challenges, points, or submissions | Students |
+
+**Ground rules (enforced in code):** AI never computes official statistics and never confirms faults — it only explains data produced by deterministic formulas, evaluated ML models, and KPI envelopes. Stored `cost_estimate_usd` is an estimate, never a billed amount.
+
+**Daily limits (DB-backed, Africa/Nairobi day; exceeding returns HTTP 429 with reset time):** student **20** · educator **30** · `facilities_staff` **20** · `management` **10** · other roles **5**.
+
+**Provider chain + failover:** task-routed **Gemini → Groq → OpenRouter** for fast/RAG/deep tasks (Gemini → NVIDIA → OpenRouter for the vision second opinion), bounded by a 30 s failover budget with transient-error retries and a per-provider circuit breaker. `/api/ai/status` diagnostics are **admin-only**.
+
+**Apply the AI layer to a Supabase project (in this order):**
+1. Paste [`docs/supabase/ai_layer_setup.sql`](docs/supabase/ai_layer_setup.sql) into **Supabase Dashboard → SQL Editor** and run it — idempotent (6 new tables, every index incl. GIN full-text, RLS deny-by-default, curriculum seeds), and it stamps Alembic to `0003_education_ai_tables`.
+2. Run `alembic upgrade head` from `backend/` — the SQL stamps Alembic to `0003_education_ai_tables`, so this applies only revisions added after the AI layer (e.g. `0004`); if you migrate first, the SQL is still safe (it only adds what is missing, mainly RLS policies).
+3. Run `python seed.py` from `backend/` — loads baseline users/reference data, per-lesson quizzes (assessments/questions), and refreshes unapproved translations. Curriculum content is owned by `seed.py`; the SQL only carries idempotent topic/lesson/translation seeds.
+
+---
+
 ## Prerequisites & Local Dev Notes (Windows / Linux / macOS)
 
 - **Python `3.11` or `3.12`** (on Windows use `python` — `python3` may resolve to the Microsoft Store stub). Install **CPU-only PyTorch wheels** (`--index-url https://download.pytorch.org/whl/cpu`) to avoid multi-GB CUDA bloat.
@@ -74,6 +100,7 @@
 - **[System Architecture & API Contract (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — Three-tier modular monolith Mermaid diagram, hardened PostgreSQL schema, RBAC rules, security/upload hardening, error & KPI envelopes, and v2.1 REST contracts.
 - **[Team Workflow & Quality Gates (`docs/TEAM_WORKFLOW.md`)](docs/TEAM_WORKFLOW.md)** — Ownership, Git/Alembic rules, CI commands, full AI eval gate, Journeys A–F QA sign-off, and 8-point Definition of Done.
 - **[Expression of Interest Draft (`docs/EOI_DRAFT.md`)](docs/EOI_DRAFT.md)** — Cleaned Dec 30 EOI draft (pending official guideline verification).
+- **[AI Layer Plan & Verification (`docs/ai-layer/IMPLEMENTATION_PLAN.md`)](docs/ai-layer/IMPLEMENTATION_PLAN.md)** — Slice-by-slice AI intelligence layer plan, honest verification results, and curated curriculum research sources.
 - **[Step-by-Step Build & Verification Playbook (`docs/BUILD_PLAYBOOK.md`)](docs/BUILD_PLAYBOOK.md)** — Reusable open-source building blocks, Kenya EPRA factor reference, exact logic & verification checks for every module (Steps 1–9).
 
 ---

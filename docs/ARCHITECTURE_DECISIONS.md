@@ -97,3 +97,26 @@ All providers speak OpenAI-compatible HTTP (`openai` SDK / `httpx`). Every task 
 5. **Storage:** **Cloudinary** (`authenticated` signed URLs for images) + **Cloudflare R2** (private bucket, `$0` egress for evidence/reports/ML weights).
 6. **Observability:** **Sentry** (Student Pack) for both FastAPI and React.
 7. **Offline Exhibition Insurance:** Same `docker-compose.yml` tested locally in airplane mode on primary + backup laptops.
+
+---
+
+## ADR-005: Governed AI Intelligence Layer (Single Gateway + Deny-by-Default RLS)
+
+**Requirement:** Add an AI intelligence layer to all six modules — lesson tutor, learning coach, Lesson Studio with English/Swahili translations, management insights, facilities anomaly explainer, mission coach — **without** breaking the honesty conventions (verified vs. self-reported, `null` ≠ `0`), without a second model client, and without exposing Supabase-side data access beyond what the backend authorizes.
+
+| Option | Verdict |
+|---|---|
+| **One hardened `AIGateway` + `AIGovernor` pipeline (cache → quota → invoke → usage)** reusing the four ADR-003 task routes | **Chosen** — one place for PII redaction, budget, retries, telemetry; no new provider clients |
+| Per-feature LLM clients / a separate chatbot module | Rejected — duplicated API keys, circuit breakers and cost controls; drifts from ADR-003 |
+| In-memory rate limiting / caching | Rejected — serverless cold starts lose state; quotas must survive restarts and be auditable |
+| Let AI compute official statistics or confirm faults | Rejected — violates the honesty conventions; AI may only explain verified data |
+| AI-layer tables without RLS | Rejected — usage telemetry and drafts are user-identifiable; defense-in-depth demanded |
+
+### Decision
+1. **Single hardened pipeline:** every AI capability flows through one `AIGovernor` sequence — **cache check (TTL, hit never consumes quota) → DB-backed daily quota → gateway invoke → usage record**. The gateway keeps PII redaction, bounded failover, transient-error retries (429/5xx/timeout), a per-provider circuit breaker, and `usage_recorder` telemetry (one `ai_usage_events` row per attempt, including cache hits).
+2. **Provider failover with a bounded budget:** the whole failover chain per request is capped by `AI_FAILOVER_BUDGET_SECONDS=30` (wall-clock), so live demos can never hang on a dead provider. The task-routed chain stays **Gemini → Groq → OpenRouter** (vision: Gemini → NVIDIA → OpenRouter, prototype-gated); `/api/ai/status` diagnostics are **admin-only**.
+3. **DB-backed daily limits on the Africa/Nairobi calendar day:** `ai_daily_usage` keyed `(user_id, usage_date)`; limits student **20**, educator **30**, `facilities_staff` **20**, `management` **10**, default **5**; exhaustion raises HTTP 429 carrying the Nairobi reset time.
+4. **Human per-language approval for published lessons:** Lesson Studio drafts (`lesson_drafts`) and translations (`lesson_translations`) reach students only after an **admin approves each language**; educators create/edit/submit but can never approve (no self-approval for AI-generated content). Seeding and regeneration **never overwrite** an approved or educator-edited translation.
+5. **Verified-data-only rules:** AI never computes official statistics and never confirms faults. Management insights receive only `compute_institutional_dashboard()` KPI envelopes (with `contains_synthetic_data` and missing-data labels); the facilities explainer receives only anomaly-row facts plus approved lessons and is framed as *indication, not confirmed fault*; mission coaching never mutates challenges, points, or submissions. Stored `cost_estimate_usd` is a configurable price-table estimate, never a billed amount.
+6. **RLS deny-by-default:** all six new tables (`ai_usage_events`, `ai_daily_usage`, `ai_cache_entries`, `ai_recommendations`, `lesson_translations`, `lesson_drafts`) enable Row Level Security with scoped `SELECT` policies only — own rows for users, approved translations for authenticated users, admin/management diagnostics via `users.role` — and **no** write policies: all writes flow through the FastAPI service connection, which remains the single authorization authority (bypasses RLS by design).
+7. **Schema delivery:** Alembic (`0002_ai_layer_tables`, `0003_education_ai_tables`) remains the source of truth; [`docs/supabase/ai_layer_setup.sql`](supabase/ai_layer_setup.sql) — generated deterministically by `scripts/generate_ai_layer_sql.py` from the same SQLAlchemy metadata plus the committed curriculum JSONs — is the idempotent Supabase SQL Editor deliverable (schema, indexes, RLS, seeds, rollback guidance) and is never executed by CI.
