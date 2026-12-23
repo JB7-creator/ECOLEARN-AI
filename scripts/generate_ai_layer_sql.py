@@ -404,10 +404,11 @@ def generate_seeds(lessons: list[dict]) -> list[str]:
             approved_at = "now()" if approved else "NULL"
             lines.append(
                 "INSERT INTO lesson_translations "
-                "(lesson_id, language_code, title, body_markdown, learning_objective, content_blocks, "
+                "(id, lesson_id, language_code, title, body_markdown, learning_objective, content_blocks, "
                 "blocks_version, source_url, source_citation, is_approved, approved_by, approved_at, "
                 "rejection_note, version) "
-                f"SELECT l.id, {sql_str(lang)}, {sql_str(content['title'])}, {sql_str(content['body_markdown'])}, "
+                f"SELECT {seed_id('translation', data['lesson_slug'], lang)}, l.id, {sql_str(lang)}, "
+                f"{sql_str(content['title'])}, {sql_str(content['body_markdown'])}, "
                 f"{sql_str(content['learning_objective'])}, {sql_json(content['content_blocks'])}, 1, "
                 f"{sql_str(content['source_url'])}, {sql_str(content['source_citation'])}, {approved_flag}, "
                 f"NULL, {approved_at}, '', 1 "
