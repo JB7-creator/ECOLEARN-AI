@@ -1,0 +1,17 @@
+# Keep the Docker build context small: backend/Dockerfile only needs backend/.
+.git
+.venv
+venv
+__pycache__
+**/__pycache__
+**/*.pyc
+ml/
+frontend/
+docs/
+scripts/
+*.md
+!backend/**/*.md
+.env
+.env.*
+package-lock.json
+ecolearn-designs/

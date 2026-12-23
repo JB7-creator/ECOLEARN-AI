@@ -1,0 +1,24 @@
+# Railway deploy configuration.
+#
+# The FastAPI backend lives in backend/ with its own production Dockerfile
+# (non-root, CPU-only torch, $PORT-aware uvicorn + /api/health healthcheck).
+# Railpack at the repo root cannot auto-detect that layout, so we point the
+# build explicitly at backend/Dockerfile with the repo root as build context.
+#
+# Required service variables (Railway dashboard):
+#   DATABASE_URL, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
+#   SUPABASE_JWT_SECRET, AUTH_JWT_AUDIENCE, AUTH_JWT_ISSUER,
+#   ALLOWED_ORIGINS (must include the Vercel production + preview domains),
+#   AI_GATEWAY_ENABLED, GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY,
+#   DEMO_MODE, FIRST_ADMIN_EMAIL, FIRST_ADMIN_PASSWORD
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "backend/Dockerfile"
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+numReplicas = 1
