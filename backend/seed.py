@@ -14,6 +14,10 @@ Safety rules:
   (students get the approved master fallback; admins see the preview) can be
   demonstrated end to end without touching authoring content. Its "en" twin is
   approved normally.
+- Green challenges are matched by exact title (never duplicated) and carry
+  evidence-based submission requirements written into the description — the
+  platform's locked verification flow means submitters can NEVER verify their
+  own submission, so every challenge demands documentation staff can check.
 """
 
 from __future__ import annotations
@@ -43,6 +47,7 @@ from app.core.models import (
     User,
     WasteDisposalRule,
 )
+from app.modules.challenges.models import Challenge
 from app.modules.education.models import LessonTranslation
 from app.modules.education.schemas import CurriculumLessonFile
 
@@ -138,6 +143,83 @@ BADGES = [
     ("first_verified", "Verified Action Starter", "Earned your first staff-verified sustainability challenge reward.", 1),
     ("eco_champion", "EcoLearn Champion", "Reached 100 verified sustainability points.", 100),
     ("campus_steward", "Campus Steward", "Reached 250 verified sustainability points.", 250),
+]
+
+# Green challenges (Module 5). Matched idempotently by EXACT title. Every
+# description grounds the action in the verified curriculum and ends with an
+# explicit "Evidence required:" sentence — submissions start as self_reported
+# and only staff can verify (universal no-self-verify), so each challenge asks
+# for documentation (photo / receipt / log / proposal) a verifier can check.
+# Verifier roles are limited to roles that can actually reach the verification
+# queue (admin additionally passes via the domain-verifier override).
+CHALLENGES = [
+    (
+        "E-Waste Drawer Sweep: Count, Classify, Deliver",
+        (
+            "Sweep one room, office or laboratory for idle or dead electronics, count them, and classify each "
+            "device using NEMA's Table 4.1 e-waste categories (Category 3, IT and telecommunications, covers PCs, "
+            "phones and calculators). Deliver at least one device to a manufacturer take-back scheme, buy-back "
+            "centre, or e-waste collection point such as the WEEE Centre. Evidence required: a photo of the counted "
+            "devices with their Table 4.1 classification, plus delivery confirmation (collection-point receipt, "
+            "photo at handover, or take-back reference)."
+        ),
+        "waste",
+        60,
+        ["waste_staff", "educator"],
+    ),
+    (
+        "Two-Stream Segregation Station: One Week",
+        (
+            "Set up a two-stream or three-stream waste station (for example general plus recyclables, or plus "
+            "organics) for one classroom, laboratory or hostel corridor using the campus colour-coded bins, "
+            "honouring the SWMA 2022 s.20 duty to segregate waste at source. Keep it running for seven consecutive "
+            "days and record which stream gets contaminated and by what. Evidence required: day-1 and day-7 photos "
+            "of the same station plus a short contamination note describing what you found."
+        ),
+        "waste",
+        50,
+        ["waste_staff", "educator"],
+    ),
+    (
+        "Water Anomaly Detective: Three Meter Readings",
+        (
+            "Read the same campus water meter at roughly the same time on three consecutive days and log all three "
+            "readings. If any day shows a spike, investigate it physically - open taps, irrigation schedules, tank "
+            "refills, cleaning days or a reading typo - remembering that a spike is an indication for "
+            "investigation, not a confirmed fault. Evidence required: the three logged readings plus a short "
+            "investigation note stating what you checked and what the anomaly turned out to be, or why no anomaly "
+            "was present."
+        ),
+        "resources",
+        40,
+        ["facilities_staff", "educator"],
+    ),
+    (
+        "Energy Peak Hunt: Find the Evening Peak Window",
+        (
+            "Using the building's electricity meter readings, sub-meter logs, or documented facilities board data, "
+            "identify the two-hour evening window when the building's load is highest, then propose one realistic "
+            "load-shifting or switch-off action for that window - measure, compare, then fix the biggest loads "
+            "first. Evidence required: the readings or data extracts you relied on plus a short written proposal; "
+            "if meter data is unavailable, say so explicitly and base the window on documented observations."
+        ),
+        "resources",
+        40,
+        ["facilities_staff", "educator"],
+    ),
+    (
+        "Food Waste Weigh-In: Three Days, One Action",
+        (
+            "Weigh the canteen's kitchen or plate waste on three separate days and compute a rough share of "
+            "prepared food that ends up wasted - measurement came first in the national food-waste cuts reported "
+            "by UNEP 2024. Propose one prevention action the canteen or student body could realistically run, and "
+            "share the result as a short campaign post. Evidence required: the three-day weights log plus your "
+            "rough wasted-share calculation and the prevention proposal."
+        ),
+        "campaign",
+        45,
+        ["educator", "facilities_staff"],
+    ),
 ]
 
 
@@ -314,6 +396,7 @@ def seed_database(
         "waste_rules": 0,
         "emission_factors": 0,
         "badges": 0,
+        "challenges_inserted": 0,
     }
 
     inst = db.execute(select(Institution).where(Institution.code == "MNUC")).scalar_one_or_none()
@@ -475,6 +558,37 @@ def seed_database(
         if badge is None:
             db.add(Badge(code=code, title=title, description=desc, min_verified_points=min_pts))
             inserted["badges"] += 1
+
+    # Green challenges: idempotent by exact title. Challenge.created_by is NOT
+    # NULL, so seeding is skipped (fail-soft, counter stays 0) when no creator
+    # exists. The bootstrap admin is preferred; otherwise the first admin row.
+    creator: User | None = None
+    if admin_email:
+        creator = db.execute(
+            select(User).where(User.email == admin_email.lower())
+        ).scalar_one_or_none()
+    if creator is None:
+        creator = db.execute(
+            select(User).where(User.role == "admin").order_by(User.created_at).limit(1)
+        ).scalar_one_or_none()
+    if creator is not None:
+        for title, description, domain, points, verifier_roles in CHALLENGES:
+            challenge = db.execute(
+                select(Challenge).where(Challenge.title == title)
+            ).scalar_one_or_none()
+            if challenge is None:
+                db.add(
+                    Challenge(
+                        title=title,
+                        description=description,
+                        domain=domain,
+                        points_reward=points,
+                        allowed_verifier_roles=verifier_roles,
+                        is_active=True,
+                        created_by=creator.id,
+                    )
+                )
+                inserted["challenges_inserted"] += 1
 
     db.commit()
     return inserted
