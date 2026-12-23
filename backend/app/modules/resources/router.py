@@ -1,7 +1,14 @@
-"""Module 3: Water & Electricity Meters, Readings, Void/Replace & Tiered Forecasting."""
+"""Module 3: Water & Electricity Meters, Readings, Void/Replace & Tiered Forecasting.
+
+Slice 3 (AI layer): governed grounded AI explanation for meter anomalies. The
+explanation is advisory ONLY — it never claims a confirmed fault, never writes
+meter corrections, and never creates work orders. AI failure keeps a
+deterministic fallback checklist derived from the anomaly's utility type.
+"""
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -9,19 +16,27 @@ from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import desc, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_audit
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.security import AuthenticatedUser, Role, require_roles
+from app.modules.auth.models import Building
+from app.modules.education.models import Lesson
+from app.modules.ai.service import AIGovernor, AIRateLimitedError
 from app.modules.resources.forecasting import DailyBucket, evaluate_meter_series
 from app.modules.resources.models import Meter, ResourceAnomaly, ResourceReading
+from app.services.ai_gateway import (
+    AIGateway,
+    AIGatewayUnavailableError,
+    AITask,
+)
 
 router = APIRouter(prefix="/api/resources", tags=["resources"])
 NAIROBI_TZ = ZoneInfo("Africa/Nairobi")
@@ -468,3 +483,270 @@ def investigate_anomaly(
     )
     db.commit()
     return {"id": str(anomaly.id), "anomaly_status": anomaly.anomaly_status}
+
+
+# ------------------------------------------------------------------------------
+# Governed grounded AI anomaly explanation (Slice 3 — AI layer, advisory only)
+# ------------------------------------------------------------------------------
+
+# FIXED backend-side disclaimer, emitted on EVERY response (AI success AND
+# fallback). The AI can never override or omit it.
+ANOMALY_EXPLANATION_DISCLAIMER = (
+    "This is an indication for investigation — not a confirmed fault."
+)
+
+_ANOMALY_SYSTEM_PROMPT = (
+    "You are the EcoLearn AI facilities anomaly explainer for Kenyan university "
+    "campus meters. You receive the recorded anomaly facts ONLY (measured values, "
+    "thresholds, detector output). You NEVER claim a confirmed fault, leak, or "
+    "issue — every anomaly is only an indication that warrants physical "
+    "investigation. Never invent readings, buildings, timestamps, or thresholds "
+    "not present in the facts. Return JSON: {\"possible_causes\": [string], "
+    "\"inspection_checklist\": [string]}. possible_causes: at most 6 short cause "
+    "hypotheses ranked by likelihood given the facts. inspection_checklist: at "
+    "most 8 concrete physical/administrative checks a facilities officer can "
+    "perform on site."
+)
+
+# Deterministic fallback content derived from the anomaly's utility type —
+# zero AI, used whenever the AI path fails, is disabled, or returns output that
+# asserts a confirmed fault.
+_DETERMINISTIC_CAUSES: dict[str, list[str]] = {
+    "water": [
+        "A genuine consumption spike (event day, extra occupants, irrigation)",
+        "A possible leak — physical inspection is required before confirming anything",
+        "A meter reading or data-entry error (typo, wrong meter, misread dial)",
+        "An estimation artifact: limited history can skew the expected-value baseline",
+    ],
+    "electricity": [
+        "New or extended high-load equipment use (events, maintenance, added appliances)",
+        "An HVAC, lighting, or equipment schedule change on that day",
+        "A meter reading or data-entry error (typo, wrong meter, misread display)",
+        "An estimation artifact: limited history can skew the expected-value baseline",
+    ],
+}
+_DETERMINISTIC_CHECKLIST: dict[str, list[str]] = {
+    "water": [
+        "Compare the reading against the previous day's record and any meter photo",
+        "Walk the building: check open taps, running cisterns, and hose/irrigation points",
+        "Ask site staff about tank refills, cleaning days, or fire-system testing that day",
+        "Verify the recorded value against the physical meter dial (rule out typos)",
+        "Inspect exposed pipework, joints, and fittings for drips or damp patches",
+        "Check whether the meter was replaced, reset, or tampered with around the bucket date",
+    ],
+    "electricity": [
+        "Compare the reading against the previous day's record and any meter photo",
+        "Check for newly connected or left-on high-load equipment",
+        "Verify the recorded value against the physical meter display (rule out typos)",
+        "Inspect distribution boards for tripped breakers, hot smells, or damage",
+        "Review HVAC/lighting/equipment schedules for changes on that day",
+        "Check whether the meter was replaced or reset around the bucket date",
+    ],
+}
+_GENERIC_CAUSES = _DETERMINISTIC_CAUSES["water"]
+_GENERIC_CHECKLIST = _DETERMINISTIC_CHECKLIST["water"]
+
+# Any AI output asserting a confirmed fault is dropped (honesty rule: anomalies
+# are indicators for investigation, never proof).
+_FORBIDDEN_CONFIRMATION_PHRASES = (
+    "confirmed fault",
+    "confirmed leak",
+    "confirmed issue",
+    "confirmed burst",
+    "proven leak",
+    "proven fault",
+    "definitely a leak",
+    "definitely a fault",
+    "certainly a leak",
+    "certainly a fault",
+    "the leak is confirmed",
+    "the fault is confirmed",
+)
+
+
+class AnomalyExplanationOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    possible_causes: list[str] = Field(min_length=1, max_length=6)
+    inspection_checklist: list[str] = Field(min_length=1, max_length=8)
+
+
+def _claim_safe(text: str) -> bool:
+    lowered = (text or "").lower()
+    return not any(phrase in lowered for phrase in _FORBIDDEN_CONFIRMATION_PHRASES)
+
+
+def _parse_anomaly_explanation_text(raw: str) -> AnomalyExplanationOutput | None:
+    """Parse a cached/plain completion into AnomalyExplanationOutput (None if malformed)."""
+    try:
+        return AnomalyExplanationOutput.model_validate(json.loads((raw or "").strip()))
+    except (ValueError, TypeError, ValidationError):
+        return None
+
+
+def _deterministic_anomaly_explanation(utility_type: str) -> dict:
+    return {
+        "possible_causes": list(_DETERMINISTIC_CAUSES.get(utility_type, _GENERIC_CAUSES)),
+        "inspection_checklist": list(_DETERMINISTIC_CHECKLIST.get(utility_type, _GENERIC_CHECKLIST)),
+    }
+
+
+def _anomaly_facts(anomaly: ResourceAnomaly, meter: Meter, building: Building | None) -> dict:
+    """Facts for the AI prompt AND the cache payload — anomaly row + meter + building only."""
+    return {
+        "meter_code": meter.code,
+        "meter_label": meter.label,
+        "utility_type": meter.utility_type,
+        "unit": meter.unit,
+        "reading_kind": meter.reading_kind,
+        "building": building.name if building is not None else None,
+        "bucket_date": anomaly.bucket_date,
+        "observed_delta": float(anomaly.observed_delta),
+        "expected_value": float(anomaly.expected_value) if anomaly.expected_value is not None else None,
+        "upper_bound": float(anomaly.upper_bound) if anomaly.upper_bound is not None else None,
+        "detector_method": anomaly.detector_method,
+        "severity_score": float(anomaly.severity_score),
+        "detector_explanation": anomaly.explanation,
+        "anomaly_status": anomaly.anomaly_status,
+        "detected_at": anomaly.created_at.isoformat() if anomaly.created_at else None,
+    }
+
+
+def _facility_reference_text(db: Session, utility_type: str) -> dict | None:
+    """Approved facilities reference lesson already seeded in this repo (water only today)."""
+    if utility_type != "water":
+        return None
+    lesson = (
+        db.execute(
+            select(Lesson).where(
+                Lesson.slug == "water-anomaly-investigation", Lesson.is_approved.is_(True)
+            )
+        )
+        .scalars()
+        .first()
+    )
+    if lesson is None:
+        return None
+    return {"title": lesson.title, "body_markdown": lesson.body_markdown}
+
+
+@router.post("/anomalies/{anomaly_id}/ai-explanation")
+def explain_anomaly_with_ai(
+    anomaly_id: UUID,
+    request: Request,
+    actor: AuthenticatedUser = Depends(require_roles(Role.FACILITIES_STAFF, Role.ADMIN)),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Grounded AI explanation of an open anomaly (facilities_staff/admin only).
+
+    READ-ONLY: never writes meter corrections, never creates work orders, never
+    changes the anomaly status. Grounded on the anomaly row facts (type, measured
+    values, thresholds, building, timestamps) plus approved facilities reference
+    text already in the repo. Every response carries the FIXED disclaimer. AI
+    failure/disabled -> deterministic checklist derived from the anomaly type
+    (source "deterministic_fallback", same disclaimer). Cross-institution
+    anomalies are indistinguishable from missing ones (404, never 403).
+    """
+    anomaly = db.get(ResourceAnomaly, anomaly_id)
+    if anomaly is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Anomaly not found.")
+    meter = db.get(Meter, anomaly.meter_id)
+    if meter is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Anomaly not found.")
+    building = db.get(Building, meter.building_id)
+    # Scope guard: an anomaly outside the caller's institution returns 404 so
+    # existence in another institution is never revealed (no 403 leak).
+    if (
+        actor.institution_id is None
+        or building is None
+        or building.institution_id != actor.institution_id
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Anomaly not found.")
+
+    def fallback() -> dict:
+        payload = _deterministic_anomaly_explanation(meter.utility_type)
+        return {
+            "status": "ok",
+            "source": "deterministic_fallback",
+            "possible_causes": payload["possible_causes"],
+            "inspection_checklist": payload["inspection_checklist"],
+            "disclaimer": ANOMALY_EXPLANATION_DISCLAIMER,
+        }
+
+    gateway: AIGateway = request.app.state.ai_gateway
+    facts = _anomaly_facts(anomaly, meter, building)
+    reference = _facility_reference_text(db, meter.utility_type)
+    messages = [
+        {"role": "system", "content": _ANOMALY_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": json.dumps(
+                {"anomaly_facts": facts, "reference_playbook": reference},
+                ensure_ascii=False,
+            ),
+        },
+    ]
+    parsed_holder: dict[str, object] = {}
+
+    def invoke():
+        parsed, resp = gateway.generate_json(
+            AITask.GROUNDED_RAG_EXPLAIN,
+            messages,
+            AnomalyExplanationOutput,
+            temperature=0.1,
+            max_tokens=700,
+        )
+        parsed_holder["parsed"] = parsed
+        return resp
+
+    try:
+        resp, _meta = AIGovernor().run(
+            db,
+            user=actor,
+            request=request,
+            task=AITask.GROUNDED_RAG_EXPLAIN.value,
+            scope=f"resources_anomaly_{anomaly.id}",
+            payload_for_cache={"anomaly_id": str(anomaly.id), "facts": facts},
+            settings=settings,
+            cacheable=True,
+            invoke=invoke,
+        )
+    except AIRateLimitedError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "limit": exc.limit,
+                "used": exc.used,
+                "reset_at": exc.reset_at.isoformat(),
+                "timezone": settings.ai_rate_limit_timezone,
+            },
+        )
+    except AIGatewayUnavailableError:
+        return fallback()  # governor already persisted honest telemetry where applicable
+    except Exception:
+        db.rollback()
+        return fallback()
+
+    # Cache hits return before invoke() runs: re-parse from the completion text.
+    parsed = parsed_holder.get("parsed")
+    if parsed is None and resp is not None and getattr(resp, "text", ""):
+        parsed = _parse_anomaly_explanation_text(resp.text)
+    if parsed is None:
+        db.rollback()
+        return fallback()
+
+    # Honesty sanitation: drop any AI sentence that asserts a confirmed fault;
+    # if either list empties, the deterministic fallback covers the whole answer.
+    causes = [c for c in parsed.possible_causes if _claim_safe(c) and len(c.strip()) >= 3]
+    checklist = [c for c in parsed.inspection_checklist if _claim_safe(c) and len(c.strip()) >= 3]
+    if not causes or not checklist:
+        db.rollback()
+        return fallback()
+    return {
+        "status": "ok",
+        "source": "ai",
+        "possible_causes": causes,
+        "inspection_checklist": checklist,
+        "disclaimer": ANOMALY_EXPLANATION_DISCLAIMER,
+    }
