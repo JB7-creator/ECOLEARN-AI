@@ -50,6 +50,7 @@ interface AuthContextValue {
   signUpWithEmail: (email: string, password: string, profile: SignUpProfile) => Promise<string | null>;
   resendSignupConfirmation: (email: string) => Promise<boolean>;
   submitWorkspaceRole: (role: SelfSelectableRole) => Promise<boolean>;
+  updateDisplayName: (fullName: string) => void;
   signInPreview: (role: UserRole, provider: SessionUser["authProvider"], email?: string) => void;
   signOut: () => Promise<void>;
   clearError: () => void;
@@ -293,6 +294,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateDisplayName = (fullName: string) => {
+    setUser((previous) =>
+      previous ? { ...previous, displayName: fullName } : previous
+    );
+  };
+
   const signInPreview = (
     role: UserRole,
     provider: SessionUser["authProvider"],
@@ -333,6 +340,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUpWithEmail,
         resendSignupConfirmation,
         submitWorkspaceRole,
+        updateDisplayName,
         signInPreview,
         signOut,
         clearError: () => setAuthError(null),

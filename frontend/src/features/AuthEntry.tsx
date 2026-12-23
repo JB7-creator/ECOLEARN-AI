@@ -106,7 +106,7 @@ export function AuthEntry() {
   return (
     <main className="relative isolate min-h-[100dvh] overflow-hidden bg-[#0C241B] text-[#0C241B]">
       <img
-        src="/images/campus-landscape.jpg"
+        src="/images/ecolearn/campus-hero.jpg"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 -z-30 h-full w-full object-cover object-[58%_center]"

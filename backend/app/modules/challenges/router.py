@@ -32,6 +32,7 @@ from app.modules.ai.service import AIGovernor, AIRateLimitedError
 from app.modules.auth.models import User
 from app.modules.challenges.models import Badge, Challenge, ChallengeSubmission, PointLedger, UserBadge
 from app.modules.education.models import Assessment, AssessmentAttempt, Topic, UserLessonProgress
+from app.modules.notifications.router import create_notification
 from app.services.ai_gateway import (
     AIGateway,
     AIGatewayUnavailableError,
@@ -254,6 +255,34 @@ def verify_submission(
             ).scalar_one_or_none()
             if exists is None:
                 db.add(UserBadge(user_id=sub.user_id, badge_id=b.id))
+
+    if payload.decision == "verified":
+        create_notification(
+            db,
+            recipient_user_id=sub.user_id,
+            notification_type="challenge_verified",
+            title=f"Challenge verified: +{points_awarded} pts",
+            message=(
+                f"Your submission for \"{ch.title}\" was verified. "
+                f"{points_awarded} points have been added to your verified ledger."
+                + (f" Verifier note: {payload.verification_note}" if payload.verification_note else "")
+            ),
+            related_resource_type="challenge_submission",
+            related_resource_id=str(sub.id),
+        )
+    else:
+        create_notification(
+            db,
+            recipient_user_id=sub.user_id,
+            notification_type="challenge_rejected",
+            title="Challenge submission not verified",
+            message=(
+                f"Your submission for \"{ch.title}\" was not verified."
+                + (f" Note: {payload.verification_note}" if payload.verification_note else " Review the challenge guidance and try submitting updated evidence.")
+            ),
+            related_resource_type="challenge_submission",
+            related_resource_id=str(sub.id),
+        )
 
     log_audit(
         db,

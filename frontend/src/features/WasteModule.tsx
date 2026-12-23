@@ -1,5 +1,27 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
-import { AlertTriangle, Camera, CheckCircle2, Recycle, RefreshCw, ShieldCheck, Upload } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Camera,
+  ClipboardList,
+  History,
+  Info,
+  Loader2,
+  Recycle,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "../api/client";
 import {
@@ -16,7 +38,10 @@ import {
   type RecoveryHistoryItem,
   type RecoveryResult,
 } from "../api/waste";
-import { StatusPill } from "../components/ui";
+import { EmptyDataState, PageBanner, StatusPill } from "../components/ui";
+import { HERO_MEDIA } from "../lib/media";
+
+type WasteTab = "sort" | "bins" | "history" | "staff";
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -26,10 +51,29 @@ const UUID_PATTERN =
 const RECOVERY_VIEW_ROLES = new Set(["waste_staff", "management", "admin"]);
 const RECORDING_ROLES = new Set(["waste_staff", "admin"]);
 
+function binAccentColor(hint: string): { border: string; badge: string; dot: string } {
+  const h = hint.toLowerCase();
+  if (h.includes("blue")) return { border: "border-l-[#1D6FA5]", badge: "bg-[#E9F3FA] text-[#124B6B]", dot: "bg-[#1D6FA5]" };
+  if (h.includes("green")) return { border: "border-l-[#1B7A4A]", badge: "bg-[#E8F5ED] text-[#145334]", dot: "bg-[#1B7A4A]" };
+  if (h.includes("yellow")) return { border: "border-l-[#D49415]", badge: "bg-[#FFF7E6] text-[#8A5A03]", dot: "bg-[#D49415]" };
+  if (h.includes("amber") || h.includes("orange") || h.includes("red")) {
+    return { border: "border-l-[#B84E10]", badge: "bg-[#FFF2E8] text-[#9E3F0B]", dot: "bg-[#B84E10]" };
+  }
+  if (h.includes("white") || h.includes("clear")) {
+    return { border: "border-l-[#6B7E74]", badge: "bg-[#F1F5F3] text-[#344A3F]", dot: "bg-[#9AA8A1]" };
+  }
+  return { border: "border-l-[#37413C]", badge: "bg-[#EFF2F0] text-[#2F3D36]", dot: "bg-[#37413C]" };
+}
+
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString();
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function formatPercent(value: number): string {
@@ -39,26 +83,97 @@ function formatPercent(value: number): string {
 function describeWasteError(err: unknown, fallback: string): string {
   if (err instanceof ApiError) {
     if (err.status === 503) {
-      return (
-        err.message ||
-        "Waste classification model artifact is not loaded. No classification was generated."
-      );
+      return "Photo identification is temporarily unavailable. You can still check the Campus bin guide for sorting instructions.";
     }
-    if (err.status === 401) {
-      return "Your session is invalid or expired. Sign in again to continue.";
-    }
-    if (err.status === 403) {
-      return err.message || "Your role is not authorized for this action.";
-    }
+    if (err.status === 401) return "Your session has expired. Sign in again to continue.";
+    if (err.status === 403) return err.message || "You do not have permission for this action.";
     if (err.status === 400 || err.status === 413) {
-      return err.message || "The uploaded image was rejected by the server.";
-    }
-    if (err.status === 422) {
-      return "The API rejected some of these inputs. Check the values and try again.";
+      return err.message || "That image could not be processed. Try another JPEG, PNG, or WEBP photo under 5 MB.";
     }
     return err.message || fallback;
   }
   return err instanceof Error ? err.message : fallback;
+}
+
+const PREVIEW_BINS = [
+  {
+    key: "plastic",
+    name: "Clean plastics",
+    bin: "Blue bin",
+    color: "blue",
+    instructions: "Empty, rinse, and flatten PET bottles and containers before placing in the blue bin.",
+  },
+  {
+    key: "paper",
+    name: "Paper & cardboard",
+    bin: "Green bin",
+    color: "green",
+    instructions: "Keep paper dry and flatten cardboard boxes. Avoid food-stained wrappers.",
+  },
+  {
+    key: "metal",
+    name: "Metals & cans",
+    bin: "Yellow bin",
+    color: "yellow",
+    instructions: "Empty beverage cans and clean tins. Keep sharp edges protected.",
+  },
+  {
+    key: "e_waste",
+    name: "Electronic waste",
+    bin: "E-waste drop-off",
+    color: "amber",
+    instructions: "Batteries, cables, phones, and circuit boards go strictly to the campus e-waste point.",
+  },
+  {
+    key: "glass",
+    name: "Glass bottles",
+    bin: "White / clear bin",
+    color: "white",
+    instructions: "Place intact glass carefully. Wrap broken glass separately for staff collection.",
+  },
+  {
+    key: "general",
+    name: "General residual",
+    bin: "Black bin",
+    color: "slate",
+    instructions: "Contaminated wrappers, tissues, and mixed items that cannot be cleanly recovered.",
+  },
+];
+
+function BinGuideGrid({ rules }: { rules: DisposalRule[] }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {rules.map((rule) => {
+        const accent = binAccentColor(rule.bin_color_hint || rule.bin_label);
+        return (
+          <article
+            key={rule.category_key}
+            className={`eco-card-interactive flex flex-col border-l-4 p-5 ${accent.border}`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-display text-base font-bold text-[#0C241B]">
+                {rule.display_name}
+              </h3>
+              <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${accent.badge}`}>
+                <span className={`h-2 w-2 rounded-full ${accent.dot}`} aria-hidden="true" />
+                {rule.bin_label}
+              </span>
+            </div>
+            <p className="mt-2.5 flex-1 text-xs leading-5 text-[#566B60]">{rule.instructions}</p>
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#EDF1EE] pt-3">
+              <StatusPill
+                tone={rule.recyclable ? "forest" : "muted"}
+                label={rule.recyclable ? "Recyclable" : "Residual"}
+              />
+              {rule.requires_special_handling ? (
+                <StatusPill tone="burnt" label="Special handling" />
+              ) : null}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
 }
 
 export function WasteModule() {
@@ -67,13 +182,15 @@ export function WasteModule() {
   const canRecord = user ? RECORDING_ROLES.has(user.role) : false;
   const canViewRecovery = user ? RECOVERY_VIEW_ROLES.has(user.role) : false;
 
-  // Disposal rules (configurable, loaded from API)
+  const [tab, setTab] = useState<WasteTab>("sort");
+
+  // Disposal rules
   const [rules, setRules] = useState<DisposalRule[]>([]);
   const [rulesLoading, setRulesLoading] = useState(false);
   const [rulesError, setRulesError] = useState<string | null>(null);
   const [rulesReload, setRulesReload] = useState(0);
 
-  // Classification upload + result
+  // Image classification
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -89,7 +206,7 @@ export function WasteModule() {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyReload, setHistoryReload] = useState(0);
 
-  // Staff collection workflow
+  // Staff collection
   const [collectionCategory, setCollectionCategory] = useState("");
   const [collectionWeight, setCollectionWeight] = useState("");
   const [collectionNotes, setCollectionNotes] = useState("");
@@ -98,7 +215,7 @@ export function WasteModule() {
   const [collectionSuccess, setCollectionSuccess] = useState<CollectionResult | null>(null);
   const [sessionCollections, setSessionCollections] = useState<CollectionResult[]>([]);
 
-  // Staff recovery workflow
+  // Staff recovery
   const [recoveryCategory, setRecoveryCategory] = useState("");
   const [recoveryWeight, setRecoveryWeight] = useState("");
   const [recoveryPartner, setRecoveryPartner] = useState("");
@@ -123,12 +240,7 @@ export function WasteModule() {
   }, [previewUrl]);
 
   useEffect(() => {
-    if (!token) {
-      setRules([]);
-      setRulesLoading(false);
-      setRulesError(null);
-      return;
-    }
+    if (!token) return;
     let cancelled = false;
     setRulesLoading(true);
     setRulesError(null);
@@ -136,17 +248,17 @@ export function WasteModule() {
       .then((rows) => {
         if (cancelled) return;
         setRules(rows);
-        setCollectionCategory((current) =>
-          current && rows.some((r) => r.category_key === current) ? current : rows[0]?.category_key ?? ""
+        setCollectionCategory((cur) =>
+          cur && rows.some((r) => r.category_key === cur) ? cur : rows[0]?.category_key ?? ""
         );
-        setRecoveryCategory((current) =>
-          current && rows.some((r) => r.category_key === current) ? current : rows[0]?.category_key ?? ""
+        setRecoveryCategory((cur) =>
+          cur && rows.some((r) => r.category_key === cur) ? cur : rows[0]?.category_key ?? ""
         );
       })
       .catch((err) => {
         if (cancelled) return;
         setRules([]);
-        setRulesError(describeWasteError(err, "Could not load disposal rules."));
+        setRulesError(describeWasteError(err, "Could not load campus disposal rules."));
       })
       .finally(() => {
         if (!cancelled) setRulesLoading(false);
@@ -157,12 +269,7 @@ export function WasteModule() {
   }, [token, rulesReload]);
 
   useEffect(() => {
-    if (!token) {
-      setHistory([]);
-      setHistoryLoading(false);
-      setHistoryError(null);
-      return;
-    }
+    if (!token) return;
     let cancelled = false;
     setHistoryLoading(true);
     setHistoryError(null);
@@ -173,7 +280,7 @@ export function WasteModule() {
       .catch((err) => {
         if (cancelled) return;
         setHistory([]);
-        setHistoryError(describeWasteError(err, "Could not load classification history."));
+        setHistoryError(describeWasteError(err, "Could not load scan history."));
       })
       .finally(() => {
         if (!cancelled) setHistoryLoading(false);
@@ -184,12 +291,7 @@ export function WasteModule() {
   }, [token, historyReload]);
 
   useEffect(() => {
-    if (!token || !canViewRecovery) {
-      setRecoveryHistory([]);
-      setRecoveryHistoryLoading(false);
-      setRecoveryHistoryError(null);
-      return;
-    }
+    if (!token || !canViewRecovery) return;
     let cancelled = false;
     setRecoveryHistoryLoading(true);
     setRecoveryHistoryError(null);
@@ -216,7 +318,8 @@ export function WasteModule() {
     return map;
   }, [rules]);
 
-  const categoryLabel = (key: string): string => ruleByKey.get(key)?.display_name ?? key;
+  const categoryLabel = (key: string): string =>
+    ruleByKey.get(key)?.display_name ?? key.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
   const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0];
@@ -229,14 +332,14 @@ export function WasteModule() {
       setFile(null);
       setFileName(null);
       setPreviewUrl(null);
-      setFileError("Unsupported image type. Upload a JPEG, PNG, or WEBP photo.");
+      setFileError("Please choose a JPEG, PNG, or WEBP image.");
       return;
     }
     if (selected.size > MAX_IMAGE_BYTES) {
       setFile(null);
       setFileName(null);
       setPreviewUrl(null);
-      setFileError("Image exceeds the 5 MB upload limit.");
+      setFileError("That image is larger than 5 MB. Choose a smaller photo.");
       return;
     }
     if (selected.size === 0) {
@@ -253,6 +356,15 @@ export function WasteModule() {
     setPreviewUrl(URL.createObjectURL(selected));
   };
 
+  const clearSelectedFile = () => {
+    setFile(null);
+    setFileName(null);
+    setPreviewUrl(null);
+    setFileError(null);
+    setClassifyError(null);
+    setClassification(null);
+  };
+
   const handleClassify = async () => {
     if (!token || !file) return;
     setClassifying(true);
@@ -264,10 +376,8 @@ export function WasteModule() {
       setClassification(result);
       setHistoryReload((value) => value + 1);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 503) {
-        setModelUnavailable(true);
-      }
-      setClassifyError(describeWasteError(err, "Classification request failed."));
+      if (err instanceof ApiError && err.status === 503) setModelUnavailable(true);
+      setClassifyError(describeWasteError(err, "Could not identify that photo right now."));
     } finally {
       setClassifying(false);
     }
@@ -280,15 +390,12 @@ export function WasteModule() {
     setCollectionSuccess(null);
 
     const weight = collectionWeight.trim() === "" ? NaN : Number(collectionWeight);
-    const errors: string[] = [];
     if (!collectionCategory || !ruleByKey.has(collectionCategory)) {
-      errors.push("Choose a configured waste category.");
+      setCollectionError("Choose a configured waste category.");
+      return;
     }
     if (!Number.isFinite(weight) || weight <= 0) {
-      errors.push("Collection weight must be greater than 0 kg.");
-    }
-    if (errors.length > 0) {
-      setCollectionError(errors.join(" "));
+      setCollectionError("Collection weight must be greater than 0 kg.");
       return;
     }
 
@@ -301,7 +408,7 @@ export function WasteModule() {
         notes: collectionNotes.trim(),
       });
       setCollectionSuccess(record);
-      setSessionCollections((previous) => [record, ...previous]);
+      setSessionCollections((prev) => [record, ...prev]);
       setCollectionWeight("");
       setCollectionNotes("");
     } catch (err) {
@@ -336,16 +443,8 @@ export function WasteModule() {
     if (collectionId && !UUID_PATTERN.test(collectionId)) {
       errors.push("Collection ID must be a valid UUID or left blank.");
     }
-    if (key.length > 260) {
-      errors.push("Evidence storage key must be 260 characters or fewer.");
-    }
-    if (backend.length > 32) {
-      errors.push("Evidence storage backend must be 32 characters or fewer.");
-    }
     if (markVerified && !key) {
-      errors.push(
-        "Verified recovery requires an existing evidence storage key. Upload or store evidence first, or leave 'Mark as verified' unchecked to record an unverified recovery."
-      );
+      errors.push("Verified recovery requires an evidence storage key.");
     }
     if (errors.length > 0) {
       setRecoveryError(errors.join(" "));
@@ -365,7 +464,7 @@ export function WasteModule() {
         source_type: "manual",
       });
       setRecoverySuccess(record);
-      setRecoveryHistoryReload((value) => value + 1);
+      setRecoveryHistoryReload((v) => v + 1);
       setRecoveryWeight("");
       setRecoveryPartner("");
       setRecoveryCollectionId("");
@@ -379,28 +478,41 @@ export function WasteModule() {
     }
   };
 
+  // Preview mode: crisp bin guide + clear sign-in notice
   if (!user || !token) {
     return (
-      <div className="space-y-4">
-        <div className="border-b border-[#2B624A] pb-4">
-          <h2 className="font-display text-2xl font-bold text-white">
-            Waste classification and recovery
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Disposal rules, advisory image classification, and evidence-backed recovery logs require
-            an authenticated EcoLearn API session.
-          </p>
+      <div className="space-y-6">
+        <PageBanner
+          eyebrow="Waste sorting & campus bins"
+          title="Sort accurately,"
+          accentWord="recycle responsibly"
+          description="Check which campus bin to use for any item. Sorting advice is separate from verified recycling records."
+          imageSrc={HERO_MEDIA.wasteSorting.src}
+          imageAlt={HERO_MEDIA.wasteSorting.alt}
+          caption={HERO_MEDIA.wasteSorting.caption}
+        />
+
+        <div className="rounded-[10px] border border-[#E6C7AE] bg-[#FAF3ED] px-4 py-3 text-sm text-[#4A2E1F]">
+          <span className="font-semibold text-[#3B2418]">Sign in to scan items.</span>{" "}
+          Photo identification and your personal scan history require an active account. Browse the campus bin guide below anytime.
         </div>
-        <div
-          role="status"
-          className="rounded-[8px] border border-[#E5884A] bg-[#3B2418] p-5 text-sm text-[#FFE3D1]"
-        >
-          <p className="font-semibold text-white">Live authenticated session required</p>
-          <p className="mt-2">
-            {user?.previewOnly
-              ? "Preview mode has no real access token, so waste APIs cannot be called. Sign in with a real account to load disposal rules, classify images, and use staff workflows."
-              : "Your session is missing an access token. Sign in again to use the waste module."}
-          </p>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PREVIEW_BINS.map((b) => {
+            const accent = binAccentColor(b.color);
+            return (
+              <article key={b.key} className={`eco-card-interactive border-l-4 p-5 ${accent.border}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="font-display text-base font-bold text-[#0C241B]">{b.name}</h2>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${accent.badge}`}>
+                    <span className={`h-2 w-2 rounded-full ${accent.dot}`} aria-hidden="true" />
+                    {b.bin}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-[#566B60]">{b.instructions}</p>
+              </article>
+            );
+          })}
         </div>
       </div>
     );
@@ -412,710 +524,418 @@ export function WasteModule() {
         .slice(0, 5)
     : [];
 
+  const tabs: { key: WasteTab; label: string; icon: typeof Camera }[] = [
+    { key: "sort", label: "Sort an item", icon: Camera },
+    { key: "bins", label: `Bin guide (${rules.length})`, icon: Recycle },
+    { key: "history", label: `Scan history (${history.length})`, icon: History },
+    ...(canRecord || canViewRecovery
+      ? [{ key: "staff" as const, label: "Staff records", icon: ClipboardList }]
+      : []),
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Waste classification and recovery
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Advisory sorting is strictly separated from collection records and evidence-backed staff
-            recovery logs.
-          </p>
-        </div>
-        {modelUnavailable ? (
-          <StatusPill tone="burnt" label="Classifier unavailable (HTTP 503)" />
-        ) : classification ? (
-          <StatusPill tone="coffee" label="Advisory classification only" />
-        ) : (
-          <StatusPill tone="muted" label="Classification ≠ verified recovery" />
-        )}
+      <PageBanner
+        eyebrow="Campus waste workflow"
+        title="Waste sorting &"
+        accentWord="bin guide"
+        description="Upload a photo to get sorting advice and the right campus bin. Classifications guide sorting and do not count as verified recycling."
+        imageSrc={HERO_MEDIA.wasteSorting.src}
+        imageAlt={HERO_MEDIA.wasteSorting.alt}
+        caption={HERO_MEDIA.wasteSorting.caption}
+      />
+
+      {/* Clean Tab Bar */}
+      <div
+        role="tablist"
+        aria-label="Waste sorting sections"
+        className="flex flex-wrap gap-2 border-b border-[#E3E9E4] pb-3"
+      >
+        {tabs.map(({ key, label, icon: Icon }) => {
+          const selected = tab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setTab(key)}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-all ${
+                selected
+                  ? "bg-[#B84E10] text-white shadow-sm"
+                  : "border border-[#DCE3DF] bg-white text-[#344A3F] hover:border-[#B84E10]/60 hover:text-[#0C241B]"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
-      <figure className="relative isolate overflow-hidden rounded-[8px] border border-[#2B624A] bg-[#143628]">
-        <img
-          src="/images/waste-recovery.jpg"
-          alt=""
-          aria-hidden="true"
-          className="h-36 w-full object-cover sm:h-44"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0C241B]/90 via-[#0C241B]/55 to-transparent" />
-        <figcaption className="absolute inset-y-0 left-0 flex max-w-xl flex-col justify-center px-5 py-4 sm:px-7">
-          <span className="text-xs font-semibold text-[#F6B384]">Campus waste workflow</span>
-          <span className="mt-1 font-display text-lg font-bold text-white sm:text-xl">
-            Sort carefully. Verify recovery separately.
-          </span>
-          <span className="mt-1.5 text-xs text-[#D3E1D8]">
-            Image classification is advisory only. Collection and verified recovery are separate
-            staff records with evidence requirements.
-          </span>
-        </figcaption>
-      </figure>
+      {/* Tab 1: Sort an item (Symmetric 2-Column Workbench) */}
+      {tab === "sort" ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Upload / Camera Card */}
+          <section className="eco-card space-y-4 p-6 lg:col-span-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF2E8] text-[#B84E10]">
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="font-display text-base font-bold text-[#0C241B]">
+                  1. Upload or snap item
+                </h2>
+              </div>
+              {file ? (
+                <button
+                  type="button"
+                  onClick={clearSelectedFile}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#566B60] hover:text-[#B84E10]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear
+                </button>
+              ) : null}
+            </div>
 
-      {/* 1. Image classification */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <section className="rounded-[8px] border border-[#E5884A] bg-gradient-to-br from-[#B84E10] to-[#9E3F0B] p-5 lg:col-span-5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Camera className="h-4 w-4 text-[#FFE3D1]" aria-hidden="true" />
-            <span>1. Capture or upload item photo</span>
-          </div>
-          <p className="mt-1.5 text-xs text-[#FFE3D1]">
-            Image classification is advisory and never counts as verified recycled weight. Uploads
-            are validated and stripped of EXIF/GPS metadata server-side.
-          </p>
-
-          <div className="mt-4 overflow-hidden rounded-[8px] border border-dashed border-white/35 bg-[#0C241B] p-4">
             {previewUrl ? (
-              <div className="space-y-3">
-                <img
-                  src={previewUrl}
-                  alt="Selected waste item preview"
-                  className="max-h-60 w-full rounded-[6px] object-cover"
-                />
-                <p className="text-xs text-[#B7CBC0]">Selected: {fileName}</p>
+              <div className="space-y-2.5">
+                <div className="relative overflow-hidden rounded-[12px] border border-[#E2E8E4] bg-[#F7F9F8]">
+                  <img
+                    src={previewUrl}
+                    alt="Selected waste item preview"
+                    className="h-64 w-full object-cover"
+                  />
+                  {classifying ? <div aria-hidden="true" className="scan-beam" /> : null}
+                </div>
+                <p className="truncate text-xs text-[#566B60]">{fileName}</p>
               </div>
             ) : (
-              <div className="flex flex-col items-center py-8 text-center">
-                <Upload className="h-7 w-7 text-[#E87A33]" aria-hidden="true" />
-                <p className="mt-2 text-sm font-medium text-white">No image selected</p>
-                <p className="mt-1 text-xs text-[#B7CBC0]">JPEG, PNG, or WEBP up to 5 MB</p>
-              </div>
+              <label className="flex h-64 cursor-pointer flex-col items-center justify-center rounded-[12px] border-2 border-dashed border-[#CFD9D2] bg-[#F7FAF8] px-5 text-center transition-colors hover:border-[#B84E10] hover:bg-[#FFF8F2]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#B84E10] shadow-sm">
+                  <Upload className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-sm font-semibold text-[#0C241B]">
+                  Click to choose or take a photo
+                </p>
+                <p className="mt-1 text-xs text-[#566B60]">
+                  JPEG, PNG, or WEBP up to 5 MB
+                </p>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  onChange={handleFile}
+                  className="sr-only"
+                />
+              </label>
             )}
-          </div>
 
-          {fileError ? (
-            <div
-              role="alert"
-              className="mt-3 rounded-[5px] border border-white/40 bg-[#29170E] px-3 py-2 text-xs text-[#FFE3D1]"
-            >
-              {fileError}
-            </div>
-          ) : null}
-
-          <label className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[#2B624A] bg-[#0C241B] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1B4332]">
-            <Camera className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-            <span>Take photo or browse</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              capture="environment"
-              onChange={handleFile}
-              className="sr-only"
-            />
-          </label>
-
-          <button
-            type="button"
-            onClick={() => void handleClassify()}
-            disabled={!file || classifying || Boolean(fileError)}
-            aria-busy={classifying}
-            className="mt-3 w-full rounded-[6px] border border-[#E5884A] bg-[#0C241B] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#143628] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {classifying ? "Uploading and classifying…" : "Classify image via API"}
-          </button>
-        </section>
-
-        <section className="space-y-4 lg:col-span-7">
-          {classifyError ? (
-            <div
-              role="alert"
-              className="rounded-[8px] border border-[#E5884A] bg-[#3B2418] p-5 text-sm text-[#FFE3D1]"
-            >
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E87A33]" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold text-white">
-                    {modelUnavailable
-                      ? "Classification model unavailable (HTTP 503)"
-                      : "Classification request failed"}
-                  </p>
-                  <p className="mt-1.5">{classifyError}</p>
-                  {modelUnavailable ? (
-                    <p className="mt-2 text-xs text-[#EADBD0]">
-                      No classification result was generated or saved. The server requires trained
-                      MobileNetV3-Small weights at{" "}
-                      <code className="font-semibold text-[#FFCAA5]">
-                        ml/waste/mobilenetv3_waste.pt
-                      </code>{" "}
-                      before this endpoint can return predictions.
-                    </p>
-                  ) : null}
-                </div>
+            {fileError ? (
+              <div role="alert" className="rounded-[9px] border border-[#F0C29E] bg-[#FFF4EB] px-3.5 py-2.5 text-xs text-[#7A3109]">
+                {fileError}
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {classification ? (
-            <div className="space-y-4 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#DCE3DF] bg-white px-4 text-sm font-semibold text-[#1B4332] transition-colors hover:border-[#1B4332] hover:bg-[#F5F9F6]">
+                <Camera className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
+                <span>{file ? "Change photo" : "Browse photo"}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  onChange={handleFile}
+                  className="sr-only"
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={() => void handleClassify()}
+                disabled={!file || classifying || Boolean(fileError)}
+                aria-busy={classifying}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#B84E10] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {classifying ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Scanning…
+                  </>
+                ) : (
+                  <>
+                    <Recycle className="h-4 w-4" aria-hidden="true" />
+                    Identify item
+                  </>
+                )}
+              </button>
+            </div>
+
+            <p className="flex items-start gap-2 rounded-[9px] bg-[#F5F8F6] px-3 py-2 text-[11px] leading-4 text-[#566B60]">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1B4332]" aria-hidden="true" />
+              Location and camera metadata are automatically stripped from uploaded photos.
+            </p>
+          </section>
+
+          {/* Result Card */}
+          <section className="eco-card space-y-5 p-6 lg:col-span-7">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E8F3EC] text-[#1B4332]">
+                  <Recycle className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="font-display text-base font-bold text-[#0C241B]">
+                  2. Sorting guidance
+                </h2>
+              </div>
+              {classification ? (
+                <StatusPill
+                  tone={classification.needs_human_review ? "burnt" : "forest"}
+                  label={`${formatPercent(classification.confidence)} confidence`}
+                />
+              ) : null}
+            </div>
+
+            {classifyError ? (
+              <div role="alert" className="space-y-3 rounded-[12px] border border-[#F0C29E] bg-[#FFF4EB] p-5 text-sm text-[#7A3109]">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-[#3B2418]">
+                      {modelUnavailable ? "Photo scanning is currently offline" : "Could not identify that photo"}
+                    </p>
+                    <p className="mt-1 text-xs leading-5">{classifyError}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTab("bins")}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-white px-3.5 text-xs font-semibold text-[#1B4332] shadow-sm hover:text-[#B84E10]"
+                >
+                  Open campus bin guide
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : classification ? (
+              <div className="space-y-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#B7CBC0]">
-                    Advisory image classification
-                  </p>
-                  <p className="mt-1 font-display text-2xl font-bold text-white">
+                  <p className="font-display text-2xl font-bold text-[#0C241B]">
                     {classification.disposal_rule?.display_name ??
                       categoryLabel(classification.category_key)}
                   </p>
-                  <p className="mt-1 text-xs text-[#B7CBC0]">
-                    Model {classification.model_version} · {formatTimestamp(classification.created_at)}
+                  <p className="mt-1 text-xs text-[#566B60]">
+                    Advisory suggestion · {formatTimestamp(classification.created_at)}
                   </p>
                 </div>
-                <StatusPill
-                  tone={classification.needs_human_review ? "burnt" : "coffee"}
-                  label={`Confidence ${formatPercent(classification.confidence)}`}
-                />
-              </div>
 
-              {classification.needs_human_review ? (
-                <div
-                  role="alert"
-                  className="rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-4 py-3 text-sm text-[#FFE3D1]"
-                >
-                  <div className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E87A33]" aria-hidden="true" />
-                    <div>
-                      <p className="font-semibold text-white">Human review required</p>
-                      <p className="mt-1 text-xs">
-                        The model confidence or top-2 margin is below the review threshold. Treat this
-                        prediction as uncertain and verify the item manually before sorting.
-                      </p>
-                    </div>
+                {classification.needs_human_review ? (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-[10px] border border-[#F0C29E] bg-[#FFF4EB] px-4 py-3 text-xs text-[#7A3109]"
+                  >
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
+                    <p>
+                      <strong className="text-[#3B2418]">Double-check this item.</strong>{" "}
+                      Confidence is modest, so verify the material before choosing a bin.
+                    </p>
                   </div>
-                </div>
-              ) : (
-                <p className="text-xs text-[#B7CBC0]">
-                  Top-2 margin: {formatPercent(classification.top2_margin)}. Even confident
-                  predictions are advisory only.
-                </p>
-              )}
+                ) : null}
 
-              {classification.advisory_second_opinion ? (
-                <div className="rounded-[6px] border border-[#6B4531] bg-[#29170E] px-4 py-3 text-xs text-[#EADBD0]">
-                  <p className="font-semibold text-white">
-                    Advisory second opinion ({classification.advisory_second_opinion.label})
-                  </p>
-                  <p className="mt-1">
-                    {classification.advisory_second_opinion.provider} /{" "}
-                    {classification.advisory_second_opinion.model}
-                  </p>
-                  {classification.advisory_second_opinion.warnings.length > 0 ? (
-                    <ul className="mt-1 list-disc pl-4 text-[#FFE3D1]">
-                      {classification.advisory_second_opinion.warnings.map((warning) => (
-                        <li key={warning}>{warning}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <pre className="mt-2 overflow-x-auto rounded bg-black/25 p-2 text-[11px] text-[#EADBD0]">
-                    {JSON.stringify(classification.advisory_second_opinion.suggestion, null, 2)}
-                  </pre>
-                </div>
-              ) : null}
-
-              {topProbabilities.length > 0 ? (
-                <div>
-                  <p className="text-xs font-semibold text-[#EADBD0]">Class probabilities</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {topProbabilities.map(([category, probability]) => (
-                      <li key={category} className="text-xs text-[#B7CBC0]">
-                        <div className="flex justify-between gap-2">
-                          <span>{categoryLabel(category)}</span>
-                          <span className="tabular-nums">{formatPercent(probability)}</span>
-                        </div>
-                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-[#0C241B]">
-                          <div
-                            className="h-full rounded bg-[#E87A33]"
-                            style={{ width: `${Math.min(100, Math.max(0, probability * 100))}%` }}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              {classification.disposal_rule ? (
-                <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-4 text-sm">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill tone="forest" label={classification.disposal_rule.bin_label} />
-                    <StatusPill
-                      tone={classification.disposal_rule.recyclable ? "forest" : "coffee"}
-                      label={classification.disposal_rule.recyclable ? "Recyclable category" : "Not recyclable"}
-                    />
-                    {classification.disposal_rule.requires_special_handling ? (
-                      <StatusPill tone="burnt" label="Special handling" />
+                {classification.disposal_rule ? (
+                  <div className="rounded-[12px] border border-[#C2DACB] bg-[#F3F8F5] p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill tone="forest" label={classification.disposal_rule.bin_label} />
+                      <StatusPill
+                        tone={classification.disposal_rule.recyclable ? "forest" : "muted"}
+                        label={
+                          classification.disposal_rule.recyclable
+                            ? "Recyclable category"
+                            : "Residual waste"
+                        }
+                      />
+                      {classification.disposal_rule.requires_special_handling ? (
+                        <StatusPill tone="burnt" label="Special handling" />
+                      ) : null}
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-[#2E4237]">
+                      {classification.disposal_rule.instructions}
+                    </p>
+                    {classification.disposal_rule.collector_note ? (
+                      <p className="mt-2 text-xs text-[#566B60]">
+                        Note: {classification.disposal_rule.collector_note}
+                      </p>
                     ) : null}
                   </div>
-                  <p className="mt-3 text-[#EADBD0]">{classification.disposal_rule.instructions}</p>
-                  {classification.disposal_rule.collector_note ? (
-                    <p className="mt-2 text-xs text-[#B7CBC0]">
-                      Collector note: {classification.disposal_rule.collector_note}
-                    </p>
-                  ) : null}
-                </div>
-              ) : (
-                <p className="rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 py-2 text-xs text-[#EADBD0]">
-                  No disposal rule is configured for category{" "}
-                  <code>{classification.category_key}</code>.
-                </p>
-              )}
+                ) : null}
 
-              <div className="rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-4 py-3 text-xs text-[#FFE3D1]">
-                <strong className="text-white">Not verified recovery:</strong> {classification.honesty_note}
-              </div>
-            </div>
-          ) : !classifyError ? (
-            <div className="rounded-[8px] border border-dashed border-[#6B4531] bg-[#29170E]/85 px-5 py-7 text-sm">
-              <p className="font-semibold text-white">No classification result yet</p>
-              <p className="mt-2 max-w-lg text-[#EADBD0]">
-                Select a JPEG, PNG, or WEBP photo and submit it to{" "}
-                <code>POST /api/waste/classify</code>. The backend returns a category, confidence
-                score, human-review flag, and disposal rule — or an honest HTTP 503 if trained model
-                weights are unavailable.
-              </p>
-            </div>
-          ) : null}
-        </section>
-      </div>
+                {topProbabilities.length > 0 ? (
+                  <div className="rounded-[12px] border border-[#E2E8E4] bg-[#FAFBFB] p-4">
+                    <p className="text-xs font-semibold text-[#0C241B]">Confidence breakdown</p>
+                    <div className="mt-2 h-40 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={topProbabilities.map(([category, probability]) => ({
+                            name: categoryLabel(category),
+                            pct: Number((probability * 100).toFixed(1)),
+                          }))}
+                          layout="vertical"
+                          margin={{ left: 6, right: 18, top: 4, bottom: 0 }}
+                        >
+                          <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: "#566B60" }} axisLine={false} tickLine={false} />
+                          <YAxis type="category" dataKey="name" width={92} tick={{ fontSize: 11, fill: "#0C241B" }} axisLine={false} tickLine={false} />
+                          <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`, "Confidence"]} contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                          <Bar dataKey="pct" radius={[0, 6, 6, 0]}>
+                            {topProbabilities.map(([category], idx) => (
+                              <Cell key={category} fill={idx === 0 ? "#B84E10" : "#1B4332"} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                ) : null}
 
-      {/* 2. Disposal rules */}
-      <section className="overflow-hidden rounded-[8px] border border-[#2B624A] bg-[#143628]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B624A] px-4 py-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Recycle className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-            <span>Campus disposal rules (from API)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            {!rulesLoading && !rulesError ? (
-              <span className="text-xs text-[#B7CBC0]">
-                {rules.length} {rules.length === 1 ? "category" : "categories"}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setRulesReload((value) => value + 1)}
-              className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-2.5 py-1 text-xs font-semibold text-[#EADBD0] hover:border-[#E87A33] hover:text-white"
-            >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
-              Refresh
-            </button>
-          </div>
-        </div>
-
-        {rulesLoading ? (
-          <div role="status" className="px-4 py-5 text-sm text-[#B7CBC0]">
-            Loading disposal rules from the API…
-          </div>
-        ) : rulesError ? (
-          <div role="alert" className="m-4 rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-3 py-2 text-xs text-[#FFE3D1]">
-            {rulesError}
-          </div>
-        ) : rules.length === 0 ? (
-          <div className="px-4 py-5 text-sm text-[#EADBD0]">
-            No disposal rules are configured yet. An administrator must add them through the waste
-            rules API before staff can record category-based collections or recovery.
-          </div>
-        ) : (
-          <div className="divide-y divide-[#2B624A]/75">
-            {rules.map((rule) => (
-              <div key={rule.category_key} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm">
-                <div className="max-w-2xl">
-                  <span className="font-semibold text-white">{rule.display_name}</span>
-                  <p className="mt-0.5 text-xs text-[#B7CBC0]">{rule.instructions}</p>
-                  {rule.collector_note ? (
-                    <p className="mt-1 text-xs text-[#9EB9AA]">Collector: {rule.collector_note}</p>
-                  ) : null}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <StatusPill tone={rule.recyclable ? "forest" : "coffee"} label={rule.bin_label} />
-                  {rule.requires_special_handling ? (
-                    <StatusPill tone="burnt" label="Special handling" />
-                  ) : null}
+                <div className="flex items-start gap-2 rounded-[10px] border border-[#E5D6C8] bg-[#FAF5F0] px-4 py-3 text-xs leading-5 text-[#5E4535]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
+                  <span>{classification.honesty_note}</span>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 3. Classification history */}
-      <section className="space-y-3 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="font-display text-lg font-bold text-white">
-              Classification history
-            </h3>
-            <p className="text-xs text-[#B7CBC0]">
-              From <code>GET /api/waste/classifications</code>. Waste staff and admins see all
-              records; other roles see only their own.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setHistoryReload((value) => value + 1)}
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-3 py-1.5 text-xs font-semibold text-[#EADBD0] hover:border-[#E87A33] hover:text-white"
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Refresh
-          </button>
-        </div>
-
-        {historyLoading ? (
-          <div role="status" className="text-sm text-[#B7CBC0]">
-            Loading classification history…
-          </div>
-        ) : historyError ? (
-          <div role="alert" className="rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-3 py-2 text-xs text-[#FFE3D1]">
-            {historyError}
-          </div>
-        ) : history.length === 0 ? (
-          <div className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-4 py-5 text-sm text-[#EADBD0]">
-            No classification history yet. Successful classifications appear here; failed or HTTP
-            503 requests never create records.
-          </div>
-        ) : (
-          <ul className="divide-y divide-[#2B624A]/75">
-            {history.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                <div>
-                  <p className="font-semibold text-white">{categoryLabel(item.category_key)}</p>
-                  <p className="mt-0.5 text-xs text-[#B7CBC0]">
-                    {formatTimestamp(item.created_at)} · model {item.model_version}
-                  </p>
-                  {item.advisory_second_opinion ? (
-                    <p className="mt-1 text-xs text-[#FFCAA5]">
-                      Advisory second opinion: {item.advisory_second_opinion.provider} /{" "}
-                      {item.advisory_second_opinion.model}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <StatusPill tone="coffee" label={`Confidence ${formatPercent(item.confidence)}`} />
-                  {item.needs_human_review ? (
-                    <StatusPill tone="burnt" label="Human review required" />
-                  ) : (
-                    <StatusPill tone="muted" label="Advisory only" />
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* 4. Staff collection + recovery workflows */}
-      {canRecord ? (
-        <section className="space-y-4 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-          <div>
-            <h3 className="font-display text-lg font-bold text-white">Waste staff operations</h3>
-            <p className="mt-1 text-xs text-[#B7CBC0]">
-              Collection records and recovery records are separate from image classification.
-              Collection is bulk handling; only a recovery record with stored evidence can be marked
-              verified.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Collection */}
-            <form
-              onSubmit={handleCollectionSubmit}
-              noValidate
-              className="space-y-3 rounded-[8px] border border-[#2B624A] bg-[#0C241B] p-4"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Recycle className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-                <span>Record waste collection</span>
-              </div>
-              <p className="text-xs text-[#B7CBC0]">
-                Posts to <code>POST /api/waste/collections</code>. This is not verified recovery.
-              </p>
-
-              <label className="block text-xs font-medium text-[#B7CBC0]">
-                Waste category
-                <select
-                  value={collectionCategory}
-                  onChange={(e) => setCollectionCategory(e.target.value)}
-                  disabled={rules.length === 0}
-                  className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white disabled:opacity-60"
-                >
-                  {rules.length === 0 ? <option value="">No disposal rules loaded</option> : null}
-                  {rules.map((rule) => (
-                    <option key={rule.category_key} value={rule.category_key}>
-                      {rule.display_name}
-                    </option>
+            ) : (
+              <div className="space-y-5 py-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {[
+                    { step: "1", title: "Take a clear photo", text: "Hold the item in daylight against a simple background." },
+                    { step: "2", title: "Check bin advice", text: "Review the confidence score and disposal steps." },
+                    { step: "3", title: "Sort cleanly", text: "Empty and rinse containers before dropping them in." },
+                  ].map((s) => (
+                    <div key={s.step} className="rounded-[12px] border border-[#E2E8E4] bg-[#F7FAF8] p-4">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1B4332] text-xs font-bold text-white">
+                        {s.step}
+                      </span>
+                      <p className="mt-2.5 text-sm font-semibold text-[#0C241B]">{s.title}</p>
+                      <p className="mt-1 text-xs leading-5 text-[#566B60]">{s.text}</p>
+                    </div>
                   ))}
-                </select>
-              </label>
-
-              <label className="block text-xs font-medium text-[#B7CBC0]">
-                Weight (kg)
-                <input
-                  type="number"
-                  min={0}
-                  step="any"
-                  value={collectionWeight}
-                  onChange={(e) => setCollectionWeight(e.target.value)}
-                  className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white tabular-nums"
-                />
-              </label>
-
-              <label className="block text-xs font-medium text-[#B7CBC0]">
-                Notes
-                <textarea
-                  rows={2}
-                  value={collectionNotes}
-                  onChange={(e) => setCollectionNotes(e.target.value)}
-                  className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white"
-                />
-              </label>
-
-              {collectionError ? (
-                <div role="alert" className="rounded-[5px] border border-[#E5884A] bg-[#3B2418] px-3 py-2 text-xs text-[#FFE3D1]">
-                  {collectionError}
                 </div>
-              ) : null}
-
-              {collectionSuccess ? (
-                <div role="status" className="rounded-[5px] border border-[#2B624A] bg-[#1B4332] px-3 py-2 text-xs text-white">
-                  Collection recorded: {collectionSuccess.weight_kg} kg of{" "}
-                  {categoryLabel(collectionSuccess.category_key)} (record{" "}
-                  <code>{collectionSuccess.id}</code>). Not counted as recovery.
-                </div>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={collectionSubmitting || rules.length === 0}
-                aria-busy={collectionSubmitting}
-                className="w-full rounded-[5px] border border-[#E5884A] bg-[#B84E10] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {collectionSubmitting ? "Recording collection…" : "Record collection"}
-              </button>
-            </form>
-
-            {/* Recovery */}
-            <form
-              onSubmit={handleRecoverySubmit}
-              noValidate
-              className="space-y-3 rounded-[8px] border border-[#2B624A] bg-[#0C241B] p-4"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <ShieldCheck className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-                <span>Record recovery</span>
-              </div>
-              <p className="text-xs text-[#B7CBC0]">
-                Posts to <code>POST /api/waste/recovery</code>. Marking a record verified requires an
-                existing stored evidence key; the backend rejects verified records without evidence
-                with HTTP 422.
-              </p>
-
-              <div className="rounded-[5px] border border-[#6B4531] bg-[#29170E] px-3 py-2 text-[11px] text-[#EADBD0]">
-                <strong className="text-white">Evidence upload limitation:</strong> the current
-                backend has no evidence upload endpoint. Enter an evidence storage key that already
-                exists in private document storage. Without one, only an unverified recovery record
-                can be saved.
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs font-medium text-[#B7CBC0]">
-                  Waste category
-                  <select
-                    value={recoveryCategory}
-                    onChange={(e) => setRecoveryCategory(e.target.value)}
-                    disabled={rules.length === 0}
-                    className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white disabled:opacity-60"
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E5D6C8] bg-[#FAF5F0] px-4 py-3 text-xs text-[#4A2E1F]">
+                  <span>Not sure about a category? Check the color-coded campus bin guide.</span>
+                  <button
+                    type="button"
+                    onClick={() => setTab("bins")}
+                    className="inline-flex items-center gap-1 font-semibold text-[#B84E10] hover:text-[#9E3F0B]"
                   >
-                    {rules.length === 0 ? <option value="">No disposal rules loaded</option> : null}
-                    {rules.map((rule) => (
-                      <option key={rule.category_key} value={rule.category_key}>
-                        {rule.display_name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block text-xs font-medium text-[#B7CBC0]">
-                  Weight (kg)
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={recoveryWeight}
-                    onChange={(e) => setRecoveryWeight(e.target.value)}
-                    className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white tabular-nums"
-                  />
-                </label>
-              </div>
-
-              <label className="block text-xs font-medium text-[#B7CBC0]">
-                Recovery partner
-                <input
-                  type="text"
-                  maxLength={180}
-                  value={recoveryPartner}
-                  onChange={(e) => setRecoveryPartner(e.target.value)}
-                  className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white"
-                />
-              </label>
-
-              <label className="block text-xs font-medium text-[#B7CBC0]">
-                Collection ID (optional UUID)
-                <input
-                  type="text"
-                  value={recoveryCollectionId}
-                  onChange={(e) => setRecoveryCollectionId(e.target.value)}
-                  className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white"
-                />
-              </label>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs font-medium text-[#B7CBC0]">
-                  Evidence backend (optional)
-                  <input
-                    type="text"
-                    maxLength={32}
-                    placeholder="local, r2, b2…"
-                    value={evidenceBackend}
-                    onChange={(e) => setEvidenceBackend(e.target.value)}
-                    className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white"
-                  />
-                </label>
-                <label className="block text-xs font-medium text-[#B7CBC0]">
-                  Evidence storage key
-                  <input
-                    type="text"
-                    maxLength={260}
-                    placeholder="evidence/receipt-001.pdf"
-                    value={evidenceKey}
-                    onChange={(e) => setEvidenceKey(e.target.value)}
-                    className="mt-1 w-full rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-sm text-white"
-                  />
-                </label>
-              </div>
-
-              <label className="flex items-start gap-2 text-xs text-[#EADBD0]">
-                <input
-                  type="checkbox"
-                  checked={markVerified}
-                  onChange={(e) => setMarkVerified(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Mark as verified recovery (requires an evidence storage key above; otherwise the
-                  request is blocked here and by the API).
-                </span>
-              </label>
-
-              {recoveryError ? (
-                <div role="alert" className="rounded-[5px] border border-[#E5884A] bg-[#3B2418] px-3 py-2 text-xs text-[#FFE3D1]">
-                  {recoveryError}
+                    View bin guide
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 </div>
-              ) : null}
-
-              {recoverySuccess ? (
-                <div role="status" className="rounded-[5px] border border-[#2B624A] bg-[#1B4332] px-3 py-2 text-xs text-white">
-                  {recoverySuccess.verified ? (
-                    <>
-                      Verified recovery recorded: {recoverySuccess.weight_kg} kg of{" "}
-                      {categoryLabel(recoverySuccess.category_key)} with evidence reference.
-                    </>
-                  ) : (
-                    <>
-                      Unverified recovery recorded: {recoverySuccess.weight_kg} kg of{" "}
-                      {categoryLabel(recoverySuccess.category_key)}. No verification or evidence
-                      claim was made.
-                    </>
-                  )}{" "}
-                  (record <code>{recoverySuccess.id}</code>)
-                </div>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={recoverySubmitting || rules.length === 0}
-                aria-busy={recoverySubmitting}
-                className="w-full rounded-[5px] border border-[#E5884A] bg-[#B84E10] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {recoverySubmitting
-                  ? "Recording recovery…"
-                  : markVerified
-                    ? "Record verified recovery"
-                    : "Record unverified recovery"}
-              </button>
-            </form>
-          </div>
-
-          {sessionCollections.length > 0 ? (
-            <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-4 text-sm">
-              <p className="font-semibold text-white">Collections recorded in this session</p>
-              <p className="mt-0.5 text-xs text-[#B7CBC0]">
-                The backend does not expose a collection-history GET endpoint yet, so this list only
-                shows API responses from the current browser session.
-              </p>
-              <ul className="mt-2 space-y-1 text-xs text-[#EADBD0]">
-                {sessionCollections.map((item) => (
-                  <li key={item.id}>
-                    {item.weight_kg} kg · {categoryLabel(item.category_key)} ·{" "}
-                    <code>{item.id}</code>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </section>
+              </div>
+            )}
+          </section>
+        </div>
       ) : null}
 
-      {/* 5. Recovery history */}
-      {canViewRecovery ? (
-        <section className="space-y-3 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Tab 2: Campus Bin Guide */}
+      {tab === "bins" ? (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-lg font-bold text-white">Recovery records</h3>
-              <p className="text-xs text-[#B7CBC0]">
-                From <code>GET /api/waste/recovery</code>. Only records marked verified with evidence
-                count toward verified recovery totals.
+              <h2 className="font-display text-lg font-bold text-[#0C241B]">
+                Campus disposal rules
+              </h2>
+              <p className="text-xs text-[#566B60]">
+                Follow these local bin instructions to reduce contamination.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setRecoveryHistoryReload((value) => value + 1)}
-              className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-3 py-1.5 text-xs font-semibold text-[#EADBD0] hover:border-[#E87A33] hover:text-white"
+              onClick={() => setRulesReload((v) => v + 1)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-xs font-semibold text-[#344A3F] hover:border-[#B84E10]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Refresh
             </button>
           </div>
 
-          {recoveryHistoryLoading ? (
-            <div role="status" className="text-sm text-[#B7CBC0]">
-              Loading recovery records…
+          {rulesLoading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="eco-card h-36 animate-pulse bg-[#EFF3F0]" />
+              ))}
             </div>
-          ) : recoveryHistoryError ? (
-            <div role="alert" className="rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-3 py-2 text-xs text-[#FFE3D1]">
-              {recoveryHistoryError}
+          ) : rulesError ? (
+            <div role="alert" className="eco-card border-[#F0C29E] bg-[#FFF4EB] p-4 text-sm text-[#7A3109]">
+              {rulesError}
             </div>
-          ) : recoveryHistory.length === 0 ? (
-            <div className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-4 py-5 text-sm text-[#EADBD0]">
-              No recovery records yet. Verified recovery requires an evidence-backed staff record;
-              image classifications are never counted here.
-            </div>
+          ) : rules.length === 0 ? (
+            <EmptyDataState
+              title="No disposal rules configured yet"
+              description="Campus administrators will add local bin categories here."
+            />
           ) : (
-            <ul className="divide-y divide-[#2B624A]/75">
-              {recoveryHistory.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+            <BinGuideGrid rules={rules} />
+          )}
+        </section>
+      ) : null}
+
+      {/* Tab 3: Scan History */}
+      {tab === "history" ? (
+        <section className="eco-card space-y-4 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#0C241B]">
+                Scan history
+              </h2>
+              <p className="text-xs text-[#566B60]">
+                Your past photo checks (advisory sorting records only).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHistoryReload((v) => v + 1)}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-xs font-semibold text-[#344A3F] hover:border-[#B84E10]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
+
+          {historyLoading ? (
+            <p role="status" className="text-sm text-[#566B60]">Loading history…</p>
+          ) : historyError ? (
+            <div role="alert" className="rounded-[9px] border border-[#F0C29E] bg-[#FFF4EB] p-3 text-xs text-[#7A3109]">
+              {historyError}
+            </div>
+          ) : history.length === 0 ? (
+            <EmptyDataState
+              title="No scans yet"
+              description="Identify a waste item in the Sort an item tab to see your scan history here."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setTab("sort")}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] bg-[#B84E10] px-3.5 text-xs font-semibold text-white"
+                >
+                  Sort an item
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              }
+            />
+          ) : (
+            <ul className="divide-y divide-[#EDF1EE]">
+              {history.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm">
                   <div>
-                    <p className="font-semibold text-white">
-                      {item.weight_kg} kg · {categoryLabel(item.category_key)}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#B7CBC0]">
-                      {item.recovery_partner} · {formatTimestamp(item.recovered_at)} · source{" "}
-                      {item.source_type}
-                    </p>
+                    <p className="font-semibold text-[#0C241B]">{categoryLabel(item.category_key)}</p>
+                    <p className="mt-0.5 text-xs text-[#566B60]">{formatTimestamp(item.created_at)}</p>
                   </div>
-                  {item.verified ? (
-                    <StatusPill tone="forest" label="Verified with evidence" />
-                  ) : (
-                    <StatusPill tone="burnt" label="Unverified — not counted" />
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill tone="coffee" label={formatPercent(item.confidence)} />
+                    <StatusPill
+                      tone={item.needs_human_review ? "burnt" : "muted"}
+                      label={item.needs_human_review ? "Needs review" : "Advisory"}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -1123,14 +943,215 @@ export function WasteModule() {
         </section>
       ) : null}
 
-      <div className="flex items-start gap-2 rounded-[8px] border border-[#6B4531] bg-[#29170E]/70 px-4 py-3 text-xs text-[#EADBD0]">
-        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E87A33]" aria-hidden="true" />
-        <p>
-          <strong className="text-white">Separation of records:</strong> image classification is an
-          advisory prediction with confidence; collection is a bulk handling record; verified
-          recovery requires an evidence storage key and is the only category counted as recovered.
-        </p>
-      </div>
+      {/* Tab 4: Staff Records (hidden from students) */}
+      {tab === "staff" && (canRecord || canViewRecovery) ? (
+        <div className="space-y-6">
+          {canRecord ? (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <form onSubmit={handleCollectionSubmit} noValidate className="eco-card space-y-4 p-6">
+                <div className="flex items-center gap-2 text-base font-bold text-[#0C241B]">
+                  <Recycle className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
+                  <h2 className="font-display">Log waste collection</h2>
+                </div>
+                <p className="text-xs text-[#566B60]">Bulk pickup record (separate from verified recovery).</p>
+                <label className="block text-xs font-medium text-[#344A3F]">
+                  Category
+                  <select
+                    value={collectionCategory}
+                    onChange={(e) => setCollectionCategory(e.target.value)}
+                    className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
+                  >
+                    {rules.map((r) => (
+                      <option key={r.category_key} value={r.category_key}>{r.display_name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-xs font-medium text-[#344A3F]">
+                  Weight (kg)
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={collectionWeight}
+                    onChange={(e) => setCollectionWeight(e.target.value)}
+                    className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B] tabular-nums"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-[#344A3F]">
+                  Notes
+                  <textarea
+                    rows={2}
+                    value={collectionNotes}
+                    onChange={(e) => setCollectionNotes(e.target.value)}
+                    className="mt-1 w-full rounded-[8px] border border-[#DCE3DF] bg-white p-3 text-sm text-[#0C241B]"
+                  />
+                </label>
+                {collectionError ? (
+                  <p role="alert" className="rounded-[8px] border border-[#F0C29E] bg-[#FFF4EB] px-3 py-2 text-xs text-[#7A3109]">{collectionError}</p>
+                ) : null}
+                {collectionSuccess ? (
+                  <p role="status" className="rounded-[8px] border border-[#C2DACB] bg-[#E8F3EC] px-3 py-2 text-xs text-[#143628]">
+                    Recorded {collectionSuccess.weight_kg} kg ({categoryLabel(collectionSuccess.category_key)}).
+                  </p>
+                ) : null}
+                <button
+                  type="submit"
+                  disabled={collectionSubmitting || rules.length === 0}
+                  className="min-h-11 w-full rounded-[10px] bg-[#B84E10] px-4 text-sm font-semibold text-white hover:bg-[#9E3F0B] disabled:opacity-55"
+                >
+                  {collectionSubmitting ? "Saving…" : "Record collection"}
+                </button>
+                {sessionCollections.length > 0 ? (
+                  <ul className="space-y-1 border-t border-[#EDF1EE] pt-3 text-xs text-[#566B60]">
+                    {sessionCollections.map((c) => (
+                      <li key={c.id}>{c.weight_kg} kg · {categoryLabel(c.category_key)}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </form>
+
+              <form onSubmit={handleRecoverySubmit} noValidate className="eco-card space-y-4 p-6">
+                <div className="flex items-center gap-2 text-base font-bold text-[#0C241B]">
+                  <ShieldCheck className="h-4 w-4 text-[#1B4332]" aria-hidden="true" />
+                  <h2 className="font-display">Log recovery record</h2>
+                </div>
+                <p className="text-xs text-[#566B60]">Verified status requires a stored receipt or evidence key.</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-xs font-medium text-[#344A3F]">
+                    Category
+                    <select
+                      value={recoveryCategory}
+                      onChange={(e) => setRecoveryCategory(e.target.value)}
+                      className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
+                    >
+                      {rules.map((r) => (
+                        <option key={r.category_key} value={r.category_key}>{r.display_name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-medium text-[#344A3F]">
+                    Weight (kg)
+                    <input
+                      type="number"
+                      min={0}
+                      step="any"
+                      value={recoveryWeight}
+                      onChange={(e) => setRecoveryWeight(e.target.value)}
+                      className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B] tabular-nums"
+                    />
+                  </label>
+                </div>
+                <label className="block text-xs font-medium text-[#344A3F]">
+                  Recovery partner
+                  <input
+                    type="text"
+                    value={recoveryPartner}
+                    onChange={(e) => setRecoveryPartner(e.target.value)}
+                    className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
+                  />
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-xs font-medium text-[#344A3F]">
+                    Evidence backend
+                    <input
+                      type="text"
+                      placeholder="r2, b2, local"
+                      value={evidenceBackend}
+                      onChange={(e) => setEvidenceBackend(e.target.value)}
+                      className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
+                    />
+                  </label>
+                  <label className="block text-xs font-medium text-[#344A3F]">
+                    Evidence key
+                    <input
+                      type="text"
+                      placeholder="receipt-001.pdf"
+                      value={evidenceKey}
+                      onChange={(e) => setEvidenceKey(e.target.value)}
+                      className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
+                    />
+                  </label>
+                </div>
+                <label className="block text-xs font-medium text-[#344A3F]">
+                  Collection ID (optional UUID)
+                  <input
+                    type="text"
+                    value={recoveryCollectionId}
+                    onChange={(e) => setRecoveryCollectionId(e.target.value)}
+                    className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-sm text-[#0C241B]"
+                  />
+                </label>
+                <label className="flex items-center gap-2 text-xs text-[#344A3F]">
+                  <input
+                    type="checkbox"
+                    checked={markVerified}
+                    onChange={(e) => setMarkVerified(e.target.checked)}
+                    className="h-4 w-4 accent-[#1B4332]"
+                  />
+                  Mark as verified (requires evidence key)
+                </label>
+                {recoveryError ? (
+                  <p role="alert" className="rounded-[8px] border border-[#F0C29E] bg-[#FFF4EB] px-3 py-2 text-xs text-[#7A3109]">{recoveryError}</p>
+                ) : null}
+                {recoverySuccess ? (
+                  <p role="status" className="rounded-[8px] border border-[#C2DACB] bg-[#E8F3EC] px-3 py-2 text-xs text-[#143628]">
+                    {recoverySuccess.verified ? "Verified" : "Unverified"} recovery saved: {recoverySuccess.weight_kg} kg.
+                  </p>
+                ) : null}
+                <button
+                  type="submit"
+                  disabled={recoverySubmitting || rules.length === 0}
+                  className="min-h-11 w-full rounded-[10px] bg-[#1B4332] px-4 text-sm font-semibold text-white hover:bg-[#143628] disabled:opacity-55"
+                >
+                  {recoverySubmitting ? "Saving…" : markVerified ? "Record verified recovery" : "Record unverified recovery"}
+                </button>
+              </form>
+            </div>
+          ) : null}
+
+          {canViewRecovery ? (
+            <section className="eco-card space-y-4 p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold text-[#0C241B]">Recovery records</h2>
+                <button
+                  type="button"
+                  onClick={() => setRecoveryHistoryReload((v) => v + 1)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-xs font-semibold text-[#344A3F]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Refresh
+                </button>
+              </div>
+              {recoveryHistoryLoading ? (
+                <p className="text-sm text-[#566B60]">Loading recovery records…</p>
+              ) : recoveryHistoryError ? (
+                <p role="alert" className="text-xs text-[#7A3109]">{recoveryHistoryError}</p>
+              ) : recoveryHistory.length === 0 ? (
+                <p className="text-sm text-[#566B60]">No recovery records logged yet.</p>
+              ) : (
+                <ul className="divide-y divide-[#EDF1EE]">
+                  {recoveryHistory.map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                      <div>
+                        <p className="font-semibold text-[#0C241B]">
+                          {item.weight_kg} kg · {categoryLabel(item.category_key)}
+                        </p>
+                        <p className="text-xs text-[#566B60]">
+                          {item.recovery_partner} · {formatTimestamp(item.recovered_at)}
+                        </p>
+                      </div>
+                      <StatusPill
+                        tone={item.verified ? "forest" : "burnt"}
+                        label={item.verified ? "Verified with evidence" : "Unverified"}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

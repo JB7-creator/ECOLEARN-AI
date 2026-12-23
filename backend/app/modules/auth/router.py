@@ -276,14 +276,76 @@ def bootstrap_authenticated_user(
 
 
 @router.get("/api/auth/me")
-def get_me(user: AuthenticatedUser = Depends(get_current_user)) -> dict:
+def get_me(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    db_user = db.get(User, user.id)
     return {
         "id": str(user.id),
         "email": user.email,
+        "full_name": db_user.full_name if db_user is not None else "",
         "role": user.role.value,
         "is_active": user.is_active,
         "auth_provider": user.auth_provider,
         "institution_id": str(user.institution_id) if user.institution_id else None,
+    }
+
+
+class SelfProfilePatchRequest(BaseModel):
+    full_name: str = Field(min_length=1, max_length=180)
+
+
+@router.patch("/api/auth/me")
+def update_my_profile(
+    payload: SelfProfilePatchRequest,
+    request: Request,
+    actor: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Controlled self-service profile update: allows editing ONLY full_name.
+
+    Users can NEVER alter role, email, id, institution_id, or is_active through
+    this endpoint. Changes are recorded in the append-only audit log.
+    """
+    cleaned_name = " ".join(payload.full_name.split()).strip()
+    if not cleaned_name:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Full name cannot be blank.",
+        )
+    if len(cleaned_name) > 180:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Full name must be 180 characters or fewer.",
+        )
+
+    target = db.get(User, actor.id)
+    if target is None or not target.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is deactivated.")
+
+    before = {"full_name": target.full_name}
+    target.full_name = cleaned_name
+    log_audit(
+        db,
+        actor_user_id=actor.id,
+        action="auth.profile.updated",
+        entity_type="user",
+        entity_id=str(target.id),
+        before_state=before,
+        after_state={"full_name": target.full_name},
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    db.refresh(target)
+    return {
+        "id": str(target.id),
+        "email": target.email,
+        "full_name": target.full_name,
+        "role": target.role,
+        "is_active": target.is_active,
+        "auth_provider": target.auth_provider,
+        "institution_id": str(target.institution_id) if target.institution_id else None,
     }
 
 
