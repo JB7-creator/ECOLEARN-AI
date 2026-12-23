@@ -14,9 +14,9 @@
 | 7 | Cross-user and cross-role access is denied | ✅ | `pytest tests/test_coach.py tests/test_lesson_studio.py -q` → coach strictly owner-scoped; student 403 on all studio routes; non-owner educator 403; decisions admin-only |
 | 8 | Educators can review and approve each translation independently | ✅ | `pytest tests/test_lesson_studio.py -q` → approve EN + skip SW materializes EN only; later SW approval adds sw translation without touching master; re-approval 409s atomically |
 | 9 | Lesson imports are idempotent and preserve existing progress | ✅ | Seed smoke (in-memory SQLite, `seed_database` ×2): run 1 = 18 lessons/42 translations/21 assessments, invalid_files 0; run 2 = 0 inserts/updates, 41 approved skipped; master lesson rows only ever inserted-if-missing; progress tables never touched |
-| 10 | Management recommendations use only supplied verified metrics | ☐ | |
-| 11 | Facilities responses never claim an anomaly is a confirmed fault | ☐ | |
-| 12 | Existing waste classification behaviour remains unchanged | ☐ | |
+| 10 | Management recommendations use only supplied verified metrics | ✅ | `pytest tests/test_insights_ai.py -q` → prompt is exactly the `compute_institutional_dashboard` envelope JSON; evidence sanitized against known KPI keys, unknown dropped, missing labeled, zero-evidence recommendations dropped |
+| 11 | Facilities responses never claim an anomaly is a confirmed fault | ✅ | `pytest tests/test_facilities_ai_explanation.py -q` → fixed backend disclaimer "This is an indication for investigation — not a confirmed fault." on AI success AND deterministic fallback; fault-claiming AI sentences filtered |
+| 12 | Existing waste classification behaviour remains unchanged | ✅ | No changes to `waste_cv.py` or `ml/` (verified via git history); `python -m pytest tests -q` full-suite green including pre-existing waste classification tests |
 
 ## Regression gates
 - [ ] Full backend suite: `cd backend; python -m pytest tests -q`
@@ -28,3 +28,7 @@
 - 2026-12-22: Baseline before changes — `python -m pytest tests -q` → 127 passed.
 - 2026-12-23: After Slice 1 (gateway + governance) — 169 passed (`pytest tests -q`, includes 40 new governance/hardening tests + disabled-gateway short-circuit fix).
 - 2026-12-23: Slice 2 (education intelligence) — curriculum validator 21/21 pass; seed smoke 10/10 checks pass (18 lessons / 42 translations / 21 assessments, idempotent re-run); `pytest tests/test_lesson_translations.py tests/test_tutor_actions.py tests/test_coach.py tests/test_lesson_studio.py -q` → 51 passed; `python -c "from app.main import app"` OK; alembic chain linear 0001→0002→0003 single head.
+- 2026-12-23: Slice 3 (insights/facilities/missions) — `pytest tests/test_insights_ai.py tests/test_facilities_ai_explanation.py tests/test_mission_coach.py -q` → 38 passed (orchestrator re-run, independent of author agent); regression `pytest tests/test_analytics_dashboard_rbac.py tests/test_resources_api.py -q` → 43 passed.
+- 2026-12-23: Slice 5 (SQL deliverable) — `python scripts/generate_ai_layer_sql.py --check` → byte-identical (371,824 bytes); SQL file NEVER executed by CI/agents; delivered for manual Supabase SQL Editor run (adds RLS policies; schema/seeds already applied via Alembic + seed).
+- 2026-12-23: LIVE hosted Supabase (user-authorized) — `alembic upgrade 0003_education_ai_tables` (0002+0003 only; other workstream's 0004 deliberately not applied) then `python backend/seed.py` → 18 lessons/42 translations/21 assessments inserted, baseline counters all 0 (idempotent); read-only verification: 21 lessons, 42 translations (41 approved), 22 assessments, 64 questions, 6 AI tables present, showcase (e-waste-responsibly, sw) unapproved, existing 12 users untouched.
+- 2026-12-23: Branch pushed — `git push -u origin feature/ai-layer` → new remote branch (PR link available; NOT merged).
