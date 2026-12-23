@@ -83,7 +83,9 @@ _ACTION_INSTRUCTIONS: dict[str, str] = {
         "Ask 1-2 practice questions FROM the lesson content with answer explanations. "
         "Prefix the answer with 'Practice — not graded. These do not affect your assessment record.'"
     ),
-    "swahili": "Jibu kwa Kiswahili sanifu. Tumia tu maudhui ya somo lililoidhinishwa hapa chini.",
+    "swahili": "Jibu kwa Kiswahili sanifu. Tumia tu maudhui ya somo lililoidhinishwa hapa chini. "
+               "Tumia lugha rahisi ya kila siku: sentensi fupi, maneno ya kawaida, na eleza neno "
+               "la kiufundi kwa mabano ya Kiingereza mara ya kwanza utakapotumia.",
 }
 
 _DECLINE_OUTSIDE_KNOWLEDGE = (
