@@ -1,0 +1,255 @@
+{
+  "lesson_slug": "climate-impacts-kenya",
+  "topic_slug": "climate-change",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 13"],
+  "translations": {
+    "en": {
+      "title": "Climate Impacts: Kenya in a Warming World",
+      "learning_objective": "Describe how climate impacts fall unevenly, state how many people are highly vulnerable, and identify one adaptation step for a Kenyan campus.",
+      "body_markdown": "The same storm does not strike everyone equally. Two students can face one flood and lose very different things, depending on where they live, what they own, and how fast a warning reaches them. Vulnerability is exactly that difference.\n\nThe IPCC estimates that approximately 3.3 to 3.6 billion people live in conditions highly vulnerable to climate change (IPCC AR6 SYR, p.17). Between 2010 and 2020, deaths caused by floods, droughts and storms ran 15 times higher in regions of high vulnerability than in those with very low vulnerability (IPCC AR6 SYR, p.17).\n\nEast Africa shows why this matters. News of droughts, failed rains and flash floods around Kenyan towns and campuses illustrates the pattern the IPCC describes: hazards meeting people with thin savings, slow services and unsafe homes.\n\nEvery fraction of a degree matters too. The IPCC states that climate-resilient development becomes progressively harder with each increment of warming, especially beyond 1.5°C, and will not be possible in some regions if warming exceeds 2°C (IPCC AR6 SYR, p.55).\n\nFor example, a hostel at a Kenyan university college that floods every rainy season can cost students notes, mattresses and study time. Mapping which rooms flood first, and clearing drains before the rains, is a small adaptation step students can lead themselves.\n\nThis week, walk your campus after heavy rain. Note two spots where water collects, and report them to the students' welfare office.",
+      "source_url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "source_citation": "IPCC AR6 SYR, p.17, section 2.1 — vulnerability and mortality figures; p.55, section 3.4.2 — warming limits to resilience",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "What makes people vulnerable?",
+          "body": "A hazard becomes a disaster when it meets people who are exposed, receive warnings late, and lack savings or services to recover. That is why the same storm can be an inconvenience in one place and a tragedy in another — and why cutting emissions (mitigation) must go hand in hand with preparing for impacts (adaptation)."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Who is most exposed?",
+          "stat": "3.3–3.6 billion",
+          "stat_label": "people living in contexts highly vulnerable to climate change",
+          "body": "The IPCC finds that roughly 3.3 to 3.6 billion people live in conditions highly vulnerable to climate change. Between 2010 and 2020, deaths from floods, droughts and storms ran 15 times higher in the most vulnerable regions than in the least vulnerable ones.",
+          "source": "IPCC AR6 SYR p.17"
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Long rains are approaching at your university. Last year, two ground-floor hostel rooms flooded and students lost notes. The students' association meets tonight to decide what to do.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wait for the county government to fix it before the rains.",
+              "feedback": "Waiting leaves students exposed this season. Public agencies are important partners, but the IPCC notes adaptation gaps between what is needed and what is happening (p.27), so local campus action still matters."
+            },
+            {
+              "id": "b",
+              "label": "Map the flood-prone rooms, clear and raise drains and storage before the rains, and set up a simple alert list for heavy-rain days.",
+              "feedback": "Strong choice. It acts before the hazard, targets the rooms that actually flood, and builds a warning habit — the core of practical adaptation."
+            },
+            {
+              "id": "c",
+              "label": "Hold a one-day awareness talk and consider the matter closed.",
+              "feedback": "Awareness helps, but with no change to rooms, drains or warnings, the same losses are likely to repeat."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Effective adaptation is local, early and specific. The IPCC also warns that many initiatives stop at near-term risk reduction instead of tackling root causes (p.27)."
+        },
+        {
+          "type": "quiz",
+          "title": "Impacts and vulnerability check",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "According to the IPCC, roughly how many people live in contexts highly vulnerable to climate change?",
+              "explanation": "The figure is approximately 3.3 to 3.6 billion (p.17). 33 million and 330 million are far too low, and 8 billion is the whole world's population.",
+              "options": [
+                {"label": "3.3–3.6 billion", "is_correct": true},
+                {"label": "330 million", "is_correct": false},
+                {"label": "8 billion", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Between 2010 and 2020, deaths from floods, droughts and storms in highly vulnerable regions were how much higher than in regions with very low vulnerability?",
+              "explanation": "The IPCC reports 15 times higher (p.17). The gap is large, not marginal, and not zero.",
+              "options": [
+                {"label": "15 times higher", "is_correct": true},
+                {"label": "1.5 times higher", "is_correct": false},
+                {"label": "Exactly the same", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "What does the IPCC say about each additional increment of global warming?",
+              "explanation": "Climate-resilient development is progressively constrained by every increment of warming, especially beyond 1.5°C (p.55). It is not true that nothing changes until 2°C, nor that impacts stay in polar regions.",
+              "options": [
+                {"label": "Climate-resilient development becomes progressively constrained, especially beyond 1.5°C", "is_correct": true},
+                {"label": "Nothing significant changes until warming passes 2°C", "is_correct": false},
+                {"label": "Impacts are limited to polar regions", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Because Kenya's own emissions are small, climate change will not seriously affect Kenyans.",
+          "correction": "Impact does not track the emissions a place produced. The IPCC finds 3.3–3.6 billion people in highly vulnerable contexts (p.17) — vulnerability depends on exposure and capacity to cope, not only on who emitted. That is precisely why adaptation matters alongside mitigation."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Think of one hazard your hometown or campus has faced — flood, drought or heat. Who in that community was hit hardest, and why?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Vulnerability to climate change depends mainly on:",
+          "explanation": "It depends on exposure to hazards and the capacity to cope — which is why deaths from floods, droughts and storms ran 15 times higher in highly vulnerable regions between 2010 and 2020 (IPCC AR6 SYR, p.17). Wealthy countries are not immune, and a hazard alone does not create a disaster.",
+          "options": [
+            {"label": "exposure to hazards and the capacity to cope with them", "is_correct": true},
+            {"label": "the size of a country's economy alone", "is_correct": false},
+            {"label": "the number of climate warnings published", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Which pairing of climate responses is correct?",
+          "explanation": "Mitigation cuts the causes (emissions); adaptation reduces the harm of impacts already under way (the IPCC treats both as necessary — see p.23 and p.27). Maize planted in a flood zone does not cut emissions, and solar lamps do not stop floods.",
+          "options": [
+            {"label": "Cutting emissions is mitigation; preparing for impacts, like drainage, is adaptation", "is_correct": true},
+            {"label": "Cutting emissions is adaptation; preparing for impacts is mitigation", "is_correct": false},
+            {"label": "Both terms mean the same thing", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "A hostel at a Kenyan university college floods every rainy season. Which action is best described as adaptation?",
+          "explanation": "Raising storage, clearing drains and warning systems reduce harm from impacts already expected — adaptation (see IPCC AR6 SYR, p.27 on adaptation gaps). Switching bulbs to solar cuts emissions, which is mitigation, and waiting for zero emissions protects nobody this season.",
+          "options": [
+            {"label": "Moving electrical sockets and storage above flood level and setting up rain alerts", "is_correct": true},
+            {"label": "Replacing the hostel's bulbs with solar lamps to cut emissions", "is_correct": false},
+            {"label": "Doing nothing until global emissions reach zero", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Climate change impacts will be shared fairly around the world.",
+        "verdict": "myth",
+        "correction": "Impacts are unequal: the IPCC finds about 3.3–3.6 billion people living in highly vulnerable contexts, and deaths from floods, droughts and storms were 15 times higher in highly vulnerable regions between 2010 and 2020 (p.17)."
+      },
+      "reflection_prompt": "Which single change would make your campus community noticeably safer in the next rainy season, and who would need to approve it?"
+    },
+    "sw": {
+      "title": "Matokeo ya Mabadiliko ya Tabianchi: Kenya katika Dunia Inayopasha Joto",
+      "learning_objective": "Kufafanua jinsi matokeo ya mabadiliko ya tabianchi yanavyogawa kwa usawa si sawa, kutaja idadi ya watu walio hatarini sana, na kutambua hatua moja ya kujinasua (adaptation) kwa chuo cha Kenya.",
+      "body_markdown": "Dhoruba moja haigusi kila mtu kwa namna ile ile. Wanafunzi wawili wanaweza kukabili mafuriko hayo hayo na kupoteza vitu tofauti, kulingana na walipoishi, walizonacho, na kasi ya taarifa ya onyo kufika kwao. Rahisi kuathirika (vulnerability) ndiyo tofauti hiyo.\n\nIPCC inakadiria kwamba takribani bilioni 3.3 hadi 3.6 za watu wanaishi katika mazingira yaliyo hatarini sana kwa mabadiliko ya tabianchi (IPCC AR6 SYR, uk.17). Kati ya 2010 na 2020, vifo vinavyotokana na mafuriko, ukame na dhoruba vilikuwa mara 15 zaidi katika maeneo yenye hatari kubwa kuliko katika yale yenye hatari ndogo sana (IPCC AR6 SYR, uk.17).\n\nAfrika Mashariki inaonyesha kwa nini jambo hili ni la maana. Habari za ukame, mvua kushindwa kunyesha na mafuriko ya ghafla katika miji na vyuo vya Kenya zinaeleza mtindo wa IPCC: hatari zinazokutana na watu wasio na akiba nyingi, wenye huduma zinazopita kasi na makazi yasiyo salama.\n\nKila nongwa ya joto ina umuhimu. IPCC inasema kwamba maendeleo yanayostahimili tabianchi (climate-resilient development) yanakuwa magumu zaidi kila joto linaongezeka, hasa zaidi ya 1.5°C, na kuwa hayawezekani katika baadhi ya maeneo ikiwa joto litazidi 2°C (IPCC AR6 SYR, uk.55).\n\nKwa mfano, jengo la makazi (hostel) la chuo kikuu nchini Kenya linalofurika kila msimu wa mvua huwagharimia wanafunzi maandishi, godoro na muda wa kusoma. Ramani ya vyumba vinavyofurika kwanza, na kusafisha njia za maji kabla ya mvua, ni hatua ndogo ya kujinasua (adaptation) wanafunzi wenyewe wanaweza kuongoza.\n\nWiki hii, tembea chuo kwako baada ya mvua nzito. Andika maeneo mawili maji yanayosimama, kisha yaripoti ofisi ya ustawi wa wanafunzi.",
+      "source_url": "https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_LongerReport.pdf",
+      "source_citation": "IPCC AR6 SYR, uk.17, sehemu 2.1 — takwimu za hatari na vifo; uk.55, sehemu 3.4.2 — vipimo vya joto vinavyopunguza ustahimilivu",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Nini huwafanya watu kuwa rahisi kuathirika?",
+          "body": "Hatari inakuwa maafa inapokutana na watu walio wazi kwa hatari, wanapokea taarifa za mapema kwa kuchelewa, na hawana akiba au huduma za kurejea. Ndiyo maana dhoruba moja inaweza kuwa tatizo dogo mahali fulani na msiba mahali pengine — na ndiyo maana kupunguza uzalishaji wa gesi (mitigation) na kujiandaa na matokeo (adaptation) vinaenda pamoja."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Nani yuko wazi zaidi kwa hatari?",
+          "stat": "Bilioni 3.3–3.6",
+          "stat_label": "watu wanaoishi katika mazingira yaliyo hatarini sana kwa mabadiliko ya tabianchi",
+          "body": "IPCC inakuta kwamba takribani bilioni 3.3 hadi 3.6 za watu wanaishi katika mazingira yenye hatari kubwa. Kati ya 2010 na 2020, vifo kutokana na mafuriko, ukame na dhoruba vilikuwa mara 15 zaidi katika maeneo hatarini zaidi kuliko maeneo salama zaidi.",
+          "source": "IPCC AR6 SYR uk.17"
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Mvua za masika zinakaribia chuo kwenu. Mwaka jana, vyumba viwili vya ghorofa ya chini vya jengo la makazi vilifurika na wanafunzi walipoteza maandishi. Chama cha wanafunzi kinakutana leo usiku kuchukua uamuzi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kusubiri serikali ya kaunti itatue tatizo kabla ya mvua.",
+              "feedback": "Kusubiri huacha wanafunzi wazi kwa hatari msimu huu. Taasisi za umma ni washirika muhimu, lakini IPCC inaonyesha mapengo ya kujinasua kati ya yanayohitajika na yanayofanyika (uk.27), hivyo hatua za ndani za chuo bado zina umuhimu."
+            },
+            {
+              "id": "b",
+              "label": "Ramani ya vyumba vinavyofurika, kusafisha na kuinua njia za maji na vifaa kabla ya mvua, na kuandaa orodha rahisi ya taarifa za siku za mvua nzito.",
+              "feedback": "Uamuzi imara. Unatangulia hatari, unalenga vyumba vinavyofurika kweli, na huunda tabia ya kutoa taarifa — msingi wa kujinasua (adaptation) kwa vitendo."
+            },
+            {
+              "id": "c",
+              "label": "Kuandaa mazungumzo ya kuhamasisha ya siku moja na kuacha jambo hilo hapo.",
+              "feedback": "Kuhamasisha husaidia, ila bila kubadilisha vyumba, njia za maji au taarifa, hasara hizo zitarudiwa."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Kujinasua kwa ufanisi kunahusu mahali, huanza mapema, na ni mahususi. IPCC pia inaonya kwamba mikakati mingi hukaa kwenye kupunguza hatari za karibu tu badala ya kugusa mizizi ya tatizo (uk.27)."
+        },
+        {
+          "type": "quiz",
+          "title": "Pima uelewa wako wa matokeo na hatari",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Kwa mujibu wa IPCC, takribani watu wangapi wanaishi katika mazingira yaliyo hatarini sana kwa mabadiliko ya tabianchi?",
+              "explanation": "Takwimu ni takribani bilioni 3.3 hadi 3.6 (uk.17). Milioni 33 na milioni 330 ni ndogo mno, na bilioni 8 ni idadi ya watu wote duniani.",
+              "options": [
+                {"label": "Bilioni 3.3–3.6", "is_correct": true},
+                {"label": "Milioni 330", "is_correct": false},
+                {"label": "Bilioni 8", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Kati ya 2010 na 2020, vifo kutokana na mafuriko, ukame na dhoruba katika maeneo hatarini vilikuwa vikubwa kiasi gani ikilinganishwa na maeneo yenye hatari ndogo sana?",
+              "explanation": "IPCC inaripoti mara 15 zaidi (uk.17). Pengo hili ni kubwa, si dogo, na si sifuri.",
+              "options": [
+                {"label": "Mara 15 zaidi", "is_correct": true},
+                {"label": "Mara 1.5 zaidi", "is_correct": false},
+                {"label": "Vile vile kabisa", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "IPCC inasema nini kuhusu kila nongwa ya ongezeko la joto duniani?",
+              "explanation": "Maendeleo yanayostahimili tabianchi yanazidi kuzuiwa kila joto linaongezeka, hasa zaidi ya 1.5°C (uk.55). Si kwamba kila kitu huwadili hadi 2°C, wala matokeo havikiki katika maeneo ya baridi tu.",
+              "options": [
+                {"label": "Maendeleo yanayostahimili tabianchi yanakuwa magumu zaidi, hasa zaidi ya 1.5°C", "is_correct": true},
+                {"label": "Hakuna mabadiliko makubwa kabla joto hazijazidi 2°C", "is_correct": false},
+                {"label": "Matokeo hujikita tu katika maeneo ya ncha za Dunia za baridi", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kwa kuwa Kenya yenyewe haitoi gesi nyingi za chumba cha joto, mabadiliko ya tabianchi hayataathiri Wakenya sana.",
+          "correction": "Athari haifuati kiasi alichochangia mtu au taifa. IPCC inakuta bilioni 3.3–3.6 za watu katika mazingira hatarini (uk.17) — hatari inategemea mwelekeo kwa hatari na uwezo wa kujinasua, si tu nani alitoa gesi. Ndiyo maana kujinasua (adaptation) ni muhimu pamoja na kupunguza uzalishaji (mitigation)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Fikiri hatari moja iliyowahi kupata mji wako au chuo — mafuriko, ukame au joto kali. Ni nani katika jamii hiyo aliumia zaidi, na kwa nini?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Rahisi kuathirika (vulnerability) kwa mabadiliko ya tabianchi hutegemea hasa:",
+          "explanation": "Hutegemea mwelekeo kwa hatari na uwezo wa kujinasua — ndiyo maana vifo kutokana na mafuriko, ukame na dhoruba vilikuwa mara 15 zaidi katika maeneo hatarini kati ya 2010 na 2020 (IPCC AR6 SYR, uk.17). Nchi tajiri hazina kinga kamili, na hatari yenyewe haileti maafa bila watu waliowazi kwayo.",
+          "options": [
+            {"label": "mwelekeo kwa hatari na uwezo wa kujinasua nazo", "is_correct": true},
+            {"label": "ukubwa wa uchumi wa taifa peke yake", "is_correct": false},
+            {"label": "idadi ya taarifa za tabianchi zilizochapishwa", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Jozi ipi ya majibu ya tabianchi ni sahihi?",
+          "explanation": "Kupunguza uzalishaji wa gesi (mitigation) hukata visababishi; kujinasua (adaptation) hupunguza madhara ya matokeo yanayopita (ona uk.23 na uk.27). Kupanda mahindi katika eneo la mafuriko hakupunguzi uzalishaji wa gesi, na taa za jua hazizuia mafuriko.",
+          "options": [
+            {"label": "Kupunguza uzalishaji ni mitigation; kujiandaa na matokeo, kama njia za maji, ni adaptation", "is_correct": true},
+            {"label": "Kupunguza uzalishaji ni adaptation; kujiandaa na matokeo ni mitigation", "is_correct": false},
+            {"label": "Maneno yote mawili yana maana moja", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Jengo la makazi la chuo kikuu nchini Kenya linafurika kila msimu wa mvua. Ni hatua ipi inaelezwa vizuri kama kujinasua (adaptation)?",
+          "explanation": "Kuinua vifaa, kusafisha njia za maji na kuandaa taarifa za mvua hupunguza madhara ya matokeo yanayotarajiwa — huo ni adaptation (ona uk.27 kuhusu mapengo ya kujinasua). Kubadilisha taa kuwa za jua hupunguza uzalishaji wa gesi — huo ni mitigation; na kusubiri uzalishaji ufike sifuri haumlindi mtu yeyote msimu huu.",
+          "options": [
+            {"label": "Kuinua soketi za umeme na vifaa juu ya kiwango cha mafuriko na kuandaa taarifa za mvua", "is_correct": true},
+            {"label": "Kubadilisha taa za jengo kuwa za nishati ya jua kupunguza uzalishaji wa gesi", "is_correct": false},
+            {"label": "Kutofanya chochote hadi uzalishaji wa gesi duniani ufikie sifuri", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Matokeo ya mabadiliko ya tabianchi yatagawanyika kwa usawa duniani.",
+        "verdict": "myth",
+        "correction": "Matokeo hayagawi kwa usawa: IPCC inakuta takribani bilioni 3.3–3.6 za watu katika mazingira hatarini, na vifo kutokana na mafuriko, ukame na dhoruba vilikuwa mara 15 zaidi katika maeneo hayo kati ya 2010 na 2020 (uk.17)."
+      },
+      "reflection_prompt": "Mabadiliko gani moja yangefanya jamii ya chuo kwako iwe salama zaidi katika msimu ujao wa mvua, na nani angepaswa kuyaidhinisha?"
+    }
+  }
+}

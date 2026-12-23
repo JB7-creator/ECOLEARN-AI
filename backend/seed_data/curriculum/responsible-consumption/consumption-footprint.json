@@ -1,0 +1,327 @@
+{
+  "lesson_slug": "consumption-footprint",
+  "topic_slug": "responsible-consumption",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Your Consumption Footprint: What Your Choices Cost the Planet",
+      "learning_objective": "Define a consumption footprint and explain how Target 16 of the Kunming-Montreal Global Biodiversity Framework commits countries to halve food waste and reduce overconsumption and waste generation by 2030.",
+      "body_markdown": "Picture the first week of semester: a new mattress cover, a plastic basin, fresh sneakers, a phone charger, snack wrappers every night. Each item quietly carries a hidden backpack of resources — the land, water, energy and materials used to make, package, transport and finally dispose of it.\n\n### That hidden backpack is your consumption footprint\n\nA consumption footprint is the total environmental resources and waste linked to everything you buy, use and throw away. It is bigger than your bin: most of it is created before you ever touch the product.\n\nThe numbers show the scale. In 2022 the world wasted 1.05 billion tonnes of food, and the average person threw away about 79 kg of food in a year (UNEP FWI 2024, p.1). Governments have agreed this must change. Under Target 16 of the Kunming-Montreal Global Biodiversity Framework, countries committed to encourage and enable sustainable consumption choices and, by 2030, to cut the global footprint of consumption fairly, halve global food waste, and sharply reduce overconsumption and waste generation (CBD GBF 2022, Target 16).\n\n### Two hostels, one campus\n\nImagine two first-year hostels on a Kenyan campus. In one, students buy new plastic bottles, disposable plates and fast fashion every month, and the waste skips fill with packaging. In the other, students share a refill station, run a monthly second-hand swap, and carry shopping bags from home. Same budgets — very different footprints, and the second hostel spends less. A footprint is not about guilt; it is about informed choices.\n\n### Your action this week\n\nTrack every purchase for seven days. For each item, mark one stage you could shrink: refuse extra packaging, refill instead of buying new, or buy second-hand. Small repeated choices reshape your footprint.",
+      "source_url": "https://www.cbd.int/article/cop15-final-text-kunming-montreal-gbf-221222",
+      "source_citation": "Section: TARGET 16",
+      "content_blocks": [
+        {
+          "type": "scenario_decision",
+          "situation": "End of semester: the zip of your everyday laptop bag has failed and the strap stitching is coming loose. A new lookalike bag is on sale online with next-day delivery; a campus fundi can replace the zip for a small fee; a final-year student is selling a sturdy second-hand bag.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Order the new bag online — it is on sale, and delivery is next-day.",
+              "feedback": "Fast, but a new bag carries the full footprint of fresh materials, factory energy and transport, and the old bag would end its life early in a bin."
+            },
+            {
+              "id": "b",
+              "label": "Have the fundi replace the zip, or buy the second-hand bag.",
+              "feedback": "Best choice: repair and reuse skip almost the whole manufacturing footprint, support local skills, and usually cost less than buying new."
+            },
+            {
+              "id": "c",
+              "label": "Throw the bag away and carry books in a disposable paper bag.",
+              "feedback": "This shortens the bag's life and creates instant waste — disposable carriers tear quickly, so you will soon need yet another product."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Target 16 asks that people be encouraged and enabled to make sustainable consumption choices (CBD GBF 2022, Target 16). Repairing, buying second-hand and refusing disposables are exactly those choices in student life."
+        },
+        {
+          "type": "visual_card",
+          "heading": "One number that shows the footprint",
+          "stat": "1.05 bn t",
+          "stat_label": "food wasted worldwide in 2022",
+          "body": "Every wasted meal also wasted the land, water, energy and packaging behind it. Average waste per person: 79 kg of food a year.",
+          "source": "UNEP FWI 2024, p.1"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "What sits inside a consumption footprint?",
+          "body": "Four layers stack up for almost every product: the raw materials taken from nature, the water and energy used in production, the transport and packaging that move it to you, and the waste left when you finish with it. A footprint is therefore not only about rubbish bins — most of it is created before you ever touch the product. That is why reuse and repair shrink a footprint faster than better rubbish sorting alone."
+        },
+        {
+          "type": "quiz",
+          "title": "Quick practice",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Under Target 16 of the Kunming-Montreal Global Biodiversity Framework, what have countries committed to do by 2030?",
+              "explanation": "Target 16 commits countries to encourage sustainable consumption choices and, by 2030, cut the global footprint of consumption, halve global food waste, and sharply reduce overconsumption and waste generation (CBD GBF 2022, Target 16).",
+              "options": [
+                {
+                  "label": "Halve global food waste and significantly reduce overconsumption and waste generation",
+                  "is_correct": true
+                },
+                {
+                  "label": "Conserve at least 30% of the planet's land and ocean areas",
+                  "is_correct": false
+                },
+                {
+                  "label": "Mobilise at least $200 billion a year for biodiversity",
+                  "is_correct": false
+                }
+              ]
+            },
+            {
+              "prompt": "Which part of your consumption footprint is usually created before you even touch the product?",
+              "explanation": "Raw materials, water, production energy and transport are all 'upstream' layers created while a product is made and moved, so much of the footprint exists before purchase and disposal.",
+              "options": [
+                {
+                  "label": "The materials, water, energy and transport used to make and move it",
+                  "is_correct": true
+                },
+                {
+                  "label": "Only the waste produced when throwing it away",
+                  "is_correct": false
+                },
+                {
+                  "label": "The price paid at the till",
+                  "is_correct": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Overconsumption is a rich-country problem only.",
+          "correction": "Average household food waste differs by just 7 kg per person per year between high-income and lower-middle-income countries — food waste is not just a rich country problem (UNEP FWI 2024, p.1). Consumption footprints are everyone's business."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Think of three things you bought this month. For each, name one stage of its footprint (materials, production, transport, packaging, disposal) you could have made smaller — and one swap you will actually try next semester."
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "What does a consumption footprint measure?",
+          "explanation": "A consumption footprint covers the whole chain — the land, water, energy and materials behind making, packaging and moving a product, plus the waste at the end. Most of it is created before you touch the product.",
+          "options": [
+            {
+              "label": "The total resources used and waste created to make, move, use and dispose of what you consume",
+              "is_correct": true
+            },
+            {
+              "label": "Only the rubbish you personally throw into a bin",
+              "is_correct": false
+            },
+            {
+              "label": "The amount of money you spend every month",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Target 16 of the Kunming-Montreal Global Biodiversity Framework commits countries to do what by 2030?",
+          "explanation": "Those other options describe Targets 3 and 19. Target 16 is the sustainable consumption target: encourage sustainable consumption choices, reduce the global footprint of consumption, halve food waste, and reduce overconsumption and waste generation (CBD GBF 2022, Target 16).",
+          "options": [
+            {
+              "label": "Halve global food waste and significantly reduce overconsumption and waste generation",
+              "is_correct": true
+            },
+            {
+              "label": "Conserve at least 30% of land and ocean areas",
+              "is_correct": false
+            },
+            {
+              "label": "Cut the biodiversity finance gap by $700 billion a year",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "On average, how much food does one person waste every year?",
+          "explanation": "UNEP's key messages put average food waste at 79 kg per person per year; the 7 kg figure is the gap between income groups, and 631 million tonnes is the total wasted by households worldwide (UNEP FWI 2024, p.1).",
+          "options": [
+            {
+              "label": "About 79 kg",
+              "is_correct": true
+            },
+            {
+              "label": "About 7 kg",
+              "is_correct": false
+            },
+            {
+              "label": "About 631 kg",
+              "is_correct": false
+            }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Overconsumption and food waste are problems for rich countries only.",
+        "verdict": "myth",
+        "correction": "UNEP found that average household food waste differs by just 7 kg per person per year between high-income and lower-middle-income countries, and states plainly that food waste is not just a rich country problem (UNEP FWI 2024, p.1). Campus choices in Kenya are part of the same global footprint."
+      },
+      "reflection_prompt": "Which one of your buying habits creates the biggest hidden footprint — packaging, transport or short product life? Name one swap you will try next semester and one person who will check on you."
+    },
+    "sw": {
+      "title": "Footprint ya Matumizi Yako: Gharama ya Machaguo Yako kwa Sayari",
+      "learning_objective": "Kufafanua footprint ya matumizi (consumption footprint) na kueleza jinsi Lengo 16 la Mfumo wa Kunming-Montreal linavyowataka nchi kupunguza upotevu wa chakula, kutumia kwa kupindukia na uzalishaji wa taka ifikapo 2030.",
+      "body_markdown": "Fikiria wiki ya kwanza ya muhula: vitanda vipya, beseni la plastiki, sneaker mpya, kebo ya simu, na vifungashio vya snak kila usiku. Kila bidhaa hubeba mfuko wa siri wa rasilimali — ardhi, maji, nishati na nyenzo zinazotumika kuizalisha, kuifunga, kusafirisha na kuiondoa.\n\n### Mfuko huo wa siri ndiyo footprint yako ya matumizi\n\nFootprint ya matumizi (consumption footprint) ni jumla ya rasilimali za mazingira na taka zinazohusiana na kila kitu unachonunua, kutumia na kutupa. Ni kubwa kuliko dipa lako la taka: sehemu kubwa huundwa kabla hata ya kugusa bidhaa.\n\nNamba zinaonyesha. Mwaka 2022 dunia ilipoteza tani bilioni 1.05 za chakula, na kila mtu aliweka taka kilo 79 kwa mwaka (UNEP FWI 2024, p.1). Mataifa yamekubali hili libadilike. Chini ya Lengo 16 la Mfumo wa Kunming-Montreal wa Bioanuwai (Global Biodiversity Framework), nchi zimeahidi kuwawezesha watu kufanya machaguo endelevu ya matumizi na, ifikapo 2030, kupunguza footprint ya matumizi ya dunia kwa usawa, kupunguza kwa nusu upotevu wa chakula duniani, na kupunguza kwa mkubwa kutumia kwa kupindukia (overconsumption) na uzalishaji wa taka (CBD GBF 2022, Lengo 16).\n\n### Malezi mawili, chuo kimoja\n\nTasawwuru malezi mawili ya wanafunzi wa mwaka wa kwanza katika chuo cha Kenya. Kimoja, wanafunzi hununua chupa mpya za plastiki, sahani za kutupwa na nguo za mitindo ya haraka (fast fashion) kila mwezi, na vipu vya taka yanajaa vifungashio. Kwingine, wanafunzi wanatumia kituo cha kujaza chupa (refill station), wanabadilishana nguo za mtumba kila mwezi, na kubeba mifuko ya manunuzi kutoka nyumbani. Bajeti vilevile — footprint tofauti kabisa, na malezi ya pili yagharama kidogo. Footprint si suala la kulaumu; ni suala la kufahamu.\n\n### Kitendo chako wiki hii\n\nFuatilia kila unachonunua kwa siku saba. Kwa kila kipengele, chagua hatua moja unayoweza kupunguza: kataa vifungashio vya ziada, jaza chupa badala ya kununua mpya, au nunua mtumba. Machaguo madogo yakirudiwa hubadilisha footprint yako.",
+      "source_url": "https://www.cbd.int/article/cop15-final-text-kunming-montreal-gbf-221222",
+      "source_citation": "Sehemu: TARGET 16",
+      "content_blocks": [
+        {
+          "type": "scenario_decision",
+          "situation": "Mwisho wa muhula: zipu (zip) ya mfuko wako wa laptop imeharibika na mshono wa mkanda unaotenganuka. Mfuko mpya kama huo uko kwa bei ya punguzo mtandaoni na usafirishaji wa siku inayofuata; fundi wa chuo anaweza kubadilisha zipu kwa ada ndogo; mwanafunzi wa mwaka wa mwisho anauza mfuko imara wa mtumba.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Agiza mfuko mpya mtandaoni — uko kwa bei ya punguzo, na usafirishaji ni wa siku inayofuata.",
+              "feedback": "Wa haraka, lakini mfuko mpya hubeba footprint kamili ya malighafi mpya, nishati ya kiwanda na usafirishaji, na mfuko wa zamani ungeisha maisha yake mapema kwenye dipa."
+            },
+            {
+              "id": "b",
+              "label": "Mpe fundi zipu mpya, au nunua mfuko wa mtumba.",
+              "feedback": "Chaguo bora: kurekebisha na kutumia tena kunaruka karibu footprint yote ya utengenezaji, kuwezesha ujuzi wa mitaa, na mara nyingi gharama ni ndogo kuliko kipya."
+            },
+            {
+              "id": "c",
+              "label": "Tupa mfuko na ubebe vitabu kwenye mfuko wa karatasi wa kutupwa.",
+              "feedback": "Hii inafupisha maisha ya mfuko na kutengeneza taka papo hapo — mifuko ya karatasi inapasuka haraka, hivyo karibuni utahitaji bidhaa nyingine tena."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Lengo 16 liniwataka watu kuhamasishwa na kuwezeshwa kufanya machaguo endelevu ya matumizi (CBD GBF 2022, Lengo 16). Kurekebisha, kununua mtumba na kukataa vitu vya kutupwa ndiyo machaguo hayo katika maisha ya mwanafunzi."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Namba moja inayoonyesha footprint",
+          "stat": "tani bilioni 1.05",
+          "stat_label": "chakula kilichopotea duniani mwaka 2022",
+          "body": "Kila mlo uliopotea pia ulipoteza ardhi, maji, nishati na vifungashio nyuma yake. Wastani kwa mtu: kilo 79 za chakula kwa mwaka.",
+          "source": "UNEP FWI 2024, p.1"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Nini kimo ndani ya footprint ya matumizi?",
+          "body": "Tabaka manne hujikusanya kwa karibu kila bidhaa: malighafi zinazochukuliwa kutoka asili, maji na nishati zinazotumika uzalishaji, usafirishaji na vifungashio vinavyoleta bidhaa kwako, na taka zinazobaki unapokwisha nayo. Hivyo footprint si suala la vipoo vya taka pekee — sehemu kubwa huundwa kabla hujagusa bidhaa. Ndiyo maana kutumia tena na kurekebisha kunapunguza footprint haraka kuliko kupanga taka vizuri pekee."
+        },
+        {
+          "type": "quiz",
+          "title": "Mazoezi ya haraka",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Chini ya Lengo 16 la Mfumo wa Kunming-Montreal, nchi zimeahidi kufanya nini ifikapo 2030?",
+              "explanation": "Lengo 16 liniwataka nchi kuhamasisha machaguo endelevu ya matumizi na ifikapo 2030 kupunguza footprint ya matumizi ya dunia, kupunguza kwa nusu upotevu wa chakula duniani, na kupunguza kwa kiasi kikubwa kutumia kwa kupindukia na uzalishaji wa taka (CBD GBF 2022, Lengo 16).",
+              "options": [
+                {
+                  "label": "Kupunguza kwa nusu upotevu wa chakula duniani na kupunguza kwa kiasi kikubwa kutumia kwa kupindukia na uzalishaji wa taka",
+                  "is_correct": true
+                },
+                {
+                  "label": "Kuhifadhi angalau asilimia 30 za maeneo ya ardhi na bahari ya sayari",
+                  "is_correct": false
+                },
+                {
+                  "label": "Kukusanya angalau $200 bilioni kwa mwaka kwa bioanuwai",
+                  "is_correct": false
+                }
+              ]
+            },
+            {
+              "prompt": "Sehemu ipi ya footprint yako ya matumizi huundwa kabla hujagusa bidhaa hata mara moja?",
+              "explanation": "Malighafi, maji, nishati ya uzalishaji na usafirishaji ni tabaka za 'nyuma' zinazoundwa wakati bidhaa inatengenezwa na kusafirishwa, hivyo sehemu kubwa ya footprint ipo kabla ya kununua na kutupa.",
+              "options": [
+                {
+                  "label": "Malighafi, maji, nishati na usafirishaji wa kuitengeneza na kuisafirisha",
+                  "is_correct": true
+                },
+                {
+                  "label": "Taka pekee zinazotokana na kuitupa",
+                  "is_correct": false
+                },
+                {
+                  "label": "Bei unayolipa kwenye kasha",
+                  "is_correct": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kutumia kwa kupindukia ni tatizo la mataifa tajiri tu.",
+          "correction": "Wastani wa taka za chakula za kaya unatofautiana kwa kilo 7 tu kwa mtu kwa mwaka kati ya mataifa ya kipato cha juu na ya kipato cha wastani cha chini — upotevu wa chakula si tatizo la mataifa tajiri pekee (UNEP FWI 2024, p.1). Footprint za matumizi ni jambo la kila mtu."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kumbuka vitu vitatu uliyonunua mwezi huu. Kwa kila kimoja, taja hatua moja ya footprint yake (malighafi, uzalishaji, usafirishaji, vifungashio, kutupa) ungeyeweza kuifanya ndogo — na badilisho moja utakalolijaribu muhula ujao."
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Footprint ya matumizi inapima nini?",
+          "explanation": "Footprint ya matumizi inafunika mnyororo mzima — ardhi, maji, nishati na nyenzo nyuma ya kuzalisha, kufunga na kusafirisha bidhaa, pamoja na taka mwishoni. Sehemu kubwa huundwa kabla hujagusa bidhaa.",
+          "options": [
+            {
+              "label": "Jumla ya rasilimali zinazotumika na taka zinazoundwa kuzalisha, kusafirisha, kutumia na kutupa unachotumia",
+              "is_correct": true
+            },
+            {
+              "label": "Taka unazotupa mwenyewe kwenye dipa pekee",
+              "is_correct": false
+            },
+            {
+              "label": "Kiasi cha pesa unachotumia kila mwezi",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Lengo 16 la Mfumo wa Kunming-Montreal liniwataka nchi kufanya nini ifikapo 2030?",
+          "explanation": "Chaguo zingine zinaelezea Malengo 3 na 19. Lengo 16 ni lengo la matumizi endelevu: machaguo endelevu ya matumizi, kupunguza footprint ya matumizi, kupunguza upotevu wa chakula, na kupunguza kutumia kwa kupindukia na uzalishaji wa taka (CBD GBF 2022, Lengo 16).",
+          "options": [
+            {
+              "label": "Kupunguza kwa nusu upotevu wa chakula duniani na kupunguza kwa kiasi kikubwa kutumia kwa kupindukia na uzalishaji wa taka",
+              "is_correct": true
+            },
+            {
+              "label": "Kuhifadhi angalau asilimia 30 za maeneo ya ardhi na bahari",
+              "is_correct": false
+            },
+            {
+              "label": "Kupunguza pengo la fedha za bioanuwai kwa $700 bilioni kwa mwaka",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "prompt": "Kwa wastani, mtu mmoja anaweka taka za chakula kilo ngapi kwa mwaka?",
+          "explanation": "UNEP FWI 2024 (p.1) inaweka wastani wa taka za chakula kwa kilo 79 kwa mtu kwa mwaka; kilo 7 ni tofauti kati ya makundi ya kipato, na tani milioni 631 ni jumla inayotupwa na kaya duniani.",
+          "options": [
+            {
+              "label": "Takriban kilo 79",
+              "is_correct": true
+            },
+            {
+              "label": "Takriban kilo 7",
+              "is_correct": false
+            },
+            {
+              "label": "Takriban kilo 631",
+              "is_correct": false
+            }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Kutumia kwa kupindukia na upotevu wa chakula ni matatizo ya mataifa tajiri pekee.",
+        "verdict": "myth",
+        "correction": "UNEP imegundua kuwa tofauti ya wastani wa taka za chakula za kaya kati ya mataifa ya kipato cha juu na ya kipato cha wastani cha chini ni kilo 7 tu kwa mtu kwa mwaka, na inasema wazi kwamba upotevu wa chakula si tatizo la mataifa tajiri pekee (UNEP FWI 2024, p.1). Machaguo ya wanafunzi Kenya ni sehemu ya footprint hiyohiyo ya kimataifa."
+      },
+      "reflection_prompt": "Ni tabia yako ipi ya ununuzi inayounda footprint iliyofichwa kubwa zaidi — vifungashio, usafirishaji au maisha mafupi ya bidhaa? Taja badilisho moja utakalolijaribu muhula ujao na mtu mmoja atakayekukumbusha."
+    }
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "lesson_slug": "waste-rules-kenya",
+  "topic_slug": "waste-management",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 11", "SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Kenya's Waste Law: Duties Under SWMA 2022",
+      "learning_objective": "State the core duties SWMA 2022 places on generators, producers, private entities and counties - and the penalties for breaching them.",
+      "body_markdown": "Kenya's Sustainable Waste Management Act (Cap. 387C, Revised Edition 2022) turns good intentions into legal duties. Knowing them makes you a stronger campus advocate: you can check whether your institution complies, not just hope it does.\n\nGenerators first. Section 20 requires every waste generator to segregate waste at source and dispose of it only through licensed waste service providers or designated collection points. Breach is an offence: a fine of up to KSh 20,000 and/or imprisonment of up to six months (SWMA 2022, s.20).\n\nProducers next. Section 13 establishes Extended Producer Responsibility (EPR): every producer bears obligations to reduce pollution and environmental impacts of products they introduce to the Kenyan market, fulfilled individually or through a compliance scheme (s.13). The Act also provides for a National Colour Coding System for waste management (p.13).\n\nPrivate-sector entities carry planning duties: Section 19 requires a three-year waste management plan and an annual monitoring report to the Authority, specifying actual quantities of waste generated and management methods applied (s.19). Counties must build infrastructure for source segregation, collection, reuse and materials recovery, and each county establishes materials recovery facilities (pp.12-13).\n\nPenalties scale with seriousness: the general penalty under Section 32 is a fine of not less than two million and not more than four million shillings, and/or up to four years' imprisonment (s.32). And Section 34 mandates a sustainable-waste curriculum within a year of the Act commencing - the legal backbone for platforms like EcoLearn (s.34).\n\nYour action: pick one duty - generator, producer or county - and find one real example of it on your campus this week.",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2025/10/SWMA-2022.pdf",
+      "source_citation": "SWMA 2022 (Cap. 387C): s.20 (PDF p.17), s.13 (PDF p.13), s.19 (PDF p.16), s.32 (PDF p.20), s.34 (PDF p.20)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Who must do what",
+          "body": "SWMA 2022 assigns duties by role. Waste generators (that includes students) segregate at source and use licensed or designated disposal routes (s.20). Producers of products carry Extended Producer Responsibility for their items' environmental impacts (s.13). Private-sector entities plan for three years and report annually (s.19). Counties provide the infrastructure - including materials recovery facilities (ss.12(5)-(6), s.14). Knowing your role tells you which lever you can pull."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Segregation has teeth",
+          "stat": "KSh 20,000",
+          "stat_label": "Maximum fine for breaching the duty to segregate waste at source (SWMA 2022, s.20)",
+          "body": "Segregation is not a suggestion - s.20 backs it with a fine of up to twenty thousand shillings and/or up to six months' imprisonment. Larger violations fall under the general penalty: two to four million shillings and/or up to four years (s.32).",
+          "source": "SWMA 2022 (Cap. 387C), PDF p.17, s.20; PDF p.20, s.32"
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "The university administration asks the student environment club: 'What does SWMA 2022 actually require of US, as an institution?' Which answer is correct?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nothing - the Act only regulates households.",
+              "feedback": "Wrong. Private-sector entities must plan and report (s.19), and every waste generator must segregate at source (s.20)."
+            },
+            {
+              "id": "b",
+              "label": "As a private-sector entity it must prepare a three-year waste management plan and submit an annual monitoring report with actual quantities and methods - and on campus, everyone must segregate at source and use licensed collectors (s.19, s.20).",
+              "feedback": "Correct. Planning duties (s.19) and generator duties (s.20) both reach a university."
+            },
+            {
+              "id": "c",
+              "label": "It must pay producers to take away its waste.",
+              "feedback": "That inverts EPR. Producers bear obligations for products they place on the market (s.13); institutions still carry generator and planning duties."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Use the scenario to separate duty-holders: generators (s.20), producers (s.13), private-sector entities (s.19), counties (ss.12(5)-(6), s.14)."
+        },
+        {
+          "type": "quiz",
+          "title": "Know the law",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Who is covered by the duty to segregate waste at source under s.20?",
+              "explanation": "'Every waste generator' - students included - must segregate at source and use licensed or designated disposal routes (s.20).",
+              "options": [
+                { "label": "Every waste generator in Kenya.", "is_correct": true },
+                { "label": "Only households.", "is_correct": false },
+                { "label": "Only county governments.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "EPR under s.13 makes which group responsible for the environmental impacts of products?",
+              "explanation": "Producers bear EPR obligations individually or through compliance schemes; EPR extends responsibility to the post-consumer stage of a product's life cycle.",
+              "options": [
+                { "label": "Producers who introduce products to the Kenyan market.", "is_correct": true },
+                { "label": "Consumers only.", "is_correct": false },
+                { "label": "Counties only.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Why does s.34 matter to EcoLearn?",
+              "explanation": "s.34 requires a sustainable waste management curriculum within one year of the Act commencing - the statutory space this platform serves.",
+              "options": [
+                { "label": "It mandates a sustainable waste management curriculum - the legal space this platform serves.", "is_correct": true },
+                { "label": "It bans education apps.", "is_correct": false },
+                { "label": "It sets county facility fees.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Segregating your waste is optional good manners, not law.",
+          "correction": "Myth. It is a statutory duty: s.20 requires every waste generator to segregate at source and use licensed providers or designated collection points, with a fine of up to KSh 20,000 and/or up to six months' imprisonment for breach (SWMA 2022, s.20)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "If you audited your campus against s.19 and s.20 tomorrow, which single compliance gap would you report first - and to whom?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "What does SWMA 2022 s.19 require of private-sector entities?",
+          "explanation": "Private entities must plan for three years and report annually, specifying actual quantities of waste generated and management methods applied (s.19).",
+          "options": [
+            { "label": "A three-year waste management plan and an annual monitoring report with actual quantities and methods.", "is_correct": true },
+            { "label": "Nothing - it applies to counties only.", "is_correct": false },
+            { "label": "A one-off registration fee.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Under the general penalty (s.32), contravening a provision without its own prescribed penalty can attract...",
+          "explanation": "The KSh 20,000 fine belongs to s.20 specifically; the general penalty is far heavier (s.32).",
+          "options": [
+            { "label": "A fine of KSh 2-4 million and/or up to four years' imprisonment.", "is_correct": true },
+            { "label": "A warning letter only.", "is_correct": false },
+            { "label": "A fine of KSh 20,000.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which section mandates a sustainable waste management curriculum?",
+          "explanation": "s.34 requires the curriculum within one year of the Act commencing, developed with the education authorities - the mandate EcoLearn-type platforms serve.",
+          "options": [
+            { "label": "s.34.", "is_correct": true },
+            { "label": "s.13.", "is_correct": false },
+            { "label": "s.20.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "The Sustainable Waste Management Act 2022 gives guidance, not binding duties.",
+        "verdict": "myth",
+        "correction": "It creates enforceable duties: segregation at source with penalties (s.20), producer responsibility (s.13), private-sector planning and reporting (s.19), and a general penalty of KSh 2-4 million and/or up to four years (s.32)."
+      },
+      "reflection_prompt": "If you audited your campus against s.19 and s.20 tomorrow, which single compliance gap would you report first - and to whom?"
+    },
+    "sw": {
+      "title": "Sheria ya Taka ya Kenya: Wajibu chini ya SWMA 2022",
+      "learning_objective": "Kutaja wajibu mkuu ambao SWMA 2022 unaweka kwa wazalidhuru, walishaji, sekta binafsi na kaunti - na adhabu za kuvunja wajibu huo.",
+      "body_markdown": "Sustainable Waste Management Act ya Kenya (Cap. 387C, Toleo la Maridhawa 2022) imegeuza nia nzuri kuwa wajibu wa kisheria. Kujua wajibu huo hukufanya kuwa mtetezi imara zaidi chuoani: unaweza kupima kama taasisi yako inazingatia, si kuahidi tu.\n\nWazalidhuru kwanza. Kifungu 20 kinataka kila mzalidhuru wa taka kutenganisha taka kwenye chanzo na kutupa kwa watoa huduma wa taka walioidhinishwa au vituo vilivyoteuliwa vya kukusanyia. Kuvunja ni kosa: faini hadi KSh 20,000 na/au gerezani hadi miezi sita (SWMA 2022, s.20).\n\nWalishaji ifuatayo. Kifungu 13 kinaleta Wajibu Uliyounganishwa wa Mzalishaji (Extended Producer Responsibility, EPR): kila mzalishaji anabeba wajibu wa kupunguza uchafuzi wa bidhaa wanazoingiza sokoni Kenya, kwa kujitekeleza peke yao au kwa mpango wa pamoja (s.13). Sheria pia inaleta Mfumo wa Kitaifa wa Kuweka Alama za Rangi (National Colour Coding System) wa usimamizi wa taka (p.13).\n\nSekta binafsi ina wajibu wa kupanga: Kifungu 19 kinataka mpango wa miaka mitatu wa usimamizi wa taka na ripoti ya uangalizi ya kila mwaka kwa Mamlaka, ikibainisha vipimo halisi vya taka zilizozalishwa na njia za usimamizi zilizotumika (s.19). Kaunti lazima zijenge miundombinu ya kutenganisha kwenye chanzo, ukusanyaji, matumizi upya na urejesho wa vifaa, na kila kaunti inaunda vituo vya urejesho wa vifaa (pp.12-13).\n\nAdhabu zinapanda na uzito wa kosa: adhabu ya jumla chini ya Kifungu 32 ni faini ambayo haipunguzi shilingi milioni mbili wala haizidi milioni nne, na/au gerezani hadi miaka minne (s.32). Na Kifungu 34 kinataka mtaala wa usimamizi endelevu wa taka ndani ya mwaka mmoja sheria ikianza kutumika - msingi wa kisheria kwa majukwaa kama EcoLearn (s.34).\n\nJukumu lako: chagua wajibu mmoja - mzalidhuru, mzalishaji au kaunti - na tafuta mfano mmoja halisi chuoani wiki hii.",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2025/10/SWMA-2022.pdf",
+      "source_citation": "SWMA 2022 (Cap. 387C): s.20 (PDF p.17), s.13 (PDF p.13), s.19 (PDF p.16), s.32 (PDF p.20), s.34 (PDF p.20)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Nani anatakiwa kufanya nini",
+          "body": "SWMA 2022 inaweka wajibu kulingana na jukumu. Wazalidhuru wa taka (wanafunzi wamo) hutenganisha kwenye chanzo na kutumia njia za utupaji zilizoidhinishwa au zilizoteuliwa (s.20). Walishaji wa bidhaa wanabeba Wajibu Uliyounganishwa wa Mzalishaji kwa madhara ya mazingira ya bidhaa zao (s.13). Vyombo vya sekta binafsi vinapanga kwa miaka mitatu na kuripoti kila mwaka (s.19). Kaunti zinatoa miundombinu - pamoja na vituo vya urejesho wa vifaa (s.12(5)-(6), s.14). Kujua jukumu lako linakuambia pini gani unaweza kuvuta."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Kutenganisha kina nguvu ya sheria",
+          "stat": "KSh 20,000",
+          "stat_label": "Faini ya juu kabisa kwa kuvunja wajibu wa kutenganisha taka kwenye chanzo (SWMA 2022, s.20)",
+          "body": "Kutenganisha si ushauri - kifungu 20 kinauweka na faini hadi shilingi ishirini elfu na/au gerezani hadi miezi sita. Makosa makubwa huelekea adhabu ya jumla: shilingi milioni mbili hadi nne na/au miaka minne (s.32).",
+          "source": "SWMA 2022 (Cap. 387C), PDF p.17, s.20; PDF p.20, s.32"
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Utawala wa chuo anauliza klabu ya mazingira ya wanafunzi: 'SWMA 2022 kinatutaka nini sisi kama taasisi?' Jibu sahihi ni lipi?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hakuna - sheria inasimamia kaya pekee.",
+              "feedback": "Si sahihi. Vyombo vya sekta binafsi vinapaswa kupanga na kuripoti (s.19), na kila mzalidhuru wa taka anapaswa kutenganisha kwenye chanzo (s.20)."
+            },
+            {
+              "id": "b",
+              "label": "Kama chombo cha sekta binafsi, chuo kinapaswa kiandae mpango wa miaka mitatu wa taka na kutuma ripoti ya uangalizi ya kila mwaka yenye vipimo halisi na njia - na chuoani kila mtu anatenganisha kwenye chanzo na kutumia wakusanyaji walioidhinishwa (s.19, s.20).",
+              "feedback": "Sahihi. Wajibu wa kupanga (s.19) na wajibu wa mzalidhuru (s.20) vyote vinamgusa chuo kikuu."
+            },
+            {
+              "id": "c",
+              "label": "Chuo kinapaswa kulipa walishaji ili wachukue taka zake.",
+              "feedback": "Hii inageuza EPR. Walishaji wanabeba wajibu wa bidhaa wanazoingiza sokoni (s.13); taasisi bado zinabeba wajibu wa mzalidhuru na mpango."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Tumia mchezo huu kutofautisha wenye wajibu: wazalidhuru (s.20), walishaji (s.13), vyombo vya sekta binafsi (s.19), kaunti (s.12(5)-(6), s.14)."
+        },
+        {
+          "type": "quiz",
+          "title": "Fahamu sheria",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Nani anafunikwa na wajibu wa kutenganisha taka kwenye chanzo chini ya s.20?",
+              "explanation": "'Kila mzalidhuru wa taka' - wanafunzi wamemo - anapaswa kutenganisha kwenye chanzo na kutumia njia za utupaji zilizoidhinishwa au zilizoteuliwa (s.20).",
+              "options": [
+                { "label": "Kila mzalidhuru wa taka nchini Kenya.", "is_correct": true },
+                { "label": "Kaya pekee.", "is_correct": false },
+                { "label": "Serikali za kaunti pekee.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "EPR chini ya s.13 unaweka jukumu la madhara ya mazingira ya bidhaa kwa kikundi gani?",
+              "explanation": "Walishaji wanabeba wajibu za EPR peke yao au kwa mipango ya pamoja; EPR unaunganisha wajibu hadi hatua ya baada ya matumizi ya mzunguko wa bidhaa.",
+              "options": [
+                { "label": "Walishaji wanaoingiza bidhaa sokoni Kenya.", "is_correct": true },
+                { "label": "Watumiaji pekee.", "is_correct": false },
+                { "label": "Kaunti pekee.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kwa nini s.34 unamgusa EcoLearn?",
+              "explanation": "s.34 unataka mtaala wa usimamizi endelevu wa taka ndani ya mwaka mmoja sheria ikianza kutumika - nafasi ya kisheria jukwaa hili linayohudumu.",
+              "options": [
+                { "label": "Unaweka mtaala wa usimamizi endelevu wa taka kuwa lazima - nafasi ya kisheria jukwaa hili linayohudumu.", "is_correct": true },
+                { "label": "Unakaza programu za elimu.", "is_correct": false },
+                { "label": "Unaweka ada za vituo vya kaunti.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kutenganisha taka yako ni desturi nzuri ya hiari, si sheria.",
+          "correction": "Si kweli. Ni wajibu wa kisheria: s.20 unataka kila mzalidhuru wa taka atenganishe kwenye chanzo na kutumia watoa huduma walioidhinishwa au vituo vilivyoteuliwa, na faini hadi KSh 20,000 na/au gerezani hadi miezi sita kwa kuvunja (SWMA 2022, s.20)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Ukipima chuo chako dhidi ya s.19 na s.20 kesho, pengo gani moja la kuzingatia lingeongoza ripoti yako ya kwanza - na kwa nani?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "SWMA 2022 s.19 unataka nini kutoka kwa vyombo vya sekta binafsi?",
+          "explanation": "Vyombo vya sekta binafsi vinapaswa kupanga kwa miaka mitatu na kuripoti kila mwaka, vikibainisha vipimo halisi vya taka na njia zilizotumika (s.19).",
+          "options": [
+            { "label": "Mpango wa miaka mitatu wa usimamizi wa taka na ripoti ya uangalizi ya kila mwaka yenye vipimo halisi na njia.", "is_correct": true },
+            { "label": "Hakuna - unahusu kaunti pekee.", "is_correct": false },
+            { "label": "Ada ya usajili ya mara moja.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Chini ya adhabu ya jumla (s.32), kuvunja kifungu bila adhabu yake maalum kinaweza kuvuta...",
+          "explanation": "Faini ya KSh 20,000 ni ya s.20 pekee; adhabu ya jumla ni nzito zaidi (s.32).",
+          "options": [
+            { "label": "Faini ya KSh milioni 2-4 na/au gerezani hadi miaka minne.", "is_correct": true },
+            { "label": "Barua ya onyo tu.", "is_correct": false },
+            { "label": "Faini ya KSh 20,000.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kifungu gani kinaweka mtaala wa usimamizi endelevu wa taka kuwa lazima?",
+          "explanation": "s.34 unataka mtaala ndani ya mwaka mmoja sheria ikianza kutumika, kwa kushirikiana na wadau wa elimu - wajibu ambao majukwaa kama EcoLearn wanahudumu.",
+          "options": [
+            { "label": "s.34.", "is_correct": true },
+            { "label": "s.13.", "is_correct": false },
+            { "label": "s.20.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Sustainable Waste Management Act 2022 unatoa mwelekeo tu, si wajibu wa kufunga.",
+        "verdict": "myth",
+        "correction": "Unaweka wajibu zinazotekelezwa: kutenganisha kwenye chanzo na adhabu (s.20), wajibu wa walishaji (s.13), kupanga na kuripoti kwa sekta binafsi (s.19), na adhabu ya jumla ya KSh milioni 2-4 na/au gerezani hadi miaka minne (s.32)."
+      },
+      "reflection_prompt": "Ukipima chuo chako dhidi ya s.19 na s.20 kesho, pengo gani moja la kuzingatia lingeongoza ripoti yako ya kwanza - na kwa nani?"
+    }
+  }
+}

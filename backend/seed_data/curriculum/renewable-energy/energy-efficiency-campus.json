@@ -1,0 +1,279 @@
+{
+  "lesson_slug": "energy-efficiency-campus",
+  "topic_slug": "renewable-energy",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 7"],
+  "translations": {
+    "en": {
+      "title": "Campus Energy Efficiency: Lessons from Kenya's NEECS",
+      "learning_objective": "Apply targets from Kenya's National Energy Efficiency and Conservation Strategy to practical electricity-saving actions in dorms and laboratories.",
+      "body_markdown": "Kenya has a national plan for wasting less energy, and much of it reads like a to-do list your campus could borrow.\n\nThe National Energy Efficiency and Conservation Strategy 2020 (NEECS) covers five sectors: households, buildings, industry and agriculture, transport, and power utilities (NEECS 2020, p.13, §4). Two building targets stand out for campus life. Public buildings should cut lighting loads by 50%, and 10% of newly built floor area should meet energy-efficiency standards (NEECS 2020, pp.10-11, Executive Summary).\n\nPower utilities carry their own targets: reduce transmission and distribution losses from 23% to 15%, and invest KSh 5 billion in conservation measures through a 'Super ESCO' model (NEECS 2020, p.11, Executive Summary). Industry targets include growing energy audits from 1,800 to 4,000, with measures expected to save 100 MW of power demand (NEECS 2020, p.11, Executive Summary).\n\nThat 100 MW figure is a useful scale check. Efficiency measures can free up demand comparable to a mid-sized power plant — without building anything new.\n\nWhat does this mean in a dorm or laboratory tonight? The strategy's logic — measure, compare, then fix the biggest loads first — works at room scale too. Switch off idle computers and printers instead of leaving them on standby. Unplug chargers nobody is using. Report corridor lights that burn all day, which maps directly to the 50% public-lighting target. Keep laboratory freezers serviced so they do not work harder than necessary.\n\nEfficiency is Kenya's quiet power source: the cleanest kilowatt-hour is the one never needed. Your campus can claim its share of it.",
+      "source_url": "https://c2e2.unepccc.org/wp-content/uploads/sites/3/2023/08/kenya-national-energy-efficiency-and-conservation-strategy.pdf",
+      "source_citation": "NEECS 2020: PDF pp.10-11 (Executive Summary), p.13 (TOC/§4), p.24 (Table 3)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "NEECS utility target: cutting grid losses",
+          "stat": "23% → 15%",
+          "stat_label": "targeted cut in transmission and distribution losses",
+          "body": "Every percentage point of lost electricity is power generated but never billed. Targets like this free capacity for growing demand without new plants (NEECS 2020, p.11, Executive Summary).",
+          "source": "NEECS 2020, p.11, Executive Summary"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Why efficiency counts as a resource",
+          "body": "NEECS expects industry-sector measures to save 100 MW of power demand — capacity freed without building new plants (NEECS 2020, p.11, Executive Summary). The strategy also anchors efficiency to Kenya's climate commitments, referencing a 6.9 MtCO2e annual greenhouse-gas figure from the 2015 baseline (NEECS 2020, p.24, Table 3). A kilowatt-hour nobody needs is the cheapest one available."
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Your laboratory leaves 12 computers, three printers and a bank of lights running overnight 'so the machines are ready in the morning'. The lab budget is tight and the department wants savings without stopping research. Which plan do you propose?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Buy newer equipment so work finishes faster and machines switch off sooner.",
+              "feedback": "New equipment costs money upfront and can add load. The strategy's logic is to find savings in existing behaviour first, through audits (NEECS 2020, p.11)."
+            },
+            {
+              "id": "b",
+              "label": "Run a simple audit: log what stays on overnight, measure the load, then switch off idle machines, enable sleep settings, and put lighting on efficient controls — review the meter after two weeks.",
+              "feedback": "This mirrors NEECS itself: audits first (a national target is 4,000 audits, up from 1,800), then implement measures and track the demand saved (NEECS 2020, p.11, Executive Summary)."
+            },
+            {
+              "id": "c",
+              "label": "Leave everything on — idle computers use almost nothing.",
+              "feedback": "Idle loads accumulate across nights and across machines. The strategy exists precisely because these small, continuous losses add up across a whole sector (NEECS 2020, pp.10-11)."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Link the lab plan to NEECS's national audit target (1,800 rising to 4,000 audits) and the 100 MW demand-saving goal (NEECS 2020, p.11, Executive Summary). Students practise the same measure-implement-review cycle at room scale."
+        },
+        {
+          "type": "quiz",
+          "title": "Practice: NEECS targets",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Under NEECS, public buildings should cut their lighting loads by:",
+              "explanation": "The buildings targets include a 50% cut in lighting loads of public buildings (NEECS 2020, p.11, Executive Summary).",
+              "options": [
+                { "label": "50%", "is_correct": true },
+                { "label": "10%", "is_correct": false },
+                { "label": "23%", "is_correct": false },
+                { "label": "100%", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "NEECS targets cutting transmission and distribution losses from 23% down to:",
+              "explanation": "The utilities target is a reduction from 23% to 15% (NEECS 2020, p.11, Executive Summary).",
+              "options": [
+                { "label": "15%", "is_correct": true },
+                { "label": "5%", "is_correct": false },
+                { "label": "0%", "is_correct": false },
+                { "label": "20%", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which first step matches the strategy's approach to saving energy?",
+              "explanation": "NEECS grows energy audits from 1,800 toward 4,000 and then implements saving measures, including 100 MW of demand savings (NEECS 2020, p.11, Executive Summary).",
+              "options": [
+                { "label": "Audit current use, fix the largest loads, then track the results", "is_correct": true },
+                { "label": "Replace all appliances immediately, whatever they are", "is_correct": false },
+                { "label": "Wait for new buildings, since targets only apply to construction", "is_correct": false },
+                { "label": "Assume laboratories cannot save any energy", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Energy efficiency means using less energy by suffering — colder rooms and darker labs.",
+          "correction": "Efficiency is about the same service with less input. NEECS seeks compliant new buildings and a 50% cut in public-building lighting loads, not worse study conditions; the point is removing waste, not comfort (NEECS 2020, pp.10-11, Executive Summary)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Choose one shared space you use daily — a laboratory, library or bathroom corridor. Which NEECS-style target would you set for it, how would you measure tonight's baseline, and who would need to approve the change?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Efficiency Audit Mission",
+          "description": "Run a two-week mini-audit of one laboratory or study room: log idle loads, apply one saving action, and record the change — then submit your before-and-after numbers to the Campus Resources challenge.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "NEECS calls for lighting loads in public buildings to be cut by what proportion?",
+          "explanation": "One of the buildings-sector targets is a 50% cut in lighting loads of public buildings (NEECS 2020, p.11, Executive Summary).",
+          "options": [
+            { "label": "50%", "is_correct": true },
+            { "label": "10%", "is_correct": false },
+            { "label": "23%", "is_correct": false },
+            { "label": "5%", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "NEECS targets reducing transmission and distribution losses from 23% to which level?",
+          "explanation": "The utilities target is a reduction from 23% to 15% (NEECS 2020, p.11, Executive Summary).",
+          "options": [
+            { "label": "15%", "is_correct": true },
+            { "label": "10%", "is_correct": false },
+            { "label": "23% stays unchanged", "is_correct": false },
+            { "label": "0%", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "NEECS aims to increase the number of energy audits carried out from 1,800 to:",
+          "explanation": "The industry and agriculture sector targets 4,000 energy audits, up from 1,800 (NEECS 2020, p.11, Executive Summary).",
+          "options": [
+            { "label": "4,000", "is_correct": true },
+            { "label": "400", "is_correct": false },
+            { "label": "40,000", "is_correct": false },
+            { "label": "1,820", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Energy efficiency means using less energy by suffering — colder rooms and darker labs.",
+        "verdict": "myth",
+        "correction": "Efficiency is about the same service with less input. NEECS seeks compliant new buildings and a 50% cut in public-building lighting loads, not worse study conditions; the point is removing waste, not comfort (NEECS 2020, pp.10-11, Executive Summary)."
+      },
+      "reflection_prompt": "Choose one shared space you use daily — a laboratory, library or bathroom corridor. Which NEECS-style target would you set for it, how would you measure tonight's baseline, and who would need to approve the change?"
+    },
+    "sw": {
+      "title": "Utumiaji Bora wa Nishati Chuo Kikuu: Mafunzo kutoka NEECS ya Kenya",
+      "learning_objective": "Kutumia malengo ya Mkakati wa Kitaifa wa Utumiaji Bora na Uhifadhi wa Nishati wa Kenya (NEECS) katika vitendo vya kuokoa umeme kwenye hosteli na maabara.",
+      "body_markdown": "Kenya ina mpango wa kitaifa wa kutumia nishati bila kupoteza, na kwa sehemu kubwa inasomekana kama orodha ya kazi chuo chako kinaweza kukopa.\n\nMkakati wa Kitaifa wa Utumiaji Bora na Uhifadhi wa Nishati wa 2020 (NEECS — National Energy Efficiency and Conservation Strategy) unashughulikia sekta tano: kaya, majengo, viwanda na kilimo, usafiri, na kampuni za umeme (NEECS 2020, uk. 13, §4). Malengo mawili ya majengo yanagusa moja kwa moja maisha ya chuo. Majengo ya umma yanatakiwa kupunguza mzigo wa taa kwa asilimia 50, na asilimia 10 ya sakafu mpya inayojengwa ipaswe na viwango vya utumiaji bora wa nishati (NEECS 2020, uk. 10-11, Muhtasari wa Mtendaji).\n\nKampuni za umeme zina malengo yao: kupunguza hasara za usambazaji kutoka asilimia 23 hadi 15, na kuwekeza Shilingi bilioni 5 katika uhifadhi kupitia mfano wa 'Super ESCO' (NEECS 2020, uk. 11, Muhtasari wa Mtendaji). Sekta ya viwanda inalenga kuongeza ukaguzi wa nishati (energy audits) kutoka 1,800 hadi 4,000, na hatua zinazotarajiwa kuokoa mahitaji ya megawati 100 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).\n\nNamba ya MW 100 ni kipimo cha manufaa. Hatua za utumiaji bora zinaweza kuachilia mahitaji yanayolingana na kitengo cha uzalishaji cha wastani — bila kujenga chochote.\n\nHii inamaanisha nini hostelini au maabarani? Mantiki ya mkakati — pima, linganisha, kisha rekebisha mizigo mikubwa kwanza — inafanya kazi hata kwenye chumba kimoja. Zima kompyuta na printa zisizofanya kazi badala ya kuziacha kwenye hali ya standby (standby). Toa vipachiki ambavyo hakuna anachatumia. Ripoti taa za koridori zinazowaka mchana kucha — jambo linalolingana na lengo la asilimia 50 la taa za majengo ya umma. Hakikisha friji za maabara zinapata matunzo ili zisifanye kazi kwa nguvu zaidi ya lazima.\n\nUtumiaji bora wa nishati ni chanzo cha umeme cha kimya: kilowati-saa safi zaidi ni ile isiyohitajika kamwe. Chuo chako kinaweza kuchukua sehemu yake.",
+      "source_url": "https://c2e2.unepccc.org/wp-content/uploads/sites/3/2023/08/kenya-national-energy-efficiency-and-conservation-strategy.pdf",
+      "source_citation": "NEECS 2020: PDF uk. 10-11 (Muhtasari wa Mtendaji), uk. 13 (Yaliyomo/§4), uk. 24 (Jedwali 3)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Lengo la NEECS kwa kampuni za umeme: kupunguza hasara",
+          "stat": "23% → 15%",
+          "stat_label": "kupungua kwa hasara za usambazaji kunakolengwa",
+          "body": "Kila asilimia moja ya umeme uliopotea ni nishati iliyozalishwa lakini haikulipiwa. Malengo kama haya huachia uwezo kwa mahitaji yanayokua bila kujenga mitambo mpya (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+          "source": "NEECS 2020, uk. 11, Muhtasari wa Mtendaji"
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Kwa nini utumiaji bora unahesabiwa kama rasilimali",
+          "body": "NEECS inatarajia hatua za sekta ya viwanda kuokoa mahitaji ya megawati 100 — uwezo unaofunguliwa bila kujenga mitambo mpya (NEECS 2020, uk. 11, Muhtasari wa Mtendaji). Mkakati pia unaunganisha utumiaji bora na ahadi za Kenya za tabianchi, ukirejelea namba ya tani milioni 6.9 za CO2e kwa mwaka kutoka msingi wa 2015 (NEECS 2020, uk. 24, Jedwali 3). Kilowati-saa isiyohitajika ni nafuu zaidi kuliko zote."
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Maabara yako inaacha kompyuta 12, printa tatu na taa nyingi zikiwaka usiku kucha 'ili mitambo iwe tayari asubuhi'. Bajeti ya maabara ni finyu na idara inataka okoa pesa bila kusimamisha utafiti. Unapendekeza mpango gani?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nunua vifaa vipya ili kazi iharake haraka na mitambo izimike mapema.",
+              "feedback": "Vifaa vipya vinalipa gharama mwanzoni na vinaweza kuongeza mzigo. Mantiki ya mkakati ni kupata okoa kwanza katika tabia zilizopo, kupitia ukaguzi (NEECS 2020, uk. 11)."
+            },
+            {
+              "id": "b",
+              "label": "Fanya ukaguzi rahisi: rekodi nini kinaacha kufanya kazi usiku kucha, pima mzigo, kisha zima mitambo isiyofanya kazi, washa mipangilio ya kulala (sleep settings), na weka taa chini ya udhibiti bora — kisha angalia kipimo baada ya wiki mbili.",
+              "feedback": "Hii inafanana na NEECS yenyewe: ukaguzi kwanza (lengo la kitaifa ni ukaguzi 4,000, kutoka 1,800), kisha tekeleza hatua na fuatilia mahitaji yaliyookolewa (NEECS 2020, uk. 11, Muhtasari wa Mtendaji)."
+            },
+            {
+              "id": "c",
+              "label": "Wacha kila kitu kiwaki — kompyuta zisizofanya kazi hazitumii chochote.",
+              "feedback": "Mizigo isiyofanya kazi kwa umakini inajikusanya usiku kucha na kwenye mitambo yote. Mkakati upo kwa sababu hasara ndogo za mfululizo zinajikusanya katika sekta nzima (NEECS 2020, uk. 10-11)."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Unganisha mpango wa maabara na lengo la kitaifa la ukaguzi wa NEECS (kutoka 1,800 hadi 4,000) na lengo la kuokoa mahitaji ya MW 100 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji). Wanafunzi wanafanya zoezi lile lile la kupima-kutekeleza-kupitia kwa kiwango cha chumba."
+        },
+        {
+          "type": "quiz",
+          "title": "Zoezi: malengo ya NEECS",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Chini ya NEECS, majengo ya umma yanatakiwa kupunguza mzigo wa taa kwa:",
+              "explanation": "Malengo ya majengo yanajumuisha kupunguza mzigo wa taa za majengo ya umma kwa asilimia 50 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+              "options": [
+                { "label": "Asilimia 50", "is_correct": true },
+                { "label": "Asilimia 10", "is_correct": false },
+                { "label": "Asilimia 23", "is_correct": false },
+                { "label": "Asilimia 100", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "NEECS inalenga kupunguza hasara za usambazaji kutoka asilimia 23 hadi:",
+              "explanation": "Lengo la kampuni za umeme ni kupunguza kutoka asilimia 23 hadi 15 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+              "options": [
+                { "label": "Asilimia 15", "is_correct": true },
+                { "label": "Asilimia 5", "is_correct": false },
+                { "label": "Asilimia 0", "is_correct": false },
+                { "label": "Asilimia 20", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Ni hatua gani ya kwanza inayolingana na mbinu ya mkakati wa kuokoa nishati?",
+              "explanation": "NEECS inaongeza ukaguzi wa nishati kutoka 1,800 kwenda 4,000, kisha inatekeleza hatua za okoa, zikiwemo okoa mahitaji ya MW 100 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+              "options": [
+                { "label": "Kagua matumizi ya sasa, rekebisha mizigo mikubwa, kisha fuatilia matokeo", "is_correct": true },
+                { "label": "Badilisha vifaa vyote mara moja, bila kupima", "is_correct": false },
+                { "label": "Subiri majengo mapya, kwa kuwa malengo yanagusa ujenzi tu", "is_correct": false },
+                { "label": "Kubali kwamba maabara haziwezi kuokoa nishati yoyote", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Utumiaji bora wa nishati una maana ya kutumia nishati kidogo kwa kuteseka — vyumba baridi na maabara giza.",
+          "correction": "Utumiaji bora ni kupata huduma ile ile kwa pembezo ndogo. NEECS inalenga majengo mapya yanayopasa viwango na kupungua kwa asilimia 50 kwa taa za majengo ya umma, si hali mbaya za kusoma; lengo ni kuondoa taka za nishati, si faraja (NEECS 2020, uk. 10-11, Muhtasari wa Mtendaji)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Chagua nafasi moja unayotumia kila siku — maabara, maktaba au koridori wa vyoo vya wanafunzi. Ni lengo la mtindo wa NEECS gani ungekiweka, ungevipimaje takwimu za leo usiku, na ni nani angesitisha mabadiliko hayo?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Missioni ya Ukaguzi wa Utumiaji Bora",
+          "description": "Fanya ukaguzi mdogo wa wiki mbili wa maabara moja au chumba cha kusoma: rekodi mizigo isiyofanya kazi, tekeleza hatua moja ya okoa, na kumbuka mabadiliko — kisha wasilisha namba zako za kabla na baada kwenye changamoto ya Rasilimali za Chuo.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "NEECS inaomba mzigo wa taa za majengo ya umma kupunguzwa kwa asilimia ngapi?",
+          "explanation": "Moja ya malengo ya sekta ya majengo ni kupunguza mzigo wa taa za majengo ya umma kwa asilimia 50 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+          "options": [
+            { "label": "Asilimia 50", "is_correct": true },
+            { "label": "Asilimia 10", "is_correct": false },
+            { "label": "Asilimia 23", "is_correct": false },
+            { "label": "Asilimia 5", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "NEECS inalenga hasara za usambazaji kupungua kutoka asilimia 23 hadi kiwango gani?",
+          "explanation": "Lengo la kampuni za umeme ni kupungua kutoka asilimia 23 hadi 15 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+          "options": [
+            { "label": "Asilimia 15", "is_correct": true },
+            { "label": "Asilimia 10", "is_correct": false },
+            { "label": "Asilimia 23 bila kubadilika", "is_correct": false },
+            { "label": "Asilimia 0", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "NEECS inalenga idadi ya ukaguzi wa nishati kuongezeka kutoka 1,800 hadi:",
+          "explanation": "Sekta ya viwanda na kilimo inalenga ukaguzi 4,000, kupanda kutoka 1,800 (NEECS 2020, uk. 11, Muhtasari wa Mtendaji).",
+          "options": [
+            { "label": "4,000", "is_correct": true },
+            { "label": "400", "is_correct": false },
+            { "label": "40,000", "is_correct": false },
+            { "label": "1,820", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Utumiaji bora wa nishati una maana ya kutumia nishati kidogo kwa kuteseka — vyumba baridi na maabara giza.",
+        "verdict": "myth",
+        "correction": "Utumiaji bora ni kupata huduma ile ile kwa pembezo ndogo. NEECS inalenga majengo mapya yanayopasa viwango na kupungua kwa asilimia 50 kwa taa za majengo ya umma, si hali mbaya za kusoma; lengo ni kuondoa taka, si faraja (NEECS 2020, uk. 10-11, Muhtasari wa Mtendaji)."
+      },
+      "reflection_prompt": "Chagua nafasi moja unayotumia kila siku — maabara, maktaba au koridori wa vyoo vya wanafunzi. Ni lengo la mtindo wa NEECS gani ungekiweka, ungevipimaje takwimu za leo usiku, na ni nani angesitisha mabadiliko hayo?"
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from typing import Literal
 
@@ -89,10 +90,30 @@ class Settings(BaseSettings):
     ai_pii_redaction_enabled: bool = True
     ai_allow_prototype_only_providers: bool = True
 
-    ai_route_fast_json: str = "groq,gemini,openrouter"
-    ai_route_rag_explain: str = "gemini,openrouter,groq,nvidia"
-    ai_route_deep_synthesis: str = "gemini,openrouter,nvidia"
+    ai_route_fast_json: str = "gemini,groq,openrouter"
+    ai_route_rag_explain: str = "gemini,groq,openrouter"
+    ai_route_deep_synthesis: str = "gemini,groq,openrouter"
     ai_route_vision_second_opinion: str = "gemini,nvidia,openrouter"
+
+    # Resilience guardrails (bounded failover, transient retries, circuit threshold)
+    ai_failover_budget_seconds: float = Field(default=30.0, gt=0, le=300)
+    ai_transient_retry_attempts: int = Field(default=1, ge=0, le=5)
+    ai_circuit_failure_threshold: int = Field(default=1, ge=1, le=10)
+
+    # AI governance: per-role daily request limits (Africa/Nairobi day), response cache, price estimates
+    ai_rate_limits_enabled: bool = True
+    ai_daily_limit_student: int = Field(default=20, ge=1, le=1000)
+    ai_daily_limit_educator: int = Field(default=30, ge=1, le=1000)
+    ai_daily_limit_management: int = Field(default=10, ge=1, le=1000)
+    ai_daily_limit_facilities_staff: int = Field(default=20, ge=1, le=1000)
+    # waste_staff / admin / any unmapped role fall back to this limit
+    ai_daily_limit_default: int = Field(default=5, ge=1, le=1000)
+    ai_rate_limit_timezone: str = "Africa/Nairobi"
+    ai_cache_enabled: bool = True
+    ai_cache_default_ttl_seconds: int = Field(default=3600, ge=30, le=86400)
+    # JSON: model -> [input_usd, output_usd] per 1,000,000 tokens. ESTIMATES for
+    # observability dashboards only — never a billing source of truth.
+    ai_price_usd_per_million_tokens: str = "{}"
 
     # Provider 1: Google Gemini (OpenAI-compatible endpoint)
     gemini_api_key: str = ""
@@ -185,6 +206,42 @@ class Settings(BaseSettings):
         raw = mapping.get(task, "")
         return [p.strip().lower() for p in raw.split(",") if p.strip()]
 
+    def role_daily_limit(self, role: str) -> int:
+        """Resolve the per-user daily AI request limit for a role (default fallback)."""
+        normalized = (role or "").strip().lower()
+        mapping = {
+            "student": self.ai_daily_limit_student,
+            "educator": self.ai_daily_limit_educator,
+            "management": self.ai_daily_limit_management,
+            "facilities_staff": self.ai_daily_limit_facilities_staff,
+        }
+        return mapping.get(normalized, self.ai_daily_limit_default)
+
+    def ai_price_table(self) -> dict[str, tuple[float, float]]:
+        """Parse AI_PRICE_USD_PER_MILLION_TOKENS JSON into {model: (input, output)}.
+
+        Empty or malformed JSON (or malformed per-model entries) degrade safely
+        to an empty table so cost estimation simply stores NULL. Values are
+        ESTIMATES for observability only.
+        """
+        raw = (self.ai_price_usd_per_million_tokens or "").strip()
+        if not raw:
+            return {}
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            return {}
+        if not isinstance(parsed, dict):
+            return {}
+        table: dict[str, tuple[float, float]] = {}
+        for model, prices in parsed.items():
+            if isinstance(prices, (list, tuple)) and len(prices) == 2:
+                try:
+                    table[str(model)] = (float(prices[0]), float(prices[1]))
+                except (TypeError, ValueError):
+                    continue
+        return table
+
     @model_validator(mode="after")
     def validate_runtime_security(self) -> "Settings":
         """Fail fast on insecure defaults outside development/test."""
@@ -217,6 +274,11 @@ class Settings(BaseSettings):
             self.r2_bucket and self.effective_r2_endpoint and self.r2_access_key_id and self.r2_secret_access_key
         ):
             errors.append("R2/S3 credentials are required when DOCUMENT_STORAGE_BACKEND is r2/s3.")
+        if self.ai_allow_prototype_only_providers:
+            errors.append(
+                "AI_ALLOW_PROTOTYPE_ONLY_PROVIDERS must be false outside development/test "
+                "(prototype providers are disabled in production)."
+            )
         if errors:
             raise ValueError("Insecure production configuration: " + " | ".join(errors))
         return self

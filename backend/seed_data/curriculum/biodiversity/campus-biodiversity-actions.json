@@ -1,0 +1,267 @@
+{
+  "lesson_slug": "campus-biodiversity-actions",
+  "topic_slug": "biodiversity",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 15", "SDG 11"],
+  "translations": {
+    "en": {
+      "title": "Campus Biodiversity Actions: Learning from 30x30",
+      "learning_objective": "Explain what Kunming-Montreal GBF Target 3 (30x30) commits countries to and design one campus habitat action.",
+      "body_markdown": "In December 2022, almost every country on Earth agreed a plan for nature. The Kunming-Montreal Global Biodiversity Framework was adopted under the Convention on Biological Diversity, which today has 196 Parties. Its most famous line is Target 3, often called 30x30: by 2030, at least 30 per cent of the world's land, inland water and coastal and marine areas should be effectively conserved and managed, recognising indigenous and traditional territories.\n\nNotice the careful wording. Not just drawn on a map — effectively conserved and managed. Not just fenced parks — areas where indigenous peoples and local communities continue to live and lead. A companion, Target 2, asks that at least 30 per cent of degraded ecosystems be under effective restoration by 2030.\n\nWhat does this mean at campus scale? For example, a Kenyan university college may hold a remnant grassland, a small stream and old trees behind the hostels. Applying 30x30 thinking locally means: protect what remains (mark it and manage it), restore what is degraded (indigenous seedlings, not only lawns), and connect fragments so wildlife can move between them.\n\nOne practical action: form a small team, map every green and blue space on campus, and measure their combined area. Then ask the estates office what share could be managed for nature by 2030.\n\nYour campus can be a living laboratory for the world's biggest nature agreement.",
+      "source_url": "https://www.cbd.int/article/cop15-final-text-kunming-montreal-gbf-221222",
+      "source_citation": "Kunming-Montreal Global Biodiversity Framework — Target 3 (CBD COP15 final text, 22 December 2022)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "What 'protected and restored' really means",
+          "body": "Protected does not mean empty or fenced. Target 3 asks for areas that are effectively conserved and managed — with real rules, real management, and recognition of indigenous and traditional territories. Restored (Target 2) means helping degraded ecosystems recover their native species and functions, not just planting any fast-growing tree. Quality matters as much as area: a well-managed stream corridor beats a neglected 'green' field."
+        },
+        {
+          "type": "visual_card",
+          "heading": "The 30x30 goal",
+          "stat": "30%",
+          "stat_label": "of terrestrial, inland water, coastal and marine areas to be effectively conserved and managed by 2030",
+          "body": "GBF Target 3 ('30x30') commits countries to effectively conserving and managing at least 30 per cent of land, inland water and coastal and marine areas by 2030, recognising indigenous and traditional territories. Target 2 adds at least 30 per cent of degraded ecosystems under effective restoration.",
+          "source": "Kunming-Montreal GBF, Target 3"
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Your university plans a new car park on the last unmowed slope behind the hostels, where students have recorded birds, wildflowers and bees. The estates committee meets next week and invites student input.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Accept the plan quietly — construction always wins.",
+              "feedback": "Silence loses both the car park benefits and the habitat. GBF Target 14 asks countries to integrate biodiversity into planning and assessment — the same logic applies to campus committees."
+            },
+            {
+              "id": "b",
+              "label": "Propose a campus habitat plan: keep part of the slope as a managed meadow with indigenous trees, and ask for the car park on an already-paved lot.",
+              "feedback": "Strong choice. It protects what remains, restores a degraded corner, and meets parking needs elsewhere — the protect, restore and integrate logic of Targets 2 and 3 at campus scale."
+            },
+            {
+              "id": "c",
+              "label": "Only organise a protest against the car park.",
+              "feedback": "Protest raises attention but offers no alternative plan, so the committee likely proceeds as before. Pairing concern with a concrete alternative is stronger."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "The GBF works through plans, not only protests: protect what remains (Target 3), restore what is degraded (Target 2), and integrate biodiversity into planning across sectors (Target 14)."
+        },
+        {
+          "type": "quiz",
+          "title": "30x30 and your campus",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "What does GBF Target 3 ('30x30') commit countries to by 2030?",
+              "explanation": "Effectively conserving and managing at least 30 per cent of terrestrial, inland water, coastal and marine areas, recognising indigenous and traditional territories. It is about areas conserved, not counting species one by one, and it is not a blanket ban on fishing or farming.",
+              "options": [
+                {"label": "Effectively conserve and manage at least 30% of land, inland water and coastal and marine areas", "is_correct": true},
+                {"label": "Protect 30% of all species individually", "is_correct": false},
+                {"label": "Ban all fishing and farming by 2030", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "GBF Target 2 asks that by 2030, 30 per cent of what be under effective restoration?",
+              "explanation": "Degraded terrestrial, inland water, and coastal and marine ecosystems (Target 2). It covers degraded ecosystems of every kind, not only forests.",
+              "options": [
+                {"label": "Degraded terrestrial, inland water, coastal and marine ecosystems", "is_correct": true},
+                {"label": "Only degraded forests", "is_correct": false},
+                {"label": "All farmland, whether degraded or not", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "How many Parties does the Convention on Biological Diversity have today?",
+              "explanation": "196 Parties — the framework was agreed at COP15 in Montreal in December 2022. 96 and 54 are far too low, and even the UN's 193 member states are fewer than the CBD's Parties.",
+              "options": [
+                {"label": "196", "is_correct": true},
+                {"label": "96", "is_correct": false},
+                {"label": "54", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Protecting nature means locking areas behind fences and guards.",
+          "correction": "Target 3 asks for areas effectively conserved AND managed, explicitly recognising indigenous and traditional territories, where communities continue to live and use nature sustainably. A fence is one tool among many, not the definition."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Which corner of your campus would you nominate for protection or restoration, and who would you need to convince first?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Map and Defend the Green Belt",
+          "description": "Map every green and blue space on campus, estimate their total area, and present a 30x30-style proposal: what share could be effectively conserved, managed or restored by 2030?",
+          "challenge_domain": "campaign"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "A student argues Target 3 means fencing off 30% of Kenya. What is wrong with this reading?",
+          "explanation": "Target 3 asks for areas effectively conserved and managed, recognising indigenous and traditional territories — not empty fenced land. Management can include sustainable community use, and the target covers inland waters and coasts as well as land.",
+          "options": [
+            {"label": "It ignores that Target 3 requires effective management and recognises indigenous and traditional territories", "is_correct": true},
+            {"label": "Nothing — fenced land is exactly what Target 3 requires", "is_correct": false},
+            {"label": "Target 3 only applies to oceans", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Which campus action best mirrors GBF Targets 2 and 3 together?",
+          "explanation": "Protecting what remains (Target 3) plus restoring what is degraded (Target 2) — for example, managing a remnant grassland while replanting a degraded slope with indigenous species. Mowing more lawns is neither protection nor restoration.",
+          "options": [
+            {"label": "Managing a remnant grassland while replanting a degraded slope with indigenous seedlings", "is_correct": true},
+            {"label": "Mowing more lawns around the library", "is_correct": false},
+            {"label": "Painting green lines around sports fields", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Why does the wording 'effectively conserved and managed' matter?",
+          "explanation": "Because area on paper is not protection: the GBF's point is real conservation outcomes (Target 3) — the difference between a mapped reserve nobody manages and a stream corridor students actively restore.",
+          "options": [
+            {"label": "Because protection on paper without management does not deliver conservation outcomes", "is_correct": true},
+            {"label": "Because only fenced areas can count", "is_correct": false},
+            {"label": "Because words in treaties have no meaning", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Restoration simply means planting as many trees as possible.",
+        "verdict": "partly_true",
+        "correction": "Tree planting can help, but GBF Target 2 asks for degraded ecosystems under effective restoration — matching local species and conditions across forests, inland waters and coasts. A lawn of exotic ornamentals is not an effectively restored ecosystem."
+      },
+      "reflection_prompt": "If your campus managed 30% of its land for nature by 2030, which species would you expect to return first?"
+    },
+    "sw": {
+      "title": "Vitendo vya Wingi wa Viumbehai Chuo: Kufunzwa na 30x30",
+      "learning_objective": "Kueleza Lengo 3 la Kunming-Montreal GBF (30x30) linawajibisha nchi kufanya nini na kupanga hatua moja ya makazi (habitat) katika chuo kwako.",
+      "body_markdown": "Desemba 2022, karibu kila nchi duniani zilipatana na mpango wa asili. Mpango wa Kunming-Montreal wa Kimataifa wa Wingi wa Viumbehai (Kunming-Montreal Global Biodiversity Framework) ulipitishwa chini ya Mkataba wa Ahali ya Viumbehai (Convention on Biological Diversity), wenye Wanachama 196 leo. Mstari wake maarufu zaidi ni Lengo 3, unaoitwa 30x30: kufikia 2030, angalau asilimia thelathini ya maeneo ya nchi kavu, maji ya ndani, pwani na bahari ya Dunia yahifadhiwe na yasimamiwe kwa ufanisi, huku maeneo ya jadi ya jamii za asili yakitambuliwa.\n\nAngalia maneno yake kwa makini. Si kuchorwa tu kwenye ramani — kuhifadhiwa na kusimamiwa kwa ufanisi. Si hifadhi zenye fensi tu — maeneo ambapo jamii za asili na za mitaa zinaendelea kuishi na kuongoza. Mwenzi wake, Lengo 2, unaomba angalau asilimia thelathini ya mifumo ikolojia iliyoharibika iwe chini ya urejeshaji (restoration) unaofanya kazi ifikapo 2030.\n\nHii ina maana gani katika kiwango cha chuo? Kwa mfano, chuo kikuu nchini Kenya kinaweza kuwa na kipande cha nyasi za asili, mkondo mdogo wa maji na miti ya zamani nyuma ya majengo ya makazi. Kutekeleza mtazamo wa 30x30 kunamaanisha: hifadhi kilichobaki (kipange na kisimamiwe), rejesha kilichoharibika (miche ya asilia, si majani ya kigeni tu), na kuunganisha vipande ili wanyama waweze kutembea kati yake.\n\nKitendo cha vitendo: unda timu ndogo, ramani kila nafasi ya kijani na ya maji chuo kwako, na pima eneo lao la pamoja. Kisha uliza ofisi ya usimamizi wa majengo ni asilimia gani inaweza kusimamiwa kwa ajili ya asili ifikapo 2030.\n\nChuo chako kinaweza kuwa maabara hai ya makubaliano makubwa ya asili duniani.",
+      "source_url": "https://www.cbd.int/article/cop15-final-text-kunming-montreal-gbf-221222",
+      "source_citation": "Mpango wa Kimataifa wa Wingi wa Viumbehai wa Kunming-Montreal — Lengo 3 (maandishi ya mwisho ya CBD COP15, 22 Desemba 2022)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "'Kuhifadhiwa na kurejeshwa' kunamaanisha nini kweli?",
+          "body": "Kuhifadhiwa hakumaanishi tupu au kufunikwa fensi. Lengo 3 linaomba maeneo yanayohifadhiwa na kusimamiwa kwa ufanisi — yenye kanuni halisi, usimamizi halisi, na utambuzi wa maeneo ya jadi ya jamii za asili. Kurejeshwa (Lengo 2) kunamaanisha kusaidia mifumo ikolojia iliyoharibika kurejesha spishi asilia na kazi zake, si kupanda mti wowote wa kukua haraka tu. Ubora ni muhimu kama eneo: mkondo wa maji unaosimamiwa vizuri unashinda eneo la kijani lisilotunzwa."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Lengo la 30x30",
+          "stat": "30%",
+          "stat_label": "ya maeneo ya nchi kavu, maji ya ndani, pwani na bahari yanayopaswa kuhifadhiwa na kusimamiwa kwa ufanisi ifikapo 2030",
+          "body": "Lengo 3 la GBF ('30x30') linawajibisha nchi kuhifadhi na kusimamia kwa ufanisi angalau asilimia 30 ya maeneo ya nchi kavu, maji ya ndani, pwani na bahari ifikapo 2030, huku maeneo ya jadi ya jamii za asili yakitambuliwa. Lengo 2 linaongeza angalau asilimia 30 ya mifumo ikolojia iliyoharibika chini ya urejeshaji unaofanya kazi.",
+          "source": "Kunming-Montreal GBF, Lengo 3"
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Chuo chenu kinapanga maegesho mapya kwenye ukingo wa mwisho usiotunzwa nyuma ya majengo ya makazi, ambako wanafunzi wameshaandika ndege, maua pori na nyuki. Kamati ya majengo inakutana wiki ijayo na kutoa fursa ya maoni ya wanafunzi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kubali mpango kwa kimya — ujenzi hushinda kila mara.",
+              "feedback": "Kimya hupoteza manufaa ya maegesho na makazi pamoja. Lengo 14 la GBF linaomba nchi ziingize wingi wa viumbehai katika kupanga na kutathmini — mantiki ile ile inatumika kwa kamati za chuo."
+            },
+            {
+              "id": "b",
+              "label": "Pendekeza mpango wa makazi wa chuo: achie sehemu ya ukingo kama nyasi zinazosimamiwa na miti asilia, na maegesho yapangwe kwenye eneo lililolayishwa tayari.",
+              "feedback": "Uamuzi imara. Unahifadhi kilichobaki, unarejesha kona iliyoharibika, na unatimiza haja ya maegesho mahali pengine — mantiki ya Lengo 2 na 3 katika kiwango cha chuo."
+            },
+            {
+              "id": "c",
+              "label": "Panga maandamano tu dhidi ya maegesho.",
+              "feedback": "Maandamano huongeza usikivu ila hayatoi mpanganzi mbadala, hivyo kamati huendelea kama kawaida. Kuunganisha wasiwasi na mbadala mahususi ni nguvu zaidi."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "GBF inafanya kazi kwa mipango, si maandamano tu: hifadhi kilichobaki (Lengo 3), rejesha kilichoharibika (Lengo 2), na uingize wingi wa viumbehai katika kupanga kwa sekta zote (Lengo 14)."
+        },
+        {
+          "type": "quiz",
+          "title": "30x30 na chuo chako",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Lengo 3 la GBF ('30x30') linawajibisha nchi kufanya nini ifikapo 2030?",
+              "explanation": "Kuhifadhi na kusimamia kwa ufanisi angalau asilimia 30 ya maeneo ya nchi kavu, maji ya ndani, pwani na bahari, huku maeneo ya jadi ya jamii za asili yakitambuliwa. Lengo ni maeneo yanayohifadhiwa, si kuhesabu spishi moja moja, na si marufuku ya uvuvi au kilimo.",
+              "options": [
+                {"label": "Kuhifadhi na kusimamia kwa ufanisi angalau asilimia 30 ya nchi kavu, maji ya ndani, pwani na bahari", "is_correct": true},
+                {"label": "Kuhifadhi asilimia 30 ya spishi zote moja moja", "is_correct": false},
+                {"label": "Kuzuia uvuvi na kilimo vyote ifikapo 2030", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Lengo 2 la GBF linaomba ifikapo 2030, asilimia 30 ya nini iwe chini ya urejeshaji unaofanya kazi?",
+              "explanation": "Mifumo ikolojia iliyoharibika ya nchi kavu, maji ya ndani, pwani na bahari (Lengo 2). Inahusu mifumo iliyoharibika ya kila aina, si misitu tu.",
+              "options": [
+                {"label": "Mifumo ikolojia iliyoharibika ya nchi kavu, maji ya ndani, pwani na bahari", "is_correct": true},
+                {"label": "Misitu iliyoharibika pekee", "is_correct": false},
+                {"label": "Mashamba yote, ikiwa yameharibika au la", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Mkataba wa Ahali ya Viumbehai una Wanachama wangapi leo?",
+              "explanation": "Wanachama 196 — mpango ulikubaliwa katika COP15 Montreal Desemba 2022. Wanachama 96 na 54 ni wachache mno, na hata nchi wanachama 193 wa UN ni wachache kuliko Wanachama wa CBD.",
+              "options": [
+                {"label": "196", "is_correct": true},
+                {"label": "96", "is_correct": false},
+                {"label": "54", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kulinda asili kunamaanisha kufunga maeneo nyuma ya fensi na wachungaji.",
+          "correction": "Lengo 3 linaomba maeneo yanayohifadhiwa NA kusimamiwa kwa ufanisi, yakitambua waziwazi maeneo ya jadi ya jamii za asili, ambako jamii zinaendelea kuishi na kutumia asili kwa ustawi. Fensi ni chombo kimoja kati ya vingi, si ufafanuzi."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kona ipi ya chuo kwako ungependa ipendekezwe kuhifadhiwa au kurejeshwa, na nani unapaswa kumshawishi kwanza?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Ramani na Ulinzi wa Ukanda wa Kijani",
+          "description": "Ramani kila nafasi ya kijani na ya maji chuo kwako, kadiri eneo lao jumla, na wasilisha pendekezo la mtindo wa 30x30: ni asilimia gani inaweza kuhifadhiwa, kusimamiwa au kurejeshwa kwa ufanisi ifikapo 2030?",
+          "challenge_domain": "campaign"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Mwanafunzi anadai Lengo 3 linamaanisha kufunga fensi asilimia 30 ya Kenya. Kosa lake ni lipi?",
+          "explanation": "Lengo 3 linaomba maeneo yanayohifadhiwa na kusimamiwa kwa ufanisi, yakitambua maeneo ya jadi ya jamii za asili — si ardhi tupu yenye fensi. Usimamizi unaweza kujumuisha matumizi ya jamii kwa ustawi, na lengo linahusu pia maji ya ndani na pwani, si nchi kavu tu.",
+          "options": [
+            {"label": "Hupuuza kwamba Lengo 3 linahitaji usimamizi halisi na linatambua maeneo ya jadi ya jamii za asili", "is_correct": true},
+            {"label": "Hakuna kosa — ardhi yenye fensi ndiyo Lengo 3 linalohitaji", "is_correct": false},
+            {"label": "Lengo 3 linahusu bahari tu", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Ni kitendo gani cha chuo kinaakisi vizuri Lengo 2 na 3 za GBF kwa pamoja?",
+          "explanation": "Kuhifadhi kilichobaki (Lengo 3) pamoja na kurejesha kilichoharibika (Lengo 2) — kwa mfano, kusimamia kipande cha nyasi za asili huku unapanda miche ya asilia kwenye ukingo ulioharibika. Kupunguza nyasi zaidi si hifadhi wala urejeshaji.",
+          "options": [
+            {"label": "Kusimamia kipande cha nyasi za asili huku ukipanda miche ya asilia kwenye ukingo ulioharibika", "is_correct": true},
+            {"label": "Kupunguza nyasi zaidi kuzunguka maktaba", "is_correct": false},
+            {"label": "Kuchora mistari ya kijani kuzunguka uwanja wa michezo", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Kwa nini maneno 'kuhifadhiwa na kusimamiwa kwa ufanisi' yana umuhimu?",
+          "explanation": "Kwa sababu eneo kwenye ramani pekee si hifadhi: msingi wa GBF ni matokeo halisi ya uhifadhi (Lengo 3) — tofauti kati ya hifadhi iliyorandikwa isiyosimamiwa na mkondo wa maji wanafunzi wanaporejesha kwa vitendo.",
+          "options": [
+            {"label": "Kwa sababu uhifadhi kwenye karatasi bila usimamizi hautoi matokeo ya uhifadhi", "is_correct": true},
+            {"label": "Kwa sababu maeneo yenye fensi pekee yanaweza kuhesabiwa", "is_correct": false},
+            {"label": "Kwa sababu maneno ya mikataba hayana maana", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Urejeshaji unamaanisha tu kupanda mti wowote kwa wingi.",
+        "verdict": "partly_true",
+        "correction": "Kupanda miti kunaweza kusaidia, lakini Lengo 2 la GBF linaomba mifumo ikolojia iliyoharibika iwe chini ya urejeshaji unaofanya kazi — kufanana na spishi na hali za eneo, katika misitu, maji ya ndani na pwani. Uanda wa majani ya kigeni si mfumo ikolojia uliorejeshwa kwa ufanisi."
+      },
+      "reflection_prompt": "Chuo kwako kikisimamia asilimia 30 ya ardhi yake kwa ajili ya asili ifikapo 2030, spishi zipi unatarajia zirejee kwanza?"
+    }
+  }
+}

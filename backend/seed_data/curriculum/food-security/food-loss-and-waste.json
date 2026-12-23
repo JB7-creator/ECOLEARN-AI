@@ -1,0 +1,245 @@
+{
+  "lesson_slug": "food-loss-and-waste",
+  "topic_slug": "food-security",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 2", "SDG 12"],
+  "translations": {
+    "en": {
+      "title": "The 1.05 Billion-Tonne Problem: Food Loss and Waste",
+      "learning_objective": "Quantify global food waste using the UNEP Food Waste Index Report 2024 key messages and identify where it happens.",
+      "body_markdown": "Picture every meal you will eat this year — then add 79 kilograms of food thrown away on your behalf. That is the global average: each person wastes about 79 kg of food annually (UNEP 2024, p.1).\n\nThe totals are hard to picture. During 2022, humanity threw away 1.05 billion tonnes of food — a fifth (19%) of everything available to consumers (UNEP 2024, p.1). Where did it happen? Households lead with 631 million tonnes, 60% of the total. Food service added 290 million tonnes and retail 131 million tonnes (UNEP 2024, p.1).\n\nThe bill is heavy in every sense. Food loss and waste is behind 8-10% of the world's greenhouse gas emissions — nearly five times the whole aviation sector's output (UNEP 2024, p.1). Meanwhile, 783 million people face hunger (UNEP 2024, p.1).\n\nTwo findings matter for Kenya. First, waste is not just a rich country problem: average household food waste differs by only 7 kg per person per year between high-income, upper-middle and lower-middle income groups (UNEP 2024, p.1). Second, hotter countries tend to show more household waste per person, a pattern tied to fresh foods carrying inedible parts, to weak cold chains, and to heat (UNEP 2024, p.1) — conditions familiar across much of Africa.\n\nOne caution for careful readers: this two-page key-messages summary gives no Africa-specific or Kenya-specific figure. The full Food Waste Index Report would be needed for that — so treat any precise 'African average' you find online with suspicion.\n\nThe good news? The UK cut food waste by 18% and Japan by 31%, showing that change at scale is possible (UNEP 2024, p.2). Measurement came first in both.",
+      "source_url": "https://wedocs.unep.org/server/api/core/bitstreams/5a45a93c-93b9-4606-a9db-ed69d7158931/content",
+      "source_citation": "UNEP 2024: PDF pp.1-2 (Key Messages)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Where the world's food was wasted in 2022",
+          "stat": "1.05 billion tonnes",
+          "stat_label": "of food wasted worldwide in 2022 — 19% of food available to consumers",
+          "body": "Households wasted 631 Mt (60% of the total), food service 290 Mt and retail 131 Mt. The average person wastes about 79 kg per year (UNEP 2024, p.1).",
+          "source": "UNEP 2024, p.1"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Who wastes the most food worldwide: households, restaurants and cafés (food service), or retail shops? Commit to an answer before checking.",
+          "reveal": "Households — 631 million tonnes, 60% of the 2022 total.",
+          "explanation": "Food service contributed 290 Mt and retail 131 Mt (UNEP 2024, p.1). Since most campus food eventually passes through student hands, household-level habits are where much of the fix lives."
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Read the fine print: what this report does NOT say",
+          "body": "This two-page key-messages companion contains no Africa-specific or Kenya-specific food waste figure — regional numbers would need the full Food Waste Index Report 2024. It also reports a different measure: FAO estimates 13% of food is lost in the supply chain before retail, which is separate from the 19% wasted at consumer level (UNEP 2024, p.1)."
+        },
+        {
+          "type": "quiz",
+          "title": "Practice: food waste by the numbers",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "How much food did the world waste in 2022?",
+              "explanation": "1.05 billion tonnes — one fifth of food available to consumers. The distractors are the household share (631 Mt), the food-service share (290 Mt) and the per-person average (79 kg) (UNEP 2024, p.1).",
+              "options": [
+                { "label": "1.05 billion tonnes", "is_correct": true },
+                { "label": "631 million tonnes", "is_correct": false },
+                { "label": "290 million tonnes", "is_correct": false },
+                { "label": "79 million tonnes", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "What share of global greenhouse gas emissions does food loss and waste generate?",
+              "explanation": "8-10% of worldwide greenhouse gas emissions — nearly five times aviation's total (UNEP 2024, p.1).",
+              "options": [
+                { "label": "8-10%", "is_correct": true },
+                { "label": "About 19%", "is_correct": false },
+                { "label": "Exactly 60%", "is_correct": false },
+                { "label": "Under 1%", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which two countries are cited as proof that large-scale food waste reduction is possible?",
+              "explanation": "The UK cut food waste by 18% and Japan by 31% (UNEP 2024, p.2).",
+              "options": [
+                { "label": "The UK and Japan", "is_correct": true },
+                { "label": "Kenya and Ethiopia", "is_correct": false },
+                { "label": "Brazil and India", "is_correct": false },
+                { "label": "Australia and Canada", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Food waste is mainly a rich-country problem.",
+          "correction": "The data says otherwise: average household food waste differs by just 7 kg per person per year across income groups, and hotter countries — including much of Africa — tend to show more household waste per capita, linked to fresh foods and weak cold chains (UNEP 2024, p.1)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Using the 79 kg per-person average as a rough yardstick, list three foods you personally discard most often. For each, decide whether it is a portioning problem, a storage problem, or an 'eyes bigger than stomach' problem — and name one fix."
+        },
+        {
+          "type": "mission_link",
+          "title": "Waste Watch Mission",
+          "description": "Weigh or estimate your kitchen bin for three days, sort what you find into categories, and compare your share with the global 60% household figure — then log your data in the Waste challenge.",
+          "challenge_domain": "waste"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "According to the UNEP key messages, how much food did the world waste in 2022?",
+          "explanation": "1.05 billion tonnes of food were wasted in 2022 — 19% of food available to consumers (UNEP 2024, p.1).",
+          "options": [
+            { "label": "1.05 billion tonnes", "is_correct": true },
+            { "label": "631 million tonnes", "is_correct": false },
+            { "label": "131 million tonnes", "is_correct": false },
+            { "label": "7 million tonnes", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which sector was responsible for the largest share of food wasted in 2022?",
+          "explanation": "Households wasted 631 million tonnes — 60% of the total; food service added 290 Mt and retail 131 Mt (UNEP 2024, p.1).",
+          "options": [
+            { "label": "Households (60%)", "is_correct": true },
+            { "label": "Food service", "is_correct": false },
+            { "label": "Retail", "is_correct": false },
+            { "label": "Farms", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "On average, how much food does each person waste per year?",
+          "explanation": "About 79 kg per person annually; household waste alone adds up to at least a billion edible meals thrown away daily (UNEP 2024, p.1).",
+          "options": [
+            { "label": "79 kg", "is_correct": true },
+            { "label": "7 kg", "is_correct": false },
+            { "label": "290 kg", "is_correct": false },
+            { "label": "19 kg", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Food waste is mainly a rich-country problem.",
+        "verdict": "myth",
+        "correction": "The data says otherwise: average household food waste differs by just 7 kg per person per year across income groups, and hotter countries — including much of Africa — tend to show more household waste per capita, linked to fresh foods and weak cold chains (UNEP 2024, p.1)."
+      },
+      "reflection_prompt": "Using the 79 kg per-person average as a rough yardstick, list three foods you personally discard most often. For each, decide whether it is a portioning problem, a storage problem, or an 'eyes bigger than stomach' problem — and name one fix."
+    },
+    "sw": {
+      "title": "Tatizo la Tani Bilioni 1.05: Upotevu na Taka za Chakula",
+      "learning_objective": "Kupima takwimu za taka za chakula duniani kwa kutumia ujumbe muhimu wa Ripoti ya UNEP ya Mfumo wa Taka za Chakula 2024 na kutambua zinapotokea zaidi.",
+      "body_markdown": "Fikiria kila mlo utakaulia mwaka huu — kisha ongeza kilogramu 79 za chakula zinazotupwa kwa niaba yako. Hiyo ni wastani wa kimataifa: kila mtu anatuwa takriban kilo 79 kwa mwaka (UNEP 2024, uk. 1).\n\nJumla ni kubwa mno kufikiriwa. Mwaka 2022 dunia ilituwa tani bilioni 1.05 za chakula — sehemu moja kati ya tano (asilimia 19) ya chakula kilichopatikana kwa watumiaji (UNEP 2024, uk. 1). Ilikutokea wapi? Kaya zinaongoza kwa tani milioni 631, yaani asilimia 60 ya jumla. Huduma za chakula (food service) ziliongeza tani milioni 290 na rejareja tani milioni 131 (UNEP 2024, uk. 1).\n\nGharama ni nzito kwa kila upande. Upotevu na taka za chakula (food loss and waste) zinazalisha asilimia 8-10 ya gesi za joto (greenhouse gases) za duniani — karibu mara tano ya uzalishaji wa sekta ya ndege (UNEP 2024, uk. 1). Wakati huo huo, watu milioni 783 wanakabiliwa na njaa (UNEP 2024, uk. 1).\n\nMatokeo mawili ni muhimu kwa Kenya. Kwanza, taka si 'tatizo la mataji tajiri tu': tofauti ya wastani wa taka za kaya kati ya makundi matatu ya kipato ni kilo 7 tu kwa mtu kwa mwaka (UNEP 2024, uk. 1). Pili, nchi zenye joto hutupa taka zaidi za kaya kwa kila mtu, kutokana na vyakula freshi vyenye sehemu zisizoliwa, minyororo dhaifu ya baridi, na joto (UNEP 2024, uk. 1) — hali inayofahamika katika maeneo mengi ya Afrika.\n\nAngalizo: muhtasari huu wa kurasa mbili hatoi takwimu yoyote maalum ya Afrika au Kenya. Ripoti kamili ya Mfumo wa Taka za Chakula ingehitajika hapo — kwa hiyo shaka na 'wastani wa Afrika' wowote wa namba kamili unaoukuta mtandaoni.\n\nHabari njema? Ufalme wa Muungano (UK) ulipunguza taka za chakula kwa asilimia 18 na Japani kwa asilimia 31 — ushahidi kwamba mabadiliko makubwa yanawezekana (UNEP 2024, uk. 2). Upimaji ulitangulia pande zote mbili.",
+      "source_url": "https://wedocs.unep.org/server/api/core/bitstreams/5a45a93c-93b9-4606-a9db-ed69d7158931/content",
+      "source_citation": "UNEP 2024: PDF uk. 1-2 (Key Messages)",
+      "content_blocks": [
+        {
+          "type": "visual_card",
+          "heading": "Chakula cha dunia kilipotelea wapi mwaka 2022",
+          "stat": "Tani bilioni 1.05",
+          "stat_label": "za chakula zilizotupwa duniani mwaka 2022 — asilimia 19 ya chakula kilichopatikana kwa watumiaji",
+          "body": "Kaya zilituwa tani milioni 631 (asilimia 60 ya jumla), huduma za chakula tani milioni 290 na rejareja tani milioni 131. Wastani wa mtu mmoja ni takriban kilo 79 kwa mwaka (UNEP 2024, uk. 1).",
+          "source": "UNEP 2024, uk. 1"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Ni nani anayetuwa chakula kingi zaidi duniani: kaya, migahawa na maduka ya kahawa (huduma za chakula), au maduka ya rejareja? Simama na jibu kabla ya kuangalia.",
+          "reveal": "Kaya — tani milioni 631, yaani asilimia 60 ya jumla ya 2022.",
+          "explanation": "Huduma za chakula zilichangia tani milioni 290 na rejareja tani milioni 131 (UNEP 2024, uk. 1). Kwa kuwa chakula kikubwa cha chuo huelekea kupitia mikono ya wanafunzi, tabia za kiwango cha kaya ndipo sehemu kubwa ya suluhisho inapoishi."
+        },
+        {
+          "type": "explanation_card",
+          "heading": "Soma maandishi madogo: ripoti hii hasemi nini",
+          "body": "Muhtasari huu wa kurasa mbili hauripoti takwimu yoyote maalum ya Afrika au ya Kenya — namba za kikanda zingehitaji Ripoti kamili ya Mfumo wa Taka za Chakula ya 2024. Ripoti hii pia inatoa kipimo tofauti: FAO inakadiria kuwa asilimia 13 ya chakula inapotea katika mnyororo wa usambazaji kabla ya rejareja, kipimo tofauti na asilimia 19 inayotupwa kiwango cha mtumiaji (UNEP 2024, uk. 1)."
+        },
+        {
+          "type": "quiz",
+          "title": "Zoezi: taka za chakula kwa namba",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Chakula kiasi gani dunia ilituwa mwaka 2022?",
+              "explanation": "Tani bilioni 1.05 — sehemu moja kati ya tano ya chakula kilichopatikana kwa watumiaji. Majibu mengine ni sehemu ya kaya (tani milioni 631), sehemu ya huduma za chakula (tani milioni 290) na wastani wa mtu mmoja (kilo 79) (UNEP 2024, uk. 1).",
+              "options": [
+                { "label": "Tani bilioni 1.05", "is_correct": true },
+                { "label": "Tani milioni 631", "is_correct": false },
+                { "label": "Tani milioni 290", "is_correct": false },
+                { "label": "Tani milioni 79", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Upotevu na taka za chakula zinazalisha asilimia ngapi ya gesi za joto za duniani?",
+              "explanation": "Asilimia 8-10 ya gesi za joto za duniani — karibu mara tano ya jumla ya sekta ya ndege (UNEP 2024, uk. 1).",
+              "options": [
+                { "label": "Asilimia 8-10", "is_correct": true },
+                { "label": "Takriban asilimia 19", "is_correct": false },
+                { "label": "Asilimia 60 kamili", "is_correct": false },
+                { "label": "Chini ya asilimia 1", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Ni nchi mbili zipi zinatajwa kama ushahidi kwamba kupunguza taka za chakula kwa kiwango kikubwa kunawezekana?",
+              "explanation": "UK ilipunguza taka za chakula kwa asilimia 18 na Japani kwa asilimia 31 (UNEP 2024, uk. 2).",
+              "options": [
+                { "label": "Ufalme wa Muungano (UK) na Japani", "is_correct": true },
+                { "label": "Kenya na Ethiopia", "is_correct": false },
+                { "label": "Brazil na India", "is_correct": false },
+                { "label": "Australia na Canada", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Taka za chakula ni tatizo la mataji tajiri hasa.",
+          "correction": "Takwimu zinaonyesha tofauti: wastani wa taka za kaya unatofautiana kwa kilo 7 tu kwa mtu kwa mwaka kati ya makundi ya kipato, na nchi zenye joto — ikiwemo maeneo mengi ya Afrika — zinaonekana kutupa taka zaidi za kaya kwa kila mtu, kutokana na vyakula freshi na minyororo dhaifu ya baridi (UNEP 2024, uk. 1)."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Ukitumia wastani wa kilo 79 kwa mtu kama kipimo cha takribani, orodhesha vyakula vitatu unavyotuwa mwenyewe mara nyingi zaidi. Kwa kila kimoja, amua ikiwa ni tatizo la kipimo cha mbale, la hifadhi, au la 'macho makubwa kuliko tumbo' — na toa suluhisho moja."
+        },
+        {
+          "type": "mission_link",
+          "title": "Missioni ya Ufuatiliaji wa Taka",
+          "description": "Pima au kadiri bokshi la jikoni yako kwa siku tatu, panga yaliyomo katika makundi, na linganisha sehemu yako na asilimia 60 ya kaya kimataifa — kisha rekodi takwimu zako kwenye changamoto ya Taka.",
+          "challenge_domain": "waste"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Kulingana na ujumbe muhimu wa UNEP, chakula kiasi gani dunia ilituwa mwaka 2022?",
+          "explanation": "Tani bilioni 1.05 za chakula zilitupwa mwaka 2022 — asilimia 19 ya chakula kilichopatikana kwa watumiaji (UNEP 2024, uk. 1).",
+          "options": [
+            { "label": "Tani bilioni 1.05", "is_correct": true },
+            { "label": "Tani milioni 631", "is_correct": false },
+            { "label": "Tani milioni 131", "is_correct": false },
+            { "label": "Tani milioni 7", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Ni sekta gani ilikuwa na jukumu kubwa zaidi katika chakula kilichotuwa mwaka 2022?",
+          "explanation": "Kaya zilituwa tani milioni 631 — asilimia 60 ya jumla; huduma za chakula ziliongeza tani milioni 290 na rejareja tani milioni 131 (UNEP 2024, uk. 1).",
+          "options": [
+            { "label": "Kaya (asilimia 60)", "is_correct": true },
+            { "label": "Huduma za chakula", "is_correct": false },
+            { "label": "Rejareja", "is_correct": false },
+            { "label": "Mashamba", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kwa wastani, chakula kiasi gani kila mtu anatuwa kwa mwaka?",
+          "explanation": "Takriban kilo 79 kwa kila mtu kwa mwaka; taka za chakula za kaya zilingana na angalau bilioni moja ya milo inayotuwa kila siku (UNEP 2024, uk. 1).",
+          "options": [
+            { "label": "Kilo 79", "is_correct": true },
+            { "label": "Kilo 7", "is_correct": false },
+            { "label": "Kilo 290", "is_correct": false },
+            { "label": "Kilo 19", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Taka za chakula ni tatizo la mataji tajiri hasa.",
+        "verdict": "myth",
+        "correction": "Takwimu zinaonyesha tofauti: wastani wa taka za kaya unatofautiana kwa kilo 7 tu kwa mtu kwa mwaka kati ya makundi ya kipato, na nchi zenye joto — ikiwemo maeneo mengi ya Afrika — zinaonekana kutupa taka zaidi za kaya kwa kila mtu, kutokana na vyakula freshi na minyororo dhaifu ya baridi (UNEP 2024, uk. 1)."
+      },
+      "reflection_prompt": "Ukitumia wastani wa kilo 79 kwa mtu kama kipimo cha takribani, orodhesha vyakula vitatu unavyotuwa mwenyewe mara nyingi zaidi. Kwa kila kimoja, amua ikiwa ni tatizo la kipimo cha mbale, la hifadhi, au la 'macho makubwa kuliko tumbo' — na toa suluhisho moja."
+    }
+  }
+}

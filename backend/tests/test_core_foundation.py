@@ -107,6 +107,8 @@ class TestConfigSecurity(unittest.TestCase):
             b2_region="eu-central-003",
             b2_key_id="b2key123",
             b2_application_key="b2sec456",
+            # Complete secure production config must also disable prototype-only providers.
+            ai_allow_prototype_only_providers=False,
         )
         self.assertEqual(cfg.effective_b2_endpoint, "https://s3.eu-central-003.backblazeb2.com")
         router = StorageRouter(cfg)
@@ -335,7 +337,9 @@ class TestAIGateway(unittest.TestCase):
 
         def fake_complete(provider, model, messages, temp, max_tok, timeout):
             calls.append(provider.name)
-            if provider.name == "groq":
+            # Default route order is now gemini,groq,openrouter — the first
+            # provider fails so the request must fall over to the second.
+            if provider.name == "gemini":
                 raise RuntimeError("HTTP 429 rate limited")
             return '{"topic": "water", "confidence": 0.91}', 20, 12
 
@@ -346,18 +350,18 @@ class TestAIGateway(unittest.TestCase):
             _TopicTag,
         )
         self.assertEqual(parsed.topic, "water")
-        self.assertEqual(resp.provider, "gemini")
+        self.assertEqual(resp.provider, "groq")
         self.assertTrue(resp.fallback_used)
-        self.assertEqual(calls, ["groq", "gemini"])
+        self.assertEqual(calls, ["gemini", "groq"])
 
-        # Second call immediately skips groq because circuit breaker is open!
+        # Second call immediately skips gemini because circuit breaker is open!
         calls.clear()
         _, resp2 = gw.generate_json(
             AITask.FAST_ROUTE_JSON,
             [{"role": "user", "content": "solar panel tips"}],
             _TopicTag,
         )
-        self.assertEqual(calls, ["gemini"])
+        self.assertEqual(calls, ["groq"])
         self.assertFalse(resp2.fallback_used)
 
     def test_prototype_only_provider_skipped_when_disallowed(self):

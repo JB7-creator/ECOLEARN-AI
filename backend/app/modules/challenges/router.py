@@ -1,18 +1,25 @@
-"""Module 5: Green Challenges, Locked No-Self-Verify Flow & Verified Leaderboard."""
+"""Module 5: Green Challenges, Locked No-Self-Verify Flow & Verified Leaderboard.
+
+Slice 3 (AI layer): governed recommend-only AI mission coach. It reads ONLY the
+calling student's own learning data, never enrolls users, never awards points,
+and never writes participation rows.
+"""
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import desc, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_audit
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.security import (
     AuthenticatedUser,
@@ -21,8 +28,15 @@ from app.core.security import (
     get_current_user,
     require_roles,
 )
+from app.modules.ai.service import AIGovernor, AIRateLimitedError
 from app.modules.auth.models import User
 from app.modules.challenges.models import Badge, Challenge, ChallengeSubmission, PointLedger, UserBadge
+from app.modules.education.models import Assessment, AssessmentAttempt, Topic, UserLessonProgress
+from app.services.ai_gateway import (
+    AIGateway,
+    AIGatewayUnavailableError,
+    AITask,
+)
 
 router = APIRouter(prefix="/api/challenges", tags=["challenges"])
 
@@ -277,3 +291,278 @@ def leaderboard(_: AuthenticatedUser = Depends(get_current_user), db: Session = 
         }
         for idx, r in enumerate(rows)
     ]
+
+
+# ------------------------------------------------------------------------------
+# Governed recommend-only AI mission coach (Slice 3 — AI layer)
+# ------------------------------------------------------------------------------
+
+# NOTE on identifiers: the data model has no separate campaign entity — each
+# active Challenge row IS the mission/campaign unit (domain may be "campaign").
+# mission_id and campaign_id therefore both reference the same challenge id.
+_MISSION_COACH_SYSTEM_PROMPT = (
+    "You are the EcoLearn AI mission coach for Kenyan university students. "
+    "You receive the student's OWN learning data (weakest topics, completed "
+    "lessons) and a list of active challenge candidates. Recommend at most 3 "
+    "missions chosen ONLY from the candidate list. Never invent missions, never "
+    "promise points, and never coach dishonest evidence. Suggestions are advisory "
+    "only — nothing is enrolled and no points are awarded automatically. "
+    "Return JSON: {\"suggestions\": [{\"mission_id\": string, \"campaign_id\": "
+    "string, \"reason\": string, \"basis\": object}]} where mission_id and "
+    "campaign_id are candidate challenge ids and basis cites the student data "
+    "you actually used."
+)
+
+
+class MissionSuggestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mission_id: str = Field(min_length=1, max_length=64)
+    campaign_id: str | None = Field(default=None, max_length=64)
+    reason: str = Field(min_length=3, max_length=500)
+    basis: dict = Field(default_factory=dict)
+
+
+class MissionCoachOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    suggestions: list[MissionSuggestion] = Field(min_length=1, max_length=3)
+
+
+def _parse_mission_coach_text(raw: str) -> MissionCoachOutput | None:
+    """Parse a cached/plain completion into MissionCoachOutput (None if malformed)."""
+    try:
+        return MissionCoachOutput.model_validate(json.loads((raw or "").strip()))
+    except (ValueError, TypeError, ValidationError):
+        return None
+
+
+def _own_weakest_topics(db: Session, user_id: UUID) -> tuple[list[dict], list[tuple]]:
+    """Weakest-topic summaries computed STRICTLY from this user's own attempts."""
+    topic_averages = (
+        db.execute(
+            select(Assessment.topic_id, func.avg(AssessmentAttempt.score_pct))
+            .join(Assessment, Assessment.id == AssessmentAttempt.assessment_id)
+            .where(AssessmentAttempt.user_id == user_id)
+            .group_by(Assessment.topic_id)
+        )
+        .all()
+    )
+    titles: dict[UUID, str] = {}
+    if topic_averages:
+        rows = db.execute(
+            select(Topic).where(Topic.id.in_([tid for tid, _ in topic_averages]))
+        ).scalars().all()
+        titles = {t.id: t.title for t in rows}
+    summaries = [
+        {
+            "topic_id": str(tid),
+            "topic_title": titles.get(tid),
+            "average_score_pct": round(float(avg), 2),
+        }
+        for tid, avg in sorted(topic_averages, key=lambda row: row[1])
+    ]
+    return summaries, topic_averages
+
+
+def _own_candidate_challenges(db: Session, user_id: UUID, limit: int = 12) -> list[Challenge]:
+    """Active challenges minus ANY challenge this user already submitted to."""
+    submitted_ids = set(
+        db.execute(
+            select(ChallengeSubmission.challenge_id).where(ChallengeSubmission.user_id == user_id)
+        )
+        .scalars()
+        .all()
+    )
+    active = (
+        db.execute(select(Challenge).where(Challenge.is_active.is_(True)).order_by(Challenge.title))
+        .scalars()
+        .all()
+    )
+    return [c for c in active if c.id not in submitted_ids][:limit]
+
+
+def _deterministic_mission_suggestions(
+    candidates: list[Challenge],
+    weakest: list[dict],
+) -> list[dict]:
+    """AI-free ranking: education-domain challenges aligned to the weakest topic first."""
+    ordered = sorted(candidates, key=lambda c: (0 if c.domain == "education" else 1, c.title))
+    suggestions: list[dict] = []
+    for challenge in ordered[:3]:
+        if weakest and challenge.domain == "education":
+            top = weakest[0]
+            reason = (
+                f"Your average in {top['topic_title'] or 'your weakest topic'} is "
+                f"{top['average_score_pct']:.0f}% — this challenge builds related skills."
+            )
+            basis = {
+                "weakest_topic_id": top["topic_id"],
+                "average_score_pct": top["average_score_pct"],
+                "challenge_domain": challenge.domain,
+            }
+        else:
+            reason = "An active challenge you haven't joined yet, suggested from your own activity data."
+            basis = {"challenge_domain": challenge.domain, "ranking": "deterministic_fallback"}
+        suggestions.append(
+            {
+                "mission_id": str(challenge.id),
+                "campaign_id": str(challenge.id),
+                "reason": reason,
+                "basis": basis,
+            }
+        )
+    return suggestions
+
+
+@router.get("/ai-mission-coach")
+def ai_mission_coach(
+    request: Request,
+    user: AuthenticatedUser = Depends(require_roles(Role.STUDENT)),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Up to 3 suggested missions for the CURRENT student (recommend-only).
+
+    Uses ONLY the calling user's own data (attempts, progress, submissions).
+    Never enrolls users, never awards points, never writes participation rows.
+    Insufficient personal data short-circuits BEFORE any AI call (zero quota).
+    AI failure -> deterministic ranking fallback from active candidates and the
+    user's own weakest topics.
+    """
+    gateway: AIGateway = request.app.state.ai_gateway
+
+    attempt_count = (
+        db.execute(select(func.count(AssessmentAttempt.id)).where(AssessmentAttempt.user_id == user.id)).scalar()
+        or 0
+    )
+    completed_count = (
+        db.execute(
+            select(func.count(UserLessonProgress.id)).where(
+                UserLessonProgress.user_id == user.id,
+                UserLessonProgress.completed.is_(True),
+            )
+        ).scalar()
+        or 0
+    )
+    if attempt_count == 0 and completed_count == 0:
+        return {
+            "status": "insufficient_data",
+            "suggestions": [],
+            "message": (
+                "You have no assessment attempts or completed lessons yet — complete a "
+                "lesson or quiz first so suggestions can be based on your own data."
+            ),
+        }
+
+    candidates = _own_candidate_challenges(db, user.id)
+    if not candidates:
+        return {
+            "status": "insufficient_data",
+            "suggestions": [],
+            "message": (
+                "No new active challenges to suggest right now — you have already "
+                "submitted to every active challenge, or none are active."
+            ),
+        }
+
+    weakest, topic_averages = _own_weakest_topics(db, user.id)
+    candidate_payload = [
+        {
+            "mission_id": str(c.id),
+            "campaign_id": str(c.id),
+            "title": c.title,
+            "domain": c.domain,
+            "description": c.description,
+            "points_reward": c.points_reward,
+        }
+        for c in candidates
+    ]
+    own_data = {
+        "weakest_topics": weakest,
+        "completed_lesson_count": completed_count,
+        "candidates": candidate_payload,
+    }
+    messages = [
+        {"role": "system", "content": _MISSION_COACH_SYSTEM_PROMPT},
+        # ONLY the calling student's own data + the candidate list.
+        {"role": "user", "content": json.dumps(own_data, ensure_ascii=False)},
+    ]
+    parsed_holder: dict[str, object] = {}
+
+    def invoke():
+        parsed, resp = gateway.generate_json(
+            AITask.FAST_ROUTE_JSON,
+            messages,
+            MissionCoachOutput,
+            temperature=0.1,
+            max_tokens=600,
+        )
+        parsed_holder["parsed"] = parsed
+        return resp
+
+    def fallback() -> dict:
+        return {
+            "status": "ok",
+            "source": "deterministic_fallback",
+            "suggestions": _deterministic_mission_suggestions(candidates, weakest),
+        }
+
+    try:
+        resp, _meta = AIGovernor().run(
+            db,
+            user=user,
+            request=request,
+            task=AITask.FAST_ROUTE_JSON.value,
+            scope=f"mission_coach_{user.id}",
+            payload_for_cache={
+                "user_id": str(user.id),
+                "weakest_topics": weakest,
+                "candidate_ids": [str(c.id) for c in candidates],
+            },
+            settings=settings,
+            cacheable=True,
+            invoke=invoke,
+        )
+    except AIRateLimitedError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "limit": exc.limit,
+                "used": exc.used,
+                "reset_at": exc.reset_at.isoformat(),
+                "timezone": settings.ai_rate_limit_timezone,
+            },
+        )
+    except AIGatewayUnavailableError:
+        return fallback()  # governor already persisted honest telemetry where applicable
+    except Exception:
+        db.rollback()
+        return fallback()
+
+    # Cache hits return before invoke() runs: re-parse from the completion text.
+    parsed = parsed_holder.get("parsed")
+    if parsed is None and resp is not None and getattr(resp, "text", ""):
+        parsed = _parse_mission_coach_text(resp.text)
+    if parsed is None:
+        db.rollback()
+        return fallback()
+
+    candidate_map = {str(c.id): c for c in candidates}
+    sanitized: list[dict] = []
+    for suggestion in parsed.suggestions:
+        mission_id = str(suggestion.mission_id).strip()
+        if mission_id not in candidate_map:
+            continue  # never surface a mission outside the candidate pool
+        sanitized.append(
+            {
+                "mission_id": mission_id,
+                "campaign_id": mission_id,
+                "reason": suggestion.reason,
+                "basis": suggestion.basis,
+            }
+        )
+    if not sanitized:
+        db.rollback()
+        return fallback()
+    return {"status": "ok", "source": "ai", "suggestions": sanitized}

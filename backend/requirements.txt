@@ -17,6 +17,10 @@ SQLAlchemy>=2.0.30,<3.0
 alembic>=1.13.2,<2.0
 psycopg[binary]>=3.2.0,<4.0
 
+# IANA timezone database (guarantees zoneinfo "Africa/Nairobi" works on Windows
+# and slim container images; used by AI daily quota day boundaries)
+tzdata>=2024.1,<2027.0
+
 # Auth (OIDC/JWKS RS256/ES256 + HS256 JWT verification)
 PyJWT[crypto]>=2.9.0,<3.0
 cryptography>=42.0.0

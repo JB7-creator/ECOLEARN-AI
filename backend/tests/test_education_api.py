@@ -8,6 +8,7 @@ analytics, and grounded assistant behaviour (provider, citations, fallback).
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -49,7 +50,7 @@ from app.modules.education.router import (  # noqa: E402
     router,
     submit_assessment,
 )
-from app.services.ai_gateway import AIGateway  # noqa: E402
+from app.services.ai_gateway import AIGateway, GatewayResponse  # noqa: E402
 
 
 def _req(gateway=None):
@@ -73,10 +74,15 @@ class _FakeGateway:
         self.calls += 1
         if self.error is not None:
             raise self.error
-        resp = SimpleNamespace(
+        # Honor the real GatewayResponse contract (AIGovernor records latency/token
+        # telemetry from it after the governed call returns).
+        resp = GatewayResponse(
+            text="",
             provider=self.provider,
             model=self.model,
-            warnings=(),
+            task=task,
+            latency_ms=12,
+            attempted_providers=(self.provider,),
             fallback_used=False,
         )
         return self.result, resp
@@ -88,6 +94,12 @@ class EducationApiTest(unittest.TestCase):
         Base.metadata.create_all(self.engine)
         self.SessionLocal = sessionmaker(bind=self.engine, expire_on_commit=False)
         self.db = self.SessionLocal()
+        # These tests assert baseline STARTER data (one quiz, three lessons). Isolate
+        # them from any real curriculum files in seed_data/curriculum by pointing the
+        # loader at an empty directory (restores the precondition they were authored under).
+        self._curriculum_tmp = tempfile.TemporaryDirectory()
+        self._original_curriculum_dir = seed.CURRICULUM_DIR
+        seed.CURRICULUM_DIR = Path(self._curriculum_tmp.name)
         seed.seed_database(self.db, admin_email="admin@mnuc.ac.ke")
 
         self.inst_a = Institution(name="Campus A", code="CAMP_A")
@@ -109,6 +121,8 @@ class EducationApiTest(unittest.TestCase):
 
     def tearDown(self):
         self.db.close()
+        seed.CURRICULUM_DIR = self._original_curriculum_dir
+        self._curriculum_tmp.cleanup()
 
     def _make_user(self, email: str, role: Role, institution_id) -> AuthenticatedUser:
         user = User(
@@ -535,8 +549,11 @@ class EducationApiTest(unittest.TestCase):
         )
         for provider in ("openrouter", "nvidia", "groq"):
             gateway = _FakeGateway(result=parsed, provider=provider, model=f"{provider}-model")
+            # Distinct question per provider: identical (action, question) requests are
+            # now response-cached by AIGovernor, so a repeated payload serves the
+            # first provider's cached answer by design.
             result = grounded_assistant(
-                AssistantQueryRequest(question="Why is waste classification not recycling?"),
+                AssistantQueryRequest(question=f"Why is waste classification not recycling? ({provider})"),
                 _req(gateway),
                 self.student,
                 self.db,

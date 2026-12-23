@@ -1,0 +1,291 @@
+{
+  "lesson_slug": "what-is-biodiversity",
+  "topic_slug": "biodiversity",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 15", "SDG 14"],
+  "translations": {
+    "en": {
+      "title": "What Is Biodiversity?",
+      "learning_objective": "Define biodiversity at three levels — genes, species, ecosystems — and explain why it quietly underpins daily life.",
+      "body_markdown": "Biodiversity is short for biological diversity: the variety of life on Earth. Think of it on three levels. Genes: the differences among individuals of one species, like maize varieties that resist different diseases. Species: the many kinds of plants, animals, fungi and microbes. Ecosystems: the communities these species form — a forest, a river, a campus green belt — together with the water, soil and air that support them.\n\nWhy should a busy student care? Because biodiversity quietly runs daily life. Ecosystems pollinate crops, filter water, hold soil on hillsides and store carbon. The UNEP report Making Peace with Nature describes humanity as facing three linked planetary emergencies — climate change, biodiversity loss and pollution — and argues they must be tackled together, not one at a time.\n\nLife is richer than most of us notice. Scientists estimate about 8 million plant and animal species share the planet with us (UNEP Making Peace with Nature, section 'Tackling three planetary threats together'). Each one is a thread in systems that feed and protect us.\n\nFor example, a green belt at a Kenyan university college may host birds, insects and indigenous trees that cool the hostels and slow storm water after heavy rain. It is a small ecosystem doing real work.\n\nYour action: this week, list ten living things you can see on campus, and note what each one does for people — food, shade, pollination or simply beauty.",
+      "source_url": "https://www.cbd.int/article/making-peace-with-nature",
+      "source_citation": "UNEP 'Making Peace with Nature' (CBD article, 17 Feb 2021) — section 'Tackling three planetary threats together'",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Three levels, one system",
+          "body": "Genetic diversity gives species the raw material to survive change — one maize variety resists drought, another resists a new pest. Species diversity keeps food webs working. Ecosystem diversity covers the variety of habitats that recycle water and nutrients. Lose one level and the others weaken: a farm that plants a single variety can lose everything to one disease."
+        },
+        {
+          "type": "visual_card",
+          "heading": "How rich is life on Earth?",
+          "stat": "8 million",
+          "stat_label": "estimated plant and animal species on Earth",
+          "body": "Scientists estimate about 8 million plant and animal species. More than 1 million of them are already at substantially increased risk of extinction — a warning explored in the next lesson.",
+          "source": "UNEP, Making Peace with Nature — 'Tackling three planetary threats together'"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Place each example at the correct level of biodiversity.",
+          "categories": [
+            {"id": "genes", "label": "Genetic diversity"},
+            {"id": "species", "label": "Species diversity"},
+            {"id": "ecosystems", "label": "Ecosystem diversity"}
+          ],
+          "items": [
+            {
+              "id": "beans",
+              "label": "Different bean varieties kept in a campus seed bank",
+              "correct_category_id": "genes",
+              "explanation": "Variation within one species — genetic diversity."
+            },
+            {
+              "id": "zebra",
+              "label": "Zebras grazing in a national park",
+              "correct_category_id": "species",
+              "explanation": "One kind of animal among many kinds — species level."
+            },
+            {
+              "id": "mangroves",
+              "label": "The mangrove forests along a coastal bay",
+              "correct_category_id": "ecosystems",
+              "explanation": "A community of species plus its environment — ecosystem level."
+            },
+            {
+              "id": "bees",
+              "label": "Honeybees visiting flowers in the demonstration farm",
+              "correct_category_id": "species",
+              "explanation": "Identifies a species at work — species level."
+            },
+            {
+              "id": "stream",
+              "label": "The stream, reeds and frogs behind the hostels as one living system",
+              "correct_category_id": "ecosystems",
+              "explanation": "Species plus habitat interacting together — an ecosystem."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Biodiversity basics",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Which list correctly orders the three levels of biodiversity from smallest to largest?",
+              "explanation": "Genes sit within individuals; species are groups of similar individuals; ecosystems combine many species with their environment.",
+              "options": [
+                {"label": "Genes, species, ecosystems", "is_correct": true},
+                {"label": "Species, genes, ecosystems", "is_correct": false},
+                {"label": "Ecosystems, species, genes", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Roughly how many plant and animal species are estimated to exist?",
+              "explanation": "About 8 million (UNEP Making Peace with Nature, 'Tackling three planetary threats together'). 8,000 and 80,000 are far too low.",
+              "options": [
+                {"label": "About 8 million", "is_correct": true},
+                {"label": "About 8,000", "is_correct": false},
+                {"label": "About 80,000", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Why does Making Peace with Nature argue the three planetary emergencies must be tackled together?",
+              "explanation": "Because they are linked and feed each other — the report's core framing. Climate change, biodiversity loss and pollution interact, so progress on one can be undone by the others.",
+              "options": [
+                {"label": "Because they are linked and feed each other", "is_correct": true},
+                {"label": "Because they are unrelated problems", "is_correct": false},
+                {"label": "Because governments prefer combined reports", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Biodiversity is only about counting how many different animals live somewhere.",
+          "correction": "Counting species is one part. Biodiversity also includes genetic variation within each species and the variety of ecosystems — a campus with 40 bird species but one dying stream and a single tree species is still losing biodiversity."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Name three living things within two hundred metres of your room. Which level of biodiversity does each represent?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "A university farm grows only one maize variety. From a biodiversity perspective, the main risk is:",
+          "explanation": "One variety means low genetic diversity, so a single disease or drought could destroy the whole crop — genetic diversity provides the raw material to cope with change. Bird numbers are a separate matter, and maize is certainly a species.",
+          "options": [
+            {"label": "low genetic diversity, so one disease could destroy the whole crop", "is_correct": true},
+            {"label": "the farm has too few bird species", "is_correct": false},
+            {"label": "maize is not a species", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Which of these is an example at ecosystem level?",
+          "explanation": "An ecosystem combines species with their physical environment. A single animal sits at species level, and a seed-bank variety sits at genetic level.",
+          "options": [
+            {"label": "The stream, reeds and frogs behind the hostels, as one interacting system", "is_correct": true},
+            {"label": "The honeybees visiting the demonstration farm", "is_correct": false},
+            {"label": "The bean varieties in the seed bank", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Making Peace with Nature presents which three emergencies as one linked crisis?",
+          "explanation": "Climate change, biodiversity loss and pollution (section 'Tackling three planetary threats together'). Poverty and unemployment are serious issues, but they are not the three emergencies the report names.",
+          "options": [
+            {"label": "Climate change, biodiversity loss and pollution", "is_correct": true},
+            {"label": "Poverty, unemployment and inflation", "is_correct": false},
+            {"label": "Floods, droughts and storms", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Biodiversity just means having many different species.",
+        "verdict": "partly_true",
+        "correction": "Species richness is one of three levels. Genetic variation within species and the variety of ecosystems are equally essential — UNEP's Making Peace with Nature treats all of nature's variety as the base that feeds and protects people (section 'Tackling three planetary threats together')."
+      },
+      "reflection_prompt": "If one green space on your campus disappeared next year, which everyday benefit — shade, water, pollination, calm — would your community miss first?"
+    },
+    "sw": {
+      "title": "Wingi wa Viumbehai ni Nini?",
+      "learning_objective": "Kufafanua wingi wa viumbehai (biodiversity) katika ngazi tatu — jeni, spishi na mifumo ikolojia — na kueleza kwa nini unashika maisha ya kila siku kwa kimya.",
+      "body_markdown": "Wingi wa viumbehai (biodiversity) kwa ufupi ni anuwai ya maisha duniani. Fikiria katika ngazi tatu. Jeni: tofauti kati ya viumbe wa spishi moja, kama aina za mahindi zinazovumilia magonjwa tofauti. Spishi: aina nyingi za mimea, wanyama, kuvu na vijidudu. Mifumo ikolojia (ecosystems): jamii ambazo spishi hizi huunda — msitu, mto, eneo la kijani wa chuo — pamoja na maji, udongo na hewa zinazowalisha.\n\nMwanafunzi mwenye shughuli nyingi kwa nini aujali jambo hili? Kwa sababu wingi wa viumbehai huendesha maisha ya kila siku kwa kimya. Mifumo ikolojia huchavusha maua ya mazao, husafisha maji, hushikilia udongo kwenye vilima na huhifadhi kaboni. Ripoti ya UNEP, Making Peace with Nature, inaonyesha wanadamu wanakabili dharura tatu za kimataifa zinazounganishwa — mabadiliko ya tabianchi, upotevu wa wingi wa viumbehai na uchafuzi — na inapendekeza zitazamwe pamoja, si moja baada ya nyingine.\n\nMaisha ni tajiri zaidi kuliko tunavyodhani. Wanasayansi wanakadiria kwamba takribani milioni 8 za spishi za mimea na wanyama wanaishi nasi duniani (UNEP, Making Peace with Nature, sehemu ya 'Tackling three planetary threats together'). Kila moja ni uzi katika mtandao unatulisha na kutulinda.\n\nKwa mfano, eneo la kijani wa chuo kikuu nchini Kenya unaweza kukaribisha ndege, wadudu na miti asilia inayopozesha majengo na kupunguza mkondo wa maji ya mvua baada ya mvua nzito. Ni mfumo ikolojia mdogo unafanya kazi halisi.\n\nKitendo chako: wiki hii, andika vitu kumi vinavyohai unavyoviona chuo kwako, kisha andika kila kimoja hufanya nini kwa watu — chakula, kivuli, uchavushaji wa maua, au urembo tu.",
+      "source_url": "https://www.cbd.int/article/making-peace-with-nature",
+      "source_citation": "UNEP 'Making Peace with Nature' (makala ya CBD, 17 Feb 2021) — sehemu ya 'Tackling three planetary threats together'",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Ngazi tatu, mfumo mmoja",
+          "body": "Anuwai ya jeni (genetic diversity) huipa spishi nyenzo za kuhimili mabadiliko — aina moja ya mahindi huvumilia ukame, nyingine huvumilia kidevu kipya. Anuwai ya spishi huifanya nyavu ya chakula ifanye kazi. Anuwai ya mifumo ikolojia inahusu aina za makazi yanayozungusha maji na virutubisho. Ukipoteza ngazi moja, nyingine zinadhaifu: shamba lililopanda aina moja tu linaweza kupoteza kila kitu kwa ugonjwa mmoja."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Maisha ni tajiri kiasi gani duniani?",
+          "stat": "Milioni 8",
+          "stat_label": "makadirio ya spishi za mimea na wanyama duniani",
+          "body": "Wanasayansi wanakadiria takribani milioni 8 za spishi za mimea na wanyama. Zaidi ya milioni 1 kati yazo ziko tayari katika hatari kubwa ya kutokomea — onyo litakalochunguzwa katika somo lijalo.",
+          "source": "UNEP, Making Peace with Nature — 'Tackling three planetary threats together'"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Weka kila mfano katika ngazi sahihi ya wingi wa viumbehai.",
+          "categories": [
+            {"id": "genes", "label": "Anuwai ya jeni (Genetic diversity)"},
+            {"id": "species", "label": "Anuwai ya spishi (Species diversity)"},
+            {"id": "ecosystems", "label": "Anuwai ya mifumo ikolojia (Ecosystem diversity)"}
+          ],
+          "items": [
+            {
+              "id": "beans",
+              "label": "Aina tofauti za maharage zilizohifadhiwa benki ya mbegu ya chuo",
+              "correct_category_id": "genes",
+              "explanation": "Tofauti ndani ya spishi moja — anuwai ya jeni."
+            },
+            {
+              "id": "zebra",
+              "label": "Punda milia wanaotembea katika hifadhi ya taifa",
+              "correct_category_id": "species",
+              "explanation": "Aina moja ya wanyama kati ya aina nyingi — ngazi ya spishi."
+            },
+            {
+              "id": "mangroves",
+              "label": "Misitu ya mikoko (mangroves) katika hori ya pwani",
+              "correct_category_id": "ecosystems",
+              "explanation": "Jamii ya spishi pamoja na mazingira yake — ngazi ya mfumo ikolojia."
+            },
+            {
+              "id": "bees",
+              "label": "Nyuki wanaotembelea maua katika shamba la majaribio la chuo",
+              "correct_category_id": "species",
+              "explanation": "Hutambua spishi inayofanya kazi — ngazi ya spishi."
+            },
+            {
+              "id": "stream",
+              "label": "Mkondo wa maji, mianzi na vyura nyuma ya majengo ya makazi, kama mfumo mmoja hai",
+              "correct_category_id": "ecosystems",
+              "explanation": "Spishi pamoja na makazi yake zikishirikiana — mfumo ikolojia."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Misingi ya wingi wa viumbehai",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Orodha ipi inapanga ngazi tatu za wingi wa viumbehai kutoka ndogo kwenda kubwa kwa usahihi?",
+              "explanation": "Jeni zimo ndani ya viumbe binafsi; spishi ni makundi ya viumbe wanfananao; mifumo ikolojia inachanganya spishi nyingi na mazingira yake.",
+              "options": [
+                {"label": "Jeni, spishi, mifumo ikolojia", "is_correct": true},
+                {"label": "Spishi, jeni, mifumo ikolojia", "is_correct": false},
+                {"label": "Mifumo ikolojia, spishi, jeni", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Takribani spishi ngapi za mimea na wanyama zinakadiriwa kuwepo?",
+              "explanation": "Takribani milioni 8 (UNEP, Making Peace with Nature, 'Tackling three planetary threats together'). elfu 8 na elfu 80 ni ndogo mno.",
+              "options": [
+                {"label": "Takribani milioni 8", "is_correct": true},
+                {"label": "Takribani elfu 8", "is_correct": false},
+                {"label": "Takribani elfu 80", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Kwa nini Making Peace with Nature inapendekeza dharura tatu za kimataifa zitazamwe pamoja?",
+              "explanation": "Kwa sababu zinaunganishwa na kila moja inachochea nyingine — huo ni msingi wa ripoti hiyo. Mabadiliko ya tabianchi, upotevu wa wingi wa viumbehai na uchafuzi huingiliana, hivyo maendeleo ya moja yanaweza kubatilishwa na nyingine.",
+              "options": [
+                {"label": "Kwa sababu zinaunganishwa na kila moja inachochea nyingine", "is_correct": true},
+                {"label": "Kwa sababu ni matatizo yasiyohusiana", "is_correct": false},
+                {"label": "Kwa sababu serikali huripoti ripoti za pamoja", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Wingi wa viumbehai ni kuhesabu tu idadi ya wanyama tofauti wanaoishi mahali fulani.",
+          "correction": "Kuhesabu spishi ni sehemu moja tu. Wingi wa viumbehai unajumuisha pia anuwai ya jeni ndani ya kila spishi na aina za mifumo ikolojia — chuo chenye spishi 40 za ndege ila mkondo mmoja ufaaye na aina moja tu ya miti bado kinapoteza wingi wa viumbehai."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Taja vitu vitatu vinavyohai katika mita mia mbini kutoka chumbako. Kila kimoja kinawakilisha ngazi ipi ya wingi wa viumbehai?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Shamba la chuo linapanda aina moja tu ya mahindi. Kutoka mtazamo wa wingi wa viumbehai, hatari kuu ni:",
+          "explanation": "Aina moja inamaanisha anuwai ya jeni ndogo, hivyo ugonjwa mmoja au ukame unaweza kuharibu zao lote — anuwai ya jeni hutoa nyenzo za kuhimili mabadiliko. Idadi ya ndege ni jambo tofauti, na mahindi ni spishi kwa hakika.",
+          "options": [
+            {"label": "anuwai ya jeni ndogo, hivyo ugonjwa mmoja unaweza kuharibu zao lote", "is_correct": true},
+            {"label": "shamba lina spishi chache mno za ndege", "is_correct": false},
+            {"label": "mahindi si spishi", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Ni ipi kati ya hizi ni mfano katika ngazi ya mfumo ikolojia?",
+          "explanation": "Mfumo ikolojia unachanganya spishi na mazingira yake ya kimwili. Mnyama mmoja yuko katika ngazi ya spishi, na aina ya mbegu benki yuko katika ngazi ya jeni.",
+          "options": [
+            {"label": "Mkondo wa maji, mianzi na vyura nyuma ya majengo ya makazi, kama mfumo mmoja unaoingiliana", "is_correct": true},
+            {"label": "Nyuki wanaotembelea shamba la majaribio", "is_correct": false},
+            {"label": "Aina za maharage katika benki ya mbegu", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Making Peace with Nature inaonyesha dharura zipi tatu kama mgogoro mmoja unaounganishwa?",
+          "explanation": "Mabadiliko ya tabianchi, upotevu wa wingi wa viumbehai na uchafuzi (sehemu ya 'Tackling three planetary threats together'). Umaskini na ajira ni masuala mazito, lakini si dharura tatu zitajwa na ripoti hiyo.",
+          "options": [
+            {"label": "Mabadiliko ya tabianchi, upotevu wa wingi wa viumbehai na uchafuzi", "is_correct": true},
+            {"label": "Umaskini, ajira na mfumuko wa bei", "is_correct": false},
+            {"label": "Mafuriko, ukame na dhoruba", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Wingi wa viumbehai unamaanisha tu kuwa na spishi nyingi tofauti.",
+        "verdict": "partly_true",
+        "correction": "Wingi wa spishi ni moja ya ngazi tatu. Anuwai ya jeni ndani ya spishi na aina za mifumo ikolojia ni muhimu kwa kiasi sawa — UNEP katika Making Peace with Nature inaona anuwai yote ya asili kama msingi unatulisha na kulinda watu (sehemu ya 'Tackling three planetary threats together')."
+      },
+      "reflection_prompt": "Nafasi moja ya kijani ya chuo kwako ikitoweka mwakani, manufaa gani ya kila siku — kivuli, maji, uchavushaji, utulivu — jamii yako itakosa kwanza?"
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "lesson_slug": "biodiversity-under-threat",
+  "topic_slug": "biodiversity",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 15", "SDG 12"],
+  "translations": {
+    "en": {
+      "title": "Biodiversity Under Threat: One Million Species at Risk",
+      "learning_objective": "State how many species are at increased risk of extinction and identify the human pressures driving biodiversity loss.",
+      "body_markdown": "In 2021, the United Nations Environment Programme published its first synthesis report, Making Peace with Nature. Its diagnosis was blunt: the planet faces three linked emergencies — climate change, biodiversity loss and pollution — and each one feeds the others.\n\nThe headline number is hard to forget. More than 1 million of an estimated 8 million plant and animal species already face a substantially raised risk of extinction (UNEP Making Peace with Nature, section 'Tackling three planetary threats together').\n\nWhat pushes species towards the edge? The report points to an economy that has tripled the extraction of natural resources to damaging levels, while 1.3 billion people remain poor. Habitats are converted for farms, towns and roads; plants and animals are taken faster than they can recover; pollution spreads. Diseases caused by pollution are already killing about 9 million people prematurely every year — a reminder that the pressures harming wildlife harm us too. And on current paths, the world is heading for at least 3°C of warming this century, which would squeeze ecosystems further.\n\nFor example, a wetland beside a Kenyan university college may be drained for new hostels, receive waste water from student flats, and dry out in hotter years — three pressures at once, even though students treasure its birds and frogs.\n\nYour action: identify one natural area near your campus — a stream, woodlot or grass patch — and list the pressures it faces. Naming pressures honestly is the first step to reducing them.",
+      "source_url": "https://www.cbd.int/article/making-peace-with-nature",
+      "source_citation": "UNEP 'Making Peace with Nature' (CBD article, 17 Feb 2021) — section 'Tackling three planetary threats together'",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "The pressures behind the losses",
+          "body": "The main pressures stack on the same places: land converted for farms, towns and roads; overuse of plants and animals; pollution entering soil and water; and a warming climate shifting conditions faster than many species can move. Making Peace with Nature ties the pressure to an economy that tripled natural-resource extraction while leaving 1.3 billion people poor — showing that protecting nature and human wellbeing rise or fall together."
+        },
+        {
+          "type": "visual_card",
+          "heading": "The number to remember",
+          "stat": "1 million+",
+          "stat_label": "of an estimated 8 million species facing a substantially raised risk of extinction",
+          "body": "Making Peace with Nature reports that over 1 million of the roughly 8 million known plant and animal species are already facing a much higher risk of extinction, as three linked emergencies — climate change, biodiversity loss and pollution — reinforce each other.",
+          "source": "UNEP, Making Peace with Nature — 'Tackling three planetary threats together'"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Scientists estimate about 8 million species exist. Before revealing, make a guess: how many are at substantially increased risk of extinction?",
+          "reveal": "More than 1 million.",
+          "explanation": "That is the Making Peace with Nature headline (section 'Tackling three planetary threats together'): over 1 million of the estimated 8 million plant and animal species are at substantially increased risk. Many people guess far lower — which is why the figure startles."
+        },
+        {
+          "type": "quiz",
+          "title": "Threats to life on Earth",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "How many species does Making Peace with Nature report as being at substantially increased risk of extinction?",
+              "explanation": "More than 1 million of the estimated 8 million plant and animal species. A thousand or ten thousand badly understates the finding.",
+              "options": [
+                {"label": "More than 1 million", "is_correct": true},
+                {"label": "About 10,000", "is_correct": false},
+                {"label": "About 1,000", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "According to the report, diseases caused by pollution kill about how many people prematurely every year?",
+              "explanation": "About 9 million people every year (section 'Tackling three planetary threats together') — evidence that pressures on nature and on human health are the same pressures.",
+              "options": [
+                {"label": "About 9 million", "is_correct": true},
+                {"label": "About 9,000", "is_correct": false},
+                {"label": "About 900", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Making Peace with Nature links today's nature losses to an economy that:",
+              "explanation": "It notes growth that tripled the extraction of natural resources to damaging levels while 1.3 billion people remain poor, and warns that on current paths the world heads for at least 3°C of warming this century.",
+              "options": [
+                {"label": "tripled natural-resource extraction while 1.3 billion people remain poor", "is_correct": true},
+                {"label": "has reduced resource extraction since 1990", "is_correct": false},
+                {"label": "uses no natural resources in services", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Extinction is natural, so the current losses are nothing to worry about.",
+          "correction": "Extinction does occur in nature, but the scale now is human-driven: over 1 million of an estimated 8 million species face a substantially raised risk, alongside tripled resource extraction and rising pollution (Making Peace with Nature). The report's point is that our economies, not natural change alone, are accelerating the losses."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Which pressure from this lesson do you think is strongest near your campus — habitat conversion, pollution, overuse or warming? What evidence would confirm it?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Making Peace with Nature describes three planetary emergencies. How are they connected?",
+          "explanation": "They are linked and reinforce each other — the report's core framing: a warming climate squeezes habitats, pollution weakens ecosystems, and degrading nature worsens both. Solving them one at a time lets the others undo progress.",
+          "options": [
+            {"label": "Each one feeds the others, so they must be tackled together", "is_correct": true},
+            {"label": "They are three unrelated issues", "is_correct": false},
+            {"label": "Only climate change is scientifically confirmed", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Which claim matches the report on species risk?",
+          "explanation": "More than 1 million of an estimated 8 million plant and animal species face a substantially raised risk of extinction. 'Half of all species' overstates it, and the report does not limit risk to island species.",
+          "options": [
+            {"label": "Over 1 million of about 8 million species face a substantially raised risk", "is_correct": true},
+            {"label": "Half of all species are already extinct", "is_correct": false},
+            {"label": "Only species on small islands are at risk", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "A wetland near a Kenyan university college is drained, receives waste water, and dries out in hot years. This example shows:",
+          "explanation": "Multiple pressures stack on one place — habitat conversion, pollution and climate stress together, matching the report's picture of extraction, pollution and warming combining. Wetlands do not simply recover on their own while pressures continue.",
+          "options": [
+            {"label": "how several pressures combine on one habitat", "is_correct": true},
+            {"label": "that wetlands are safe from human pressure", "is_correct": false},
+            {"label": "that biodiversity loss only happens far from cities", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Losing species is sad but does not really affect people.",
+        "verdict": "myth",
+        "correction": "The report links the same pressures to about 9 million premature deaths from pollution-related diseases every year, and points to nature's role in feeding and protecting people. Losing biodiversity weakens the systems we depend on daily (section 'Tackling three planetary threats together')."
+      },
+      "reflection_prompt": "Think of a plant or animal from your home area that has become rare. What pressure do you believe caused its decline?"
+    },
+    "sw": {
+      "title": "Wingi wa Viumbehai Kwenye Hatari: Spishi Milioni Moja",
+      "learning_objective": "Kutaja idadi ya spishi zilizo hatarini kutokomea na kutambua misukosuko ya binadamu inayochochea upotevu wa wingi wa viumbehai.",
+      "body_markdown": "Mwaka 2021, Mpango wa Umoja wa Mataifa wa Mazingira (UNEP) ulichapisha ripoti yake ya kwanza ya muhtasari, Making Peace with Nature. Uchunguzi wake ni wa wazi: Dunia inakabili dharura tatu zinazounganishwa — mabadiliko ya tabianchi, upotevu wa wingi wa viumbehai na uchafuzi — na kila moja inachochea nyingine.\n\nTakwimu kuu ni nzito kusahau. Zaidi ya spishi milioni 1 kati ya takribani milioni 8 za mimea na wanyama ziko katika hatari kubwa ya kutokomea (UNEP, Making Peace with Nature, sehemu ya 'Tackling three planetary threats together').\n\nNini husukuma spishi kwenye ukingo? Ripoti inaashiria uchumi uliozidisha mara tatu utohozi wa rasilimali asili hadi kiwango kinachoharibu, huku bilioni 1.3 za watu wakiendelea kuwa maskini. Makazi yanabadilishwa kuwa mashamba, miji na barabara; mimea na wanyama hutekwa kwa kasi kubwa kuliko wanaweza kupona; uchafuzi unaenea. Magonjwa yanayosababishwa na uchafuzi yanaua takribani watu milioni 9 kwa vifo vya mapema kila mwaka — kukumbusha kwamba misukosuko inayowadhuru wanyama pori huwadhuru sisi pia. Na katika njia za sasa, Dunia inaelekea joto la angalau 3°C katika karne hii, jambo litakalozonga mifumo ikolojia zaidi.\n\nKwa mfano, eneo la maji-maji (wetland) lililo jirani na chuo kikuu nchini Kenya linaweza kukaushwa kwa ajili ya majengo mapya ya makazi, kupokea maji taka kutoka vyumba vya wanafunzi, na kukauka katika miaka ya joto — misukosuko mitatu kwa wakati mmoja, huku wanafunzi wakivipenda ndege na vyura vyake.\n\nKitendo chako: tambua eneo moja asilia karibu na chuo kwako — mkondo, msitu mdogo au kipande cha nyasi — na andika misukosuko inayokabili. Kutaja misukosuko kwa ukweli ni hatua ya kwanza ya kuipunguza.",
+      "source_url": "https://www.cbd.int/article/making-peace-with-nature",
+      "source_citation": "UNEP 'Making Peace with Nature' (makala ya CBD, 17 Feb 2021) — sehemu ya 'Tackling three planetary threats together'",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Misukosuko nyuma ya upotevu",
+          "body": "Misukosuko mikuu hujipanga mahali pamoja: ardhi kubadilishwa kuwa mashamba, miji na barabara; kutumia mimea na wanyama kwa kupita kiasi; uchafuzi kuingia udongo na maji; na tabianchi inayopasha joto ikibadilisha mazingira kwa kasi kubwa kuliko spishi nyingi zinazoweza kuhama. Making Peace with Nature inaunganisha misukosuko hiyo na uchumi uliozidisha mara tatu utohozi wa rasilimali asili huku bilioni 1.3 za watu wakiwa maskini — kuonyesha kuwa kulinda asili na ustawi wa binadamu hupanda na kuanguka pamoja."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Takwimu ya kukumbukwa",
+          "stat": "Zaidi ya milioni 1",
+          "stat_label": "kati ya takribani milioni 8 za spishi zilizo kwenye hatari kubwa ya kutokomea",
+          "body": "Making Peace with Nature inaripoti kwamba zaidi ya spishi milioni 1 kati ya takribani milioni 8 zinazojulikana za mimea na wanyama ziko katika hatari kubwa ya kutokomea, huku dharura tatu zinazounganishwa — mabadiliko ya tabianchi, upotevu wa wingi wa viumbehai na uchafuzi — zikijichochea zenyewe.",
+          "source": "UNEP, Making Peace with Nature — 'Tackling three planetary threats together'"
+        },
+        {
+          "type": "predict_reveal",
+          "prompt": "Wanasayansi wanakadiria kwamba spishi milioni 8 zipo. Kabla ya jibu, kadiri: spishi ngapi ziko katika hatari kubwa ya kutokomea?",
+          "reveal": "Zaidi ya milioni 1.",
+          "explanation": "Hicho ni kichwa cha habari cha Making Peace with Nature (sehemu ya 'Tackling three planetary threats together'): zaidi ya spishi milioni 1 kati ya takribani milioni 8 za mimea na wanyama ziko katika hatari kubwa ya kutokomea. Watu wengi hukadiri chini ya hivyo — ndiyo maana takwimu hiyo hushangaza."
+        },
+        {
+          "type": "quiz",
+          "title": "Hatari kwa maisha duniani",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Making Peace with Nature inaripoti spishi ngapi kuwa katika hatari kubwa ya kutokomea?",
+              "explanation": "Zaidi ya spishi milioni 1 kati ya takribani milioni 8 za mimea na wanyama. Elfu moja au elfu kumi hupunguza ukubwa wa takwimu hiyo sana.",
+              "options": [
+                {"label": "Zaidi ya milioni 1", "is_correct": true},
+                {"label": "Takribani elfu 10", "is_correct": false},
+                {"label": "Takribani elfu 1", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Kwa mujibu wa ripoti hiyo, magonjwa yanayosababishwa na uchafuzi yanaua watu wangapi kwa vifo vya mapema kila mwaka?",
+              "explanation": "Takribani watu milioni 9 kila mwaka (sehemu ya 'Tackling three planetary threats together') — ushahidi kwamba misukosuko kwa asili na kwa afya ya binadamu ni misukosuko ile ile.",
+              "options": [
+                {"label": "Takribani milioni 9", "is_correct": true},
+                {"label": "Takribani elfu 9", "is_correct": false},
+                {"label": "Takribani mia 9", "is_correct": false}
+              ]
+            },
+            {
+              "prompt": "Making Peace with Nature inaunganisha upotevu wa asili wa leo na uchumi unaofanya nini?",
+              "explanation": "Inaonyesha ukuaji uliozidisha mara tatu utohozi wa rasilimali asili hadi kiwango kinachoharibu huku bilioni 1.3 za watu wakiwa maskini, na kuonya kwamba katika njia za sasa Dunia inaelekea joto la angalau 3°C katika karne hii.",
+              "options": [
+                {"label": "uliozidisha mara tatu utohozi wa rasilimali asili huku bilioni 1.3 za watu wakiwa maskini", "is_correct": true},
+                {"label": "uliozidi kupunguza utohozi wa rasilimali tangu 1990", "is_correct": false},
+                {"label": "unaotumia rasilimali asili katika huduma", "is_correct": false}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Kutokomea ni jambo la asili, hivyo upotevu wa sasa hauna wasiwasi.",
+          "correction": "Kutokomea kunatokea asiliani, lakini kiwango cha sasa kinaendeshwa na binadamu: zaidi ya spishi milioni 1 kati ya takribani milioni 8 ziko katika hatari kubwa, pamoja na utohozi uliozidishwa mara tatu na uchafuzi unaoongezeka (Making Peace with Nature). Hoja ya ripoti ni kwamba uchumi wetu, si mabadiliko ya asili peke yake, unaharakisha upotevu."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Misukosuko ipi ya somo hili unafikiri ni imzito zaidi karibu na chuo kwako — kubadilishwa kwa makazi, uchafuzi, matumizi kupita kiasi au kupasha joto? Ushahidi gani ungeithibitisha?"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Making Peace with Nature inaeleza dharura tatu za kimataifa. Zinaunganishwa vipi?",
+          "explanation": "Zinaunganishwa na kila moja inachochea nyingine — msingi wa ripoti: tabianchi inayopasha joto huzikaza makazi, uchafuzi unadhoofisha mifumo ikolojia, na asili inayoharibika huvidhoofisha zaidi vyote viwili. Kuzitaza moja moja huruhusu nyingine kubatilisha maendeleo.",
+          "options": [
+            {"label": "Kila moja inachochea nyingine, hivyo zitazamwe pamoja", "is_correct": true},
+            {"label": "Ni masuala matatu yasiyohusiana", "is_correct": false},
+            {"label": "Mabadiliko ya tabianchi pekee yamethibitishwa kisayansi", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Ni kauli ipi inafanana na ripoti kuhusu hatari ya spishi?",
+          "explanation": "Zaidi ya spishi milioni 1 kati ya takribani milioni 8 za mimea na wanyama ziko katika hatari kubwa ya kutokomea. 'Nusu ya spishi zote' inazidi kiasi, na ripoti haioneshi kwamba ni spishi za visiwa tu zilizo hatarini.",
+          "options": [
+            {"label": "Zaidi ya spishi milioni 1 kati ya takribani milioni 8 ziko katika hatari kubwa", "is_correct": true},
+            {"label": "Nusu ya spishi zote zimetokomea tayari", "is_correct": false},
+            {"label": "Spishi za visiwa vidogo tu ziko katika hatari", "is_correct": false}
+          ]
+        },
+        {
+          "prompt": "Eneo la maji-maji jirani na chuo kikuu nchini Kenya linaukaushwa, linapokea maji taka, na linakauka katika miaka ya joto. Mfano huu unaonyesha:",
+          "explanation": "Misukosuko mingi hujipanga mahali pamoja — kubadilishwa kwa makazi, uchafuzi na mkazo wa joto kwa pamoja, kama picha ya ripoti ya utohozi, uchafuzi na joto vinavyochanganya. Mabwawa ya maji-maji hayarejei kwa urahisi wakiendelea misukosuko.",
+          "options": [
+            {"label": "jinsi misukosuko kadhaa inavyojipanga kwenye makazi moja", "is_correct": true},
+            {"label": "kuwa mabwawa ya maji-maji hayaguswi na shinikizo la binadamu", "is_correct": false},
+            {"label": "kuwa upotevu wa wingi wa viumbehai hutokea mbali na miji tu", "is_correct": false}
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Kupoteza spishi huudhi moyo lakini haiguani watu kweli.",
+        "verdict": "myth",
+        "correction": "Ripoti inaunganisha misukosuko ile ile na takribani vifo milioni 9 vya mapema kutokana na magonjwa ya uchafuzi kila mwaka, na kuonyesha jukumu la asili katika kulisha na kulinda watu. Kupoteza wingi wa viumbehai kunadhoofisha mifumo tunayotegemea kila siku (sehemu ya 'Tackling three planetary threats together')."
+      },
+      "reflection_prompt": "Fikiria mmea au mnyama wa nyumbani kwenu aliyeanza kupotea. Unafikiri shinikizo lipi lilesababisha kupungua kwake?"
+    }
+  }
+}

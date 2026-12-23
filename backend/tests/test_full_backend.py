@@ -87,11 +87,40 @@ class TestFullBackendFoundation(unittest.TestCase):
         self.SessionLocal = sessionmaker(bind=self.engine, expire_on_commit=False)
         self.db = self.SessionLocal()
 
-        # Seed baseline data twice to verify strict idempotency
+        # These journey tests assert baseline STARTER data. Isolate them from any
+        # real curriculum files in seed_data/curriculum by pointing the loader at
+        # an empty directory (restores the precondition they were authored under).
+        self._curriculum_tmp = tempfile.TemporaryDirectory()
+        self._original_curriculum_dir = seed.CURRICULUM_DIR
+        seed.CURRICULUM_DIR = Path(self._curriculum_tmp.name)
+
+        # Seed baseline data twice to verify strict idempotency of INSERTIONS
+        # (informational curriculum counters — e.g. translations_skipped_approved —
+        # may legitimately be non-zero on reruns; rows are preserved, not duplicated).
+        insertion_keys = (
+            "institutions",
+            "departments",
+            "buildings",
+            "users",
+            "topics",
+            "lessons",
+            "assessments",
+            "waste_rules",
+            "emission_factors",
+            "badges",
+            "lessons_inserted",
+            "translations_inserted",
+            "translations_updated",
+            "assessments_inserted",
+            "invalid_files",
+        )
         first = seed.seed_database(self.db, admin_email="admin@mnuc.ac.ke")
         self.assertGreater(first["topics"], 0)
         second = seed.seed_database(self.db, admin_email="admin@mnuc.ac.ke")
-        self.assertTrue(all(v == 0 for v in second.values()), f"Seed not idempotent: {second}")
+        self.assertTrue(
+            all(second[key] == 0 for key in insertion_keys),
+            f"Seed not idempotent: {second}",
+        )
 
         self.admin_user = self._make_user("admin@mnuc.ac.ke", Role.ADMIN)
         self.student = self._make_user("student1@mnuc.ac.ke", Role.STUDENT)
@@ -103,6 +132,8 @@ class TestFullBackendFoundation(unittest.TestCase):
 
     def tearDown(self):
         self.db.close()
+        seed.CURRICULUM_DIR = self._original_curriculum_dir
+        self._curriculum_tmp.cleanup()
 
     def _make_user(self, email: str, role: Role) -> AuthenticatedUser:
         existing = self.db.execute(select(User).where(User.email == email)).scalar_one_or_none()

@@ -1,0 +1,313 @@
+{
+  "lesson_slug": "water-saving-actions",
+  "topic_slug": "water-conservation",
+  "is_new_lesson": true,
+  "estimated_minutes": 10,
+  "sdg_focus": ["SDG 6"],
+  "translations": {
+    "en": {
+      "title": "Water-Saving Actions: From Dripping Taps to WRUAs",
+      "learning_objective": "Apply WRA-endorsed conservation practices - riparian protection, water storage and WRUA membership - to daily campus life.",
+      "body_markdown": "Kenya's water regulator, the Water Resources Authority (WRA), exists because protection needs organisation. Under the Water Act 2016 (Sections 13, 16 and 20), WRA protects water resources from adverse effects - and its public guide turns that mandate into actions students can join (WRA Guide, p.3).\n\nWRA's conservation work includes protecting springs, mapping and recommending gazettement of threatened catchments, expanding storage through sand dams, earth dams and roof or rock water harvesting, and protecting groundwater recharge areas and riparian zones (p.3). Nationally, permitted storage capacity improved by about 3.89 million cubic metres, mostly in Class C dams (p.6).\n\nWhat can a student do? Three tiers. Individually: fix or report dripping taps and running cisterns quickly - small losses multiply across a residence block. As a group: report meter anomalies through EcoLearn instead of guessing causes, and join clean-ups that keep waste out of streams, because disposing of any waste in the riparian area is explicitly prohibited, alongside tilling, clearing indigenous vegetation, building permanent structures and excavating soil (p.7). Institutionally: find out whether your university works with a Water Resource Users Association (WRUA). The guide is direct: citizens participate by joining a WRUA near them and adhering to the Water Rules 2021 (p.7).\n\nIllustrative campus example: a residence harvests rainwater from its roof for garden irrigation, easing demand on treated water during dry weeks.\n\nYour action: this week, log one leak or one meter anomaly you reported, and one riparian rule you can explain to a friend.",
+      "source_url": "https://wra.go.ke/download/conservation-and-protection-of-water-resources/",
+      "source_citation": "WRA, Conservation and Protection of Water Resources: PDF p.3, PDF p.6, PDF p.7",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Why riparian zones matter",
+          "body": "The riparian zone is the protected edge of a river or lake. WRA lists what is prohibited there: tilling or cultivating, clearing indigenous trees or vegetation, building permanent structures, disposing of any waste, excavating soil or developing quarries, and planting harmful exotic species (WRA Guide, p.7). Healthy riparian land filters runoff and shelters waterways - and the rules apply to campuses just as they apply to farms."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Storage the regulator counts",
+          "stat": "3.89 million m³",
+          "stat_label": "Nationally measured improvement in permitted water storage capacity, mostly in Class C dams",
+          "body": "WRA measures conservation partly through permitted storage: sand dams, earth dams and pans that hold water where the rains fall. Roof and rock water harvesting appear in the same official toolbox - techniques a university can copy at small scale.",
+          "source": "WRA, Conservation and Protection of Water Resources, PDF p.6"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Sort each action: which are prohibited on riparian land, and which are water-wise actions any student can take?",
+          "categories": [
+            { "id": "prohibited", "label": "Prohibited on riparian land" },
+            { "id": "action", "label": "Water-wise student actions" }
+          ],
+          "items": [
+            {
+              "id": "i1",
+              "label": "Tilling or cultivating the riverbank",
+              "correct_category_id": "prohibited",
+              "explanation": "Tilling or cultivating on the riparian area is on WRA's prohibited list (p.7)."
+            },
+            {
+              "id": "i2",
+              "label": "Clearing indigenous trees along the stream",
+              "correct_category_id": "prohibited",
+              "explanation": "Clearing indigenous trees or vegetation on the riparian area destroys natural protection for the waterway (p.7)."
+            },
+            {
+              "id": "i3",
+              "label": "Dumping kitchen waste near the river",
+              "correct_category_id": "prohibited",
+              "explanation": "Disposing of any form of waste within the riparian area is explicitly prohibited (p.7)."
+            },
+            {
+              "id": "i4",
+              "label": "Joining a local WRUA",
+              "correct_category_id": "action",
+              "explanation": "The WRA guide names WRUA membership, together with the Water Rules 2021, as the citizen route into water protection (p.7)."
+            },
+            {
+              "id": "i5",
+              "label": "Reporting a dripping tap promptly",
+              "correct_category_id": "action",
+              "explanation": "Continuous small losses add up across rooms and days; prompt reporting is the campus-scale version of the protection duty WRA promotes."
+            },
+            {
+              "id": "i6",
+              "label": "Harvesting rainwater from rooftops",
+              "correct_category_id": "action",
+              "explanation": "Roof water harvesting is among the storage methods WRA promotes for critical basins (p.3)."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Stewardship check",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Which set of activities does WRA list as prohibited in the riparian area?",
+              "explanation": "The guide's prohibited list also includes excavating soil and planting harmful exotic species (WRA Guide, p.7).",
+              "options": [
+                { "label": "Tilling, clearing indigenous vegetation, building permanent structures, and disposing of waste.", "is_correct": true },
+                { "label": "Photography and bird watching.", "is_correct": false },
+                { "label": "Planting indigenous species only.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "According to the WRA guide, how can citizens participate in protecting water resources?",
+              "explanation": "Joining a WRUA near you is the guide's stated citizen role (p.7); managed abstraction itself needs permission under the Water Act 2016 (KNBS 2021-2023, p.8).",
+              "options": [
+                { "label": "By joining a Water Resource Users Association (WRUA) and adhering to the Water Rules 2021.", "is_correct": true },
+                { "label": "Only national government may act.", "is_correct": false },
+                { "label": "By abstracting as much water as they need.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which campus action best mirrors WRA's official storage toolkit?",
+              "explanation": "Roof and rock water harvesting sit alongside sand dams and earth dams in WRA's storage methods (p.3).",
+              "options": [
+                { "label": "Harvesting rainwater from roofs for garden irrigation.", "is_correct": true },
+                { "label": "Paving over the wetland next to the sports field.", "is_correct": false },
+                { "label": "Watering lawns at midday.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Water conservation is WRA's job - students have no role.",
+          "correction": "The WRA guide says the opposite: citizens participate by joining a WRUA and adhering to the Water Rules 2021 (p.7), and riparian rules bind anyone using riverbanks. Fixing drips, reporting anomalies and roof harvesting are all student-scale actions."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Which water-wise action could your hostel or department adopt this month, and who would you need to convince to make it happen?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Steward's Weekly Log",
+          "description": "Take the Resources challenge: report one water anomaly or leak through EcoLearn, and record which WRA riparian rule you shared with a classmate.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Which activities does the WRA guide list as prohibited on the riparian area?",
+          "explanation": "The prohibited list also covers excavating soil and planting harmful exotic species (WRA Guide, p.7).",
+          "options": [
+            { "label": "Tilling, clearing indigenous vegetation, building permanent structures, and disposing of waste.", "is_correct": true },
+            { "label": "Photography and bird watching.", "is_correct": false },
+            { "label": "Planting indigenous species only.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "According to the WRA guide, how do citizens take part in protecting water resources?",
+          "explanation": "Joining a WRUA near you is the guide's stated citizen role (p.7); managed abstraction needs permission (KNBS 2021-2023, p.8).",
+          "options": [
+            { "label": "By joining a WRUA and adhering to the Water Rules 2021.", "is_correct": true },
+            { "label": "They cannot - only WRA may act.", "is_correct": false },
+            { "label": "By abstracting as much as they need.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which campus action mirrors WRA's official storage toolkit?",
+          "explanation": "Roof and rock water harvesting appear among WRA's storage methods, alongside sand and earth dams (p.3).",
+          "options": [
+            { "label": "Harvesting rainwater from rooftops for garden irrigation.", "is_correct": true },
+            { "label": "Paving over the wetland beside the sports field.", "is_correct": false },
+            { "label": "Watering lawns at midday.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Only the regulator can protect water resources; student actions make no difference.",
+        "verdict": "myth",
+        "correction": "The WRA guide makes citizens part of the system: join a WRUA, follow the Water Rules 2021 (p.7), and respect riparian prohibitions. Student-scale actions - fixing drips, reporting anomalies, roof harvesting - support exactly the protection work WRA leads."
+      },
+      "reflection_prompt": "Which water-wise action could your hostel or department adopt this month, and who would you need to convince to make it happen?"
+    },
+    "sw": {
+      "title": "Vitendo vya Kuokoa Maji: Kutoka Saluni Zinazotoneka hadi WRUA",
+      "learning_objective": "Kutumia mbinu za uhifadhi zinazopendekezwa na WRA - kulinda ukanda wa ufuo, hifadhi ya maji, na uanachama wa WRUA - katika maisha ya kila siku chuoani.",
+      "body_markdown": "Msimamizi wa rasilimali za maji nchini Kenya, Mamlaka ya Rasilimali za Maji (WRA), ipo kwa sababu ulinaji unahitaji mpangilio. Chini ya Water Act 2016 (Vifungu 13, 16 na 20), WRA inalinda rasilimali za maji dhidi ya madhara - na miongozo yake ya umma inageuza dhamana hiyo kuwa vitendo wanafunzi wanaweza kujiunga navyo (WRA Guide, p.3).\n\nKazi za uhifadhi za WRA ni pamoja na kulinda chemichemi (springs), kutambua na kupendekeza makondono ya maji hatarini yagazishwe, kuongeza hifadhi kwa madamu ya mchanga, madamu ya udongo na ukusanyaji wa maji ya mvua kwenye mapaa au mawe, na kulinda maeneo yanayolisha mifereji ya chini ya ardhi pamoja na ukanda wa ufuo (p.3). Kitaifa, uwezo wa hifadhi ulioruhusiwa uliboreshwa kwa takriban mita za ujazo milioni 3.89, zaidi katika madamu ya Daraja C (p.6).\n\nMwanafunzi anaweza nini? Ngazi tatu. Binafsi: rekebisha au ripoti saluni zinazotoneka (dripping taps) na vyoo vinavyotiririka haraka - hasara ndogo huongezeka kwenye jengo la wanafunzi lote. Kwa pamoja: ripoti ongezeko za kipima maji kwa EcoLearn badala ya kuhitimisha sababu, na jiunge na safari za usafi zinazoweka taka nje ya mito, kwa sababu kutupa aina yoyote ya taka kwenye ukanda wa ufuo imekatazwa wazi, pamoja na kulima, kufyeka mimea ya asili, kujenga majengo ya kudumu na kuchimba udongo (p.7). Kitaasisi: fahamu kama chuo chako kinafanya kazi na Vyama vya Watumiaji wa Rasilimali za Maji (WRUA). Miongozo ni wazi: wananchi hushiriki kwa kujiunga na WRUA iliyo karibu nao na kuzingatia Water Rules 2021 (p.7).\n\nMfano chuoani (wa kufikirika): hosteli inakusanya maji ya mvua kutoka kwenye paa lake kwa umwagiliaji wa bustani, ikapunguza mahitaji ya maji yaliyotibiwa katika wiki kavu.\n\nJukumu lako: wiki hii, rekodi mvujo mmoja au tukio moja la kipima maji uliloripoti, na kanira moja ya ufuo unayoweza kumfundisha rafiki.",
+      "source_url": "https://wra.go.ke/download/conservation-and-protection-of-water-resources/",
+      "source_citation": "WRA, Conservation and Protection of Water Resources: PDF p.3, PDF p.6, PDF p.7",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Kwa nini ukanda wa ufuo ni muhimu",
+          "body": "Ukanda wa ufuo (riparian zone) ni ukingo uliolindwa wa mto au ziwa. WRA anaorodhesha vinavyokatazwa hapo: kulima au kupanda mazao, kufyeka miti au mimea ya asili, kujenga majengo ya kudumu, kutupa aina yoyote ya taka, kuchimba udongo au kufanya migodi ya kokoto, na kupanda mimea ya kigeni yenye madhara (WRA Guide, p.7). Ufuo mzima unachuja maji yanayotiririka na kutilia mbali mito - na kanira hizo zinawagusa wachuo kama zinawagusa wakulima."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Hifadhi inayopimwa na msimamizi",
+          "stat": "3.89",
+          "stat_label": "Ongezeko la kitaifa la uwezo wa hifadhi ya maji ulioruhusiwa (kwa mita za ujazo milioni), hasa katika madamu ya Daraja C",
+          "body": "WRA anapima uhifadhi kwa kupima vipimo vya kibali: madamu ya mchanga, madamu ya udongo na mabwawa madogo yanayoshika maji pale mvua inaponyesha. Ukusanyaji wa maji ya mvua kwenye mapaa na mawe uko kwenye zana hizi rasmi za hifadhi - mbinu chuo kinaweza kunakili kwa gharama ndogo.",
+          "source": "WRA, Conservation and Protection of Water Resources, PDF p.6"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Panga kila kitendo: kipi ni marufuku kwenye ukanda wa ufuo, na kipi ni kitendo cha mwanafunzi kinachoookoa maji?",
+          "categories": [
+            { "id": "prohibited", "label": "Marufuku kwenye ukanda wa ufuo" },
+            { "id": "action", "label": "Vitendo vya mwanafunzi vinavyookoa maji" }
+          ],
+          "items": [
+            {
+              "id": "i1",
+              "label": "Kulima au kupanda mazao kwenye ufuo wa mto",
+              "correct_category_id": "prohibited",
+              "explanation": "Kulima au kupanda juu ya ukanda wa ufuo ni miongoni mwa vitendo vinavyokatazwa na WRA (p.7)."
+            },
+            {
+              "id": "i2",
+              "label": "Kufyeka miti ya asili kando ya mto",
+              "correct_category_id": "prohibited",
+              "explanation": "Kufyeka miti au mimea ya asili kwenye ukanda wa ufuo kunaharibu ulinaji wa asili wa mto (p.7)."
+            },
+            {
+              "id": "i3",
+              "label": "Kutupa taka za jikoni karibu na mto",
+              "correct_category_id": "prohibited",
+              "explanation": "Kutupa aina yoyote ya taka ndani ya ukanda wa ufuo imekatazwa wazi (p.7)."
+            },
+            {
+              "id": "i4",
+              "label": "Kujiunga na WRUA ya eneo lako",
+              "correct_category_id": "action",
+              "explanation": "Miongozo ya WRA inaweka uanachama wa WRUA, pamoja na Water Rules 2021, kama njia ya wananchi ya kuingia katika ulinaji wa maji (p.7)."
+            },
+            {
+              "id": "i5",
+              "label": "Kuripoti saluni inayotoneka haraka",
+              "correct_category_id": "action",
+              "explanation": "Hasara ndogo zinazotendeka bila kukoma huongezeka chumba chumba na siku siku; kuripoti haraka ni toleo la chuo la wajibu wa ulinaji unaoendelezwa na WRA."
+            },
+            {
+              "id": "i6",
+              "label": "Kukusanya maji ya mvua kutoka mapaa",
+              "correct_category_id": "action",
+              "explanation": "Ukusanyaji wa maji ya mvua kwenye mapaa ni miongoni mwa njia za hifadhi WRA anazozipendekeza kwa makondono hatarini (p.3)."
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "title": "Kaguo la uwezeshaji wa ulinaji",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "WRA anaorodhesha vitendo vipi kama marufuku kwenye ukanda wa ufuo?",
+              "explanation": "Orodha ya vitendo vinavyokatazwa pia inajumuisha kuchimba udongo na kupanda mimea ya kigeni yenye madhara (WRA Guide, p.7).",
+              "options": [
+                { "label": "Kulima, kufyeka mimea ya asili, kujenga majengo ya kudumu, na kutupa taka.", "is_correct": true },
+                { "label": "Kupiga picha na kutazama ndege.", "is_correct": false },
+                { "label": "Kupanda mimea ya asili tu.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kwa mujibu wa miongozo ya WRA, wananchi wanashiriki vipi kulinda rasilimali za maji?",
+              "explanation": "Kujiunga na WRUA iliyo karibu na wewe ni jukumu la wananchi kama miongozo inavyosema (p.7); utoaji uliosimamiwa unahitaji kibali chini ya Water Act 2016 (KNBS 2021-2023, p.8).",
+              "options": [
+                { "label": "Kwa kujiunga na Vyama vya Watumiaji wa Rasilimali za Maji (WRUA) na kuzingatia Water Rules 2021.", "is_correct": true },
+                { "label": "Serikali kuu pekee ndiyo inaweza kutenda.", "is_correct": false },
+                { "label": "Kwa kuchukua maji waliyohitaji wenyewe.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Kitendo gani chuoani kinafuata zana za hifadhi rasmi za WRA?",
+              "explanation": "Ukusanyaji wa maji ya mvua kwenye mapaa na mawe hukaa pamoja na madamu ya mchanga na udongo kwenye njia za hifadhi za WRA (p.3).",
+              "options": [
+                { "label": "Kukusanya maji ya mvua kutoka mapaa kwa umwagiliaji wa bustani.", "is_correct": true },
+                { "label": "Kufunika eneo la ebenezi kwa zege.", "is_correct": false },
+                { "label": "Kumwagilia mashamba sahu 12 za mchana.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Uhifadhi wa maji ni kazi ya WRA pekee - wanafunzi hawana nafasi.",
+          "correction": "Miongozo ya WRA inasema kinyume: wananchi hushiriki kwa kujiunga na WRUA na kuzingatia Water Rules 2021 (p.7), na kanira za ufuo zinawafunga wote wanaotumia kingo za mito. Kurekebisha mvujoo, kuripoti ongezeko za vipima maji, na ukusanyaji wa maji ya mvua ni vitendo vya kiwango cha mwanafunzi."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Kitendo gani cha kuokoa maji hosteli au idara yako inaweza kutekeleza mwezi huu, na ni nani ambaye ungehitaji kuwashawishi ili kikufanyike?"
+        },
+        {
+          "type": "mission_link",
+          "title": "Kumbukumbu ya Mlinzi wa Maji",
+          "description": "Chukua changamoto ya Rasilimali: ripoti tukio moja la maji - mvujo au ongezeko la kipima maji - kupitia EcoLearn, na rekodi kanira moja ya ufuo wa WRA ulioeleza kwa mwanafunzi mwenzako.",
+          "challenge_domain": "resources"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Miongozo ya WRA inaorodhesha vitendo vipi kama marufuku kwenye ukanda wa ufuo?",
+          "explanation": "Orodha ya vitendo vinavyokatazwa pia inafunika kuchimba udongo na kupanda mimea ya kigeni yenye madhara (WRA Guide, p.7).",
+          "options": [
+            { "label": "Kulima, kufyeka mimea ya asili, kujenga majengo ya kudumu, na kutupa taka.", "is_correct": true },
+            { "label": "Kupiga picha na kutazama ndege.", "is_correct": false },
+            { "label": "Kupanda mimea ya asili tu.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kwa mujibu wa miongozo ya WRA, wananchi hushiriki vipi kulinda rasilimali za maji?",
+          "explanation": "Kujiunga na WRUA iliyo karibu na wewe ni jukumu la wananchi (p.7); utoaji uliosimamiwa unahitaji kibali (KNBS 2021-2023, p.8).",
+          "options": [
+            { "label": "Kwa kujiunga na WRUA na kuzingatia Water Rules 2021.", "is_correct": true },
+            { "label": "Hawawezi - WRA pekee ndiyo inaweza kutenda.", "is_correct": false },
+            { "label": "Kwa kuchukua maji waliyohitaji wenyewe.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kitendo gani chuoani kinafuata zana za hifadhi rasmi za WRA?",
+          "explanation": "Ukusanyaji wa maji ya mvua kwenye mapaa na mawe hukaa pamoja na madamu ya mchanga na udongo kwenye njia za hifadhi za WRA (p.3).",
+          "options": [
+            { "label": "Kukusanya maji ya mvua kutoka mapaa kwa umwagiliaji wa bustani.", "is_correct": true },
+            { "label": "Kufunika eneo la ebenezi kwa zege.", "is_correct": false },
+            { "label": "Kumwagilia mashamba sahu 12 za mchana.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Ni msimamizi pekee anayeweza kulinda rasilimali za maji; vitendo vya wanafunzi havina tofauti.",
+        "verdict": "myth",
+        "correction": "Miongozo ya WRA inaweka wananchi ndani ya mfumo: jiunge na WRUA, zingatia Water Rules 2021 (p.7), na heshimu marufuku za ufuo. Vitendo vya kiwango cha mwanafunzi - kurekebisha mvujoo, kuripoti ongezeko, ukusanyaji wa maji ya mvua - vinaunga mkono kazi ya ulinaji WRA inayoongoza."
+      },
+      "reflection_prompt": "Kitendo gani cha kuokoa maji hosteli au idara yako inaweza kutekeleza mwezi huu, na ni nani ambaye ungehitaji kuwashawishi ili kikufanyike?"
+    }
+  }
+}

@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import get_settings
 from app.core.database import check_db_health, warm_connection_pool
 from app.core.storage import StorageRouter
+from app.modules.ai.router import router as ai_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.auth.router import router as auth_router
 from app.modules.carbon.router import router as carbon_router
@@ -153,11 +154,7 @@ def create_app() -> FastAPI:
             "forecast_model_status": _model_artifact_status(settings.resource_model_path),
         }
 
-    @app.get("/api/ai/status", tags=["ai"])
-    def ai_gateway_status(request: Request) -> dict[str, Any]:
-        gateway: AIGateway = request.app.state.ai_gateway
-        return gateway.status_summary()
-
+    app.include_router(ai_router)
     app.include_router(auth_router)
     app.include_router(education_router)
     app.include_router(waste_router)

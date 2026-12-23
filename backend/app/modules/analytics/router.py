@@ -1,22 +1,40 @@
-"""Module 6: Institutional Sustainability Dashboard (traceable KPIs, null != 0)."""
+"""Module 6: Institutional Sustainability Dashboard (traceable KPIs, null != 0).
+
+Slice 3 (AI layer): governed management insight synthesis. The AI is fed ONLY
+``compute_institutional_dashboard`` KPI envelopes — it never computes official
+statistics itself — and every stored recommendation carries evidence pointers
+validated against the keys/values actually present in the supplied envelopes.
+"""
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, time, timedelta, timezone
+from typing import Literal
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
+from app.core.audit import log_audit
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.security import AuthenticatedUser, Role, require_roles
+from app.modules.ai.models import AIRecommendationModel
+from app.modules.ai.service import AIGovernor, AIRateLimitedError
 from app.modules.carbon.models import CarbonCalculation
 from app.modules.challenges.models import ChallengeSubmission, PointLedger
 from app.modules.education.models import AssessmentAttempt
 from app.modules.resources.models import ResourceAnomaly, ResourceReading
 from app.modules.waste.models import WasteClassification, WasteRecoveryRecord
+from app.services.ai_gateway import (
+    AIGateway,
+    AIGatewayUnavailableError,
+    AITask,
+)
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
@@ -311,3 +329,309 @@ def institutional_dashboard(
         period_end=end,
         settings=cfg,
     )
+
+
+# ------------------------------------------------------------------------------
+# Governed management insight synthesis (Slice 3 — AI layer)
+# ------------------------------------------------------------------------------
+
+# Roles an AI recommendation may be addressed to (validated backend-side).
+_INSIGHT_OWNER_ROLES = {role.value for role in Role}
+
+_INSIGHTS_SYSTEM_PROMPT = (
+    "You are the EcoLearn AI management insight synthesizer for institutional "
+    "sustainability dashboards. You receive ONLY the official KPI envelopes below, "
+    "already computed by deterministic backend code. You NEVER compute, re-derive, "
+    "or invent statistics. Rules: (1) Cite evidence ONLY by the exact KPI keys "
+    "present in the envelopes. (2) KPIs whose value is null are MISSING data — "
+    "call them 'missing', never zero, never estimate them. (3) Never claim "
+    "causation from correlation; frame recommendations as investigations or "
+    "operational actions. (4) Never recommend altering official numbers. "
+    "Return JSON: {\"recommendations\": [{\"title\": string, \"body\": string, "
+    "\"evidence\": [{\"kpi_key\": string}], \"suggested_owner_role\": string, "
+    "\"missing_data_note\": string}]}. suggested_owner_role must be one of: "
+    "management, facilities_staff, waste_staff, educator, admin. "
+    "Produce at most 5 recommendations, highest operational value first."
+)
+
+
+class InsightEvidenceRef(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kpi_key: str = Field(min_length=1, max_length=120)
+
+
+class InsightRecommendation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=3, max_length=200)
+    body: str = Field(min_length=10, max_length=2000)
+    evidence: list[InsightEvidenceRef] = Field(min_length=1, max_length=7)
+    suggested_owner_role: str | None = Field(default=None, max_length=32)
+    missing_data_note: str | None = Field(default=None, max_length=500)
+
+
+class InsightBundle(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recommendations: list[InsightRecommendation] = Field(min_length=1, max_length=5)
+
+
+class InsightDecisionRequest(BaseModel):
+    action: Literal["accept", "dismiss"]
+
+
+def _parse_insights_text(raw: str) -> InsightBundle | None:
+    """Parse a cached/plain completion into InsightBundle (None if malformed)."""
+    try:
+        return InsightBundle.model_validate(json.loads((raw or "").strip()))
+    except (ValueError, TypeError, ValidationError):
+        return None
+
+
+def _sanitize_insight_evidence(
+    rec: InsightRecommendation, kpi_map: dict[str, dict]
+) -> tuple[list[dict], int]:
+    """Rebuild evidence strictly from the supplied envelopes.
+
+    Unknown KPI keys are dropped (counted and reported honestly); every kept
+    evidence pointer's value/unit/period/method come from the ENVELOPE row, never
+    from model text, so the AI cannot attach invented numbers to a real key.
+    """
+    evidence: list[dict] = []
+    dropped = 0
+    for ref in rec.evidence:
+        kpi = kpi_map.get(ref.kpi_key)
+        if kpi is None:
+            dropped += 1
+            continue
+        evidence.append(
+            {
+                "kpi_key": kpi["key"],
+                "value": kpi["value"],
+                "unit": kpi["unit"],
+                "status": kpi["status"],
+                "period": kpi["period"],
+                "calculation_method": kpi["calculation_method"],
+                "contains_synthetic_data": kpi["contains_synthetic_data"],
+            }
+        )
+    return evidence, dropped
+
+
+def _list_recommendation_rows(db: Session, limit: int = 100) -> list[dict]:
+    rows = (
+        db.execute(select(AIRecommendationModel).order_by(desc(AIRecommendationModel.created_at)).limit(limit))
+        .scalars()
+        .all()
+    )
+    return [_recommendation_payload(row) for row in rows]
+
+
+def _recommendation_payload(row: AIRecommendationModel) -> dict:
+    return {
+        "id": str(row.id),
+        "kind": row.kind,
+        "status": row.status,
+        "title": row.title,
+        "body": row.body,
+        "evidence": row.evidence_json or [],
+        "suggested_owner_role": row.suggested_owner_role,
+        "period_label": row.period_label,
+        "is_synthetic": row.is_synthetic,
+        "missing_data_note": row.missing_data_note,
+        "provider": row.provider,
+        "model": row.model,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "decided_at": row.decided_at.isoformat() if row.decided_at else None,
+        "decided_by": str(row.decided_by_user_id) if row.decided_by_user_id else None,
+    }
+
+
+def _unavailable_payload(db: Session, message: str) -> dict:
+    return {
+        "status": "unavailable",
+        "message": message,
+        "recommendations": _list_recommendation_rows(db),
+    }
+
+
+@router.post("/insights/refresh")
+def refresh_ai_insights(
+    request: Request,
+    user: AuthenticatedUser = Depends(require_roles(Role.MANAGEMENT, Role.ADMIN)),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Governed AI synthesis over institutional KPI envelopes (management/admin only).
+
+    The prompt is fed ONLY the ``compute_institutional_dashboard`` envelopes — the
+    AI never computes official statistics. Evidence is sanitized on return: any
+    recommendation citing KPI keys absent from the envelopes is dropped, and kept
+    evidence values are copied from the envelopes (never from model text).
+    Missing KPI data is labeled 'missing', never zero, never invented. Gateway
+    disabled or all providers failed -> status "unavailable" with an honest
+    message, NO fabricated rows, and previously stored recommendations returned.
+    """
+    gateway: AIGateway = request.app.state.ai_gateway
+    envelope = compute_institutional_dashboard(db=db, include_synthetic=False, settings=settings)
+    kpi_map = {kpi["key"]: kpi for kpi in envelope["kpis"]}
+
+    messages = [
+        {"role": "system", "content": _INSIGHTS_SYSTEM_PROMPT},
+        # The user message is EXACTLY the official envelope JSON — nothing else.
+        {"role": "user", "content": json.dumps(envelope, ensure_ascii=False)},
+    ]
+    parsed_holder: dict[str, object] = {}
+
+    def invoke():
+        parsed, resp = gateway.generate_json(
+            AITask.DEEP_REASONING_SYNTHESIS,
+            messages,
+            InsightBundle,
+            temperature=0.1,
+            max_tokens=1500,
+        )
+        parsed_holder["parsed"] = parsed
+        return resp
+
+    try:
+        resp, _meta = AIGovernor().run(
+            db,
+            user=user,
+            request=request,
+            task=AITask.DEEP_REASONING_SYNTHESIS.value,
+            scope="analytics_insights",
+            payload_for_cache={"period": envelope["period"], "kpis": envelope["kpis"]},
+            settings=settings,
+            cacheable=True,
+            invoke=invoke,
+        )
+    except AIRateLimitedError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "limit": exc.limit,
+                "used": exc.used,
+                "reset_at": exc.reset_at.isoformat(),
+                "timezone": settings.ai_rate_limit_timezone,
+            },
+        )
+    except AIGatewayUnavailableError:
+        # Governor already committed honest failure telemetry + the consumed slot.
+        return _unavailable_payload(
+            db,
+            "AI insight synthesis is unavailable right now — no new insights were "
+            "generated and nothing was fabricated. Previously stored recommendations "
+            "are listed.",
+        )
+    except Exception:
+        # Governor contract: unknown failures persist nothing; caller rolls back.
+        db.rollback()
+        return _unavailable_payload(
+            db,
+            "AI insight synthesis failed schema validation or errored — no new "
+            "insights were stored. Previously stored recommendations are listed.",
+        )
+
+    # Cache hits return before invoke() runs: re-parse from the completion text.
+    parsed = parsed_holder.get("parsed")
+    if parsed is None and resp is not None and getattr(resp, "text", ""):
+        parsed = _parse_insights_text(resp.text)
+    if parsed is None:
+        db.rollback()
+        return _unavailable_payload(
+            db,
+            "AI insight synthesis returned an unparseable response — no new "
+            "insights were stored. Previously stored recommendations are listed.",
+        )
+
+    kept_rows: list[AIRecommendationModel] = []
+    dropped_titles: list[str] = []
+    for rec in parsed.recommendations:
+        evidence, dropped = _sanitize_insight_evidence(rec, kpi_map)
+        if dropped:
+            dropped_titles.append(rec.title)
+        if not evidence:
+            # Every cited KPI key was unknown -> the recommendation is ungrounded.
+            continue
+        owner = rec.suggested_owner_role
+        if owner is not None and owner not in _INSIGHT_OWNER_ROLES:
+            owner = None  # never store an invented owner role
+        missing_keys = [kpi["key"] for kpi in envelope["kpis"] if kpi["value"] is None]
+        missing_note = (
+            f"Backend-labeled missing data (never zero): {', '.join(missing_keys)}"
+            if missing_keys
+            else rec.missing_data_note
+        )
+        row = AIRecommendationModel(
+            kind="management_insight",
+            status="proposed",
+            title=rec.title,
+            body=rec.body,
+            evidence_json=evidence,
+            suggested_owner_role=owner,
+            period_label=envelope["period"],
+            is_synthetic=bool(envelope.get("contains_synthetic_data"))
+            or any(e["contains_synthetic_data"] for e in evidence),
+            missing_data_note=missing_note,
+            provider=resp.provider,
+            model=resp.model,
+            created_by_user_id=user.id,
+        )
+        db.add(row)
+        kept_rows.append(row)
+    db.commit()
+
+    body: dict = {"status": "ok", "recommendations": _list_recommendation_rows(db)}
+    if dropped_titles:
+        body["message"] = (
+            f"{len(dropped_titles)} AI recommendation(s) were dropped because their "
+            "evidence cited KPI keys not present in the official envelopes."
+        )
+    return body
+
+
+@router.get("/insights")
+def list_ai_insights(
+    _: AuthenticatedUser = Depends(require_roles(Role.MANAGEMENT, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Stored AI recommendations (undecided + decided), newest first."""
+    return _list_recommendation_rows(db)
+
+
+@router.post("/insights/{recommendation_id}/decision")
+def decide_ai_insight(
+    recommendation_id: UUID,
+    payload: InsightDecisionRequest,
+    request: Request,
+    user: AuthenticatedUser = Depends(require_roles(Role.MANAGEMENT, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Accept/dismiss a stored recommendation. 409 once already decided (audited)."""
+    row = db.get(AIRecommendationModel, recommendation_id)
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Insight not found.")
+    if row.status != "proposed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Insight already decided (status='{row.status}').",
+        )
+    before = {"status": row.status}
+    row.status = "accepted" if payload.action == "accept" else "dismissed"
+    row.decided_by_user_id = user.id
+    row.decided_at = datetime.now(timezone.utc)
+    log_audit(
+        db,
+        actor_user_id=user.id,
+        action="analytics.insight.decided",
+        entity_type="ai_recommendation",
+        entity_id=str(row.id),
+        before_state=before,
+        after_state={"status": row.status, "action": payload.action},
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    db.refresh(row)
+    return _recommendation_payload(row)

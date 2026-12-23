@@ -1,0 +1,359 @@
+{
+  "lesson_slug": "e-waste-responsibly",
+  "topic_slug": "waste-management",
+  "is_new_lesson": true,
+  "estimated_minutes": 12,
+  "sdg_focus": ["SDG 11", "SDG 12"],
+  "translations": {
+    "en": {
+      "title": "E-Waste: Special Waste Needs Special Handling",
+      "learning_objective": "Classify common devices into NEMA's WEEE categories and apply consumer do's and don'ts for storing and disposing of e-waste.",
+      "body_markdown": "That drawer of dead chargers in your room? Multiply it by every student in Kenya and you see why NEMA published simplified e-waste guidelines. E-waste generation has escalated due to increased access to low-quality electronic goods, high obsolescence rates, and obsolete donated equipment (NEMA E-Waste Guidelines, p.7).\n\nE-waste is special waste. Its components need careful containment - proper storage protects parts meant for reclamation and helps contain hazardous materials (p.37). So NEMA sorts it into categories in Table 4.1: Category 1 large household appliances (stoves, washing machines, refrigerators, air conditioners, microwaves); Category 2 small household appliances (vacuum cleaners, iron boxes, toasters); Category 3 IT and telecommunications (PCs, phones, calculators); Category 4 consumer equipment (TVs, radios, DVD players); Category 5 lighting (fluorescent lamps); Category 6 electrical and electronic tools (drills, saws, sewing machines) - and more (p.32).\n\nConsumers sit at the start of the e-waste chain, and the rules are clear. Do: consider refurbishers for revival; use manufacturer or importer take-back systems where they exist; segregate e-waste from other waste; take it to buy-back centres, collection centres or material recovery facilities; use colour-coded bags or bins (p.36). Don't: dispose of e-waste by burying, dumping at a dumpsite, or abandoning it anywhere other than a collection centre or licensed recycling facility (p.36).\n\nStorage matters too: keep items covered and protected from moisture, dust and fire sources, separated in well-marked containers (p.37). In Kenya, institutions such as the WEEE Centre play a critical role in collection and recycling (p.13).\n\nYour action: this week, rescue one device from that drawer - refurbish it, return it through take-back, or deliver it to a collection centre.",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2025/11/E-WASTE-GUIDELINES.pdf",
+      "source_citation": "NEMA, E-Waste Management in Kenya - Simplified Guidelines: PDF p.32, section 4.1, Table 4.1; PDF p.36 (Users/Consumers; Generators and Handlers); PDF p.37 (Storage of E-Waste; collection rules)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Why e-waste is its own stream",
+          "body": "E-waste is not ordinary rubbish. Its components require containment - the guidelines state that proper storage protects components intended for reclamation and aids in the containment of hazardous materials (p.37). That is why e-waste is segregated from other waste, stored under specific conditions, and routed only to collection centres or licensed recyclers - never buried, dumped or abandoned."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Know the categories",
+          "stat": "7",
+          "stat_label": "E-waste categories captured in NEMA's Table 4.1 - from fridges and washing machines to phones and fluorescent lamps (the table continues)",
+          "body": "Category 3 (IT and telecommunications: PCs, phones, calculators) is where campus life generates the most e-waste. Whatever the category, the destination is the same: a collection centre or licensed recycler - never a dumpsite.",
+          "source": "NEMA E-Waste Guidelines, PDF p.32, Table 4.1"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Consumer duties from NEMA's guidelines: sort each action into Do or Don't.",
+          "categories": [
+            { "id": "do", "label": "Do - required of consumers" },
+            { "id": "dont", "label": "Don't - prohibited disposal" }
+          ],
+          "items": [
+            {
+              "id": "d1",
+              "label": "Segregate e-waste from other waste",
+              "correct_category_id": "do",
+              "explanation": "Segregation facilitates collection, treatment and recycling (p.36)."
+            },
+            {
+              "id": "d2",
+              "label": "Use manufacturer take-back systems where they exist",
+              "correct_category_id": "do",
+              "explanation": "Take-back systems are an official consumer route (p.36)."
+            },
+            {
+              "id": "d3",
+              "label": "Take items to a buy-back or collection centre",
+              "correct_category_id": "do",
+              "explanation": "Buy-back centres, collection centres and material recovery facilities are the proper destinations (p.36)."
+            },
+            {
+              "id": "d4",
+              "label": "Bury e-waste",
+              "correct_category_id": "dont",
+              "explanation": "Burying is explicitly listed among prohibited disposal methods (p.36)."
+            },
+            {
+              "id": "d5",
+              "label": "Dump e-waste at a dumpsite",
+              "correct_category_id": "dont",
+              "explanation": "Dumping at a dumpsite is prohibited for e-waste generators and handlers (p.36)."
+            },
+            {
+              "id": "d6",
+              "label": "Abandon e-waste wherever convenient",
+              "correct_category_id": "dont",
+              "explanation": "Abandoning waste anywhere other than a collection centre or licensed facility is prohibited (p.36)."
+            }
+          ]
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Your laptop finally dies. It still contains a working screen and battery. What is the responsible route?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Put it in the general waste bin - it is just one laptop.",
+              "feedback": "Prohibited. E-waste may not be abandoned with general waste; consumers must segregate it and use collection routes (p.36)."
+            },
+            {
+              "id": "b",
+              "label": "Check the manufacturer's or importer's take-back system, or deliver it to a collection centre such as the WEEE Centre; keep it covered and dry in a marked container until then.",
+              "feedback": "Correct. Take-back first, then collection centres; interim storage must protect items from moisture, dust and fire sources (pp.13, 36, 37)."
+            },
+            {
+              "id": "c",
+              "label": "Store it loose in a damp storeroom until you decide.",
+              "feedback": "Poor storage damages reclaimable components and risks hazardous releases - items must be covered, dry, and separated in well-marked containers (p.37)."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Reinforce the sequence: revive (refurbish) - return (take-back) - deliver (collection centre or licensed recycler). Storage rules apply while the device waits."
+        },
+        {
+          "type": "quiz",
+          "title": "E-waste practice",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Your department replaces ten fluorescent lamps. Which category do the old lamps belong to, and where do they go?",
+              "explanation": "Lighting, including fluorescent lamps, is Category 5 (p.32); disposal routes are collection centres or licensed facilities (p.36).",
+              "options": [
+                { "label": "Category 5 (lighting) - to a collection centre or licensed recycler.", "is_correct": true },
+                { "label": "General waste - lamps are harmless.", "is_correct": false },
+                { "label": "Category 3 (IT) - to the bin outside the lab.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Which statement about consumer duties is correct?",
+              "explanation": "Consumers are e-waste generators with explicit duties (p.36); large generators additionally need contractual arrangements with NEMA-licensed handlers.",
+              "options": [
+                { "label": "Consumers must segregate e-waste and may use take-back systems where they exist.", "is_correct": true },
+                { "label": "Consumers may bury small devices.", "is_correct": false },
+                { "label": "Only large generators have duties.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "While waiting for collection day, how should e-waste be stored?",
+              "explanation": "Storage rules exist to preserve reclaimable components and contain hazardous materials (p.37).",
+              "options": [
+                { "label": "Covered, protected from moisture, dust and fire sources, separated in well-marked containers.", "is_correct": true },
+                { "label": "Loose, outdoors, exposed to the rain.", "is_correct": false },
+                { "label": "Burned to save space.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "A single dead phone in the general bin is harmless.",
+          "correction": "Myth. Consumer duties apply to every item: segregate e-waste from other waste and use take-back, buy-back or collection centres (NEMA E-Waste Guidelines, p.36). Abandoning e-waste with general waste is prohibited - and multiplied by millions of devices, 'just one' becomes the problem."
+        },
+        {
+          "type": "reflection",
+          "prompt": "How many dead or idle devices are in your room right now? Choose one and decide its route - refurbisher, take-back, or collection centre - before the week ends."
+        },
+        {
+          "type": "mission_link",
+          "title": "Drawer Rescue Mission",
+          "description": "Take the Waste challenge: run a one-room e-waste sweep - count idle devices, classify them by NEMA's Table 4.1, and log the one you delivered to a collection point or take-back.",
+          "challenge_domain": "waste"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Which category of NEMA's Table 4.1 covers PCs, phones and calculators?",
+          "explanation": "Table 4.1 lists IT and telecommunications equipment as Category 3 (p.32).",
+          "options": [
+            { "label": "Category 3 - IT and telecommunications.", "is_correct": true },
+            { "label": "Category 1 - large household appliances.", "is_correct": false },
+            { "label": "Category 5 - lighting.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Which disposal methods do the guidelines explicitly prohibit?",
+          "explanation": "These prohibitions protect people and the environment - collection centres and licensed facilities are the only legal routes (p.36).",
+          "options": [
+            { "label": "Burying, dumping at a dumpsite, and abandoning e-waste anywhere other than a collection centre.", "is_correct": true },
+            { "label": "Using colour-coded bags or bins.", "is_correct": false },
+            { "label": "Delivering e-waste to licensed recyclers.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Why does e-waste need special handling?",
+          "explanation": "Proper storage protects reclaimable components and aids containment of hazardous materials (p.37).",
+          "options": [
+            { "label": "Its components require containment of hazardous materials and careful storage for reclamation.", "is_correct": true },
+            { "label": "It is heavier than other waste streams.", "is_correct": false },
+            { "label": "It cannot be stored at all.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Small electronics can go in the general bin because one device makes no difference.",
+        "verdict": "myth",
+        "correction": "The guidelines prohibit abandoning e-waste anywhere other than a collection centre or licensed recycling facility, regardless of size (NEMA E-Waste Guidelines, p.36). Consumers must segregate e-waste and use take-back or collection routes - at national scale, millions of 'just one' devices are exactly why e-waste is special waste."
+      },
+      "reflection_prompt": "How many dead or idle devices are in your room right now? Choose one and decide its route - refurbisher, take-back, or collection centre - before the week ends."
+    },
+    "sw": {
+      "title": "Taka za Kielektroniki: Taka Maalum Zinahitaji Utunzi Maalum",
+      "learning_objective": "Kuainisha vifaa vya kawaida kwenye jamii za WEEE za NEMA na kutumia kanira za 'fanya' na 'usifanye' za watumiaji katika kuhifadhi na kutupa taka za kielektroniki (e-waste).",
+      "body_markdown": "Droo ya chaja zilizokufa chumbani mwako? Zidisha kwa kila mwanafunzi nchini Kenya na utaona kwa nini NEMA ilitoa miongozo rahisi ya taka za kielektroniki. Uzalishaji wa taka hizi umeongezeka kwa sababu ya kuenea kwa bidhaa za kielektroniki za ubora wa chini, kufeli haraka kwa vifaa, na michango ya vifaa ambavyo kimepitwa na wakati (NEMA E-Waste Guidelines, p.7).\n\nTaka za kielektroniki ni taka maalum. Sehemu zake zinahitaji kufungwa kwa makini - uhifadhi mwema unalinda sehemu zinazolenga kurejeshwa na husaidia kunasa vifaa vya hatari (p.37). Kwa hiyo NEMA inaigawa katika jamii (categories) za Jedwali 4.1: Jamii 1 vifaa vikubwa vya nyumbani (jiko, mashine ya kufua, friji, viyoyozi, microwave); Jamii 2 vifaa vidogo vya nyumbani (vakamu, upasu wa nyumbani, toastaa); Jamii 3 IT na mawasiliano (kompyuta, simu, kokotoa); Jamii 4 vifaa vya burudani (TV, redio, vifaa vya DVD); Jamii 5 mwanga (taa za fluorescent); Jamii 6 zana za umeme (drilli, msumeno, mashine ya kuvunja) - na zaidi (p.32).\n\nWatumiaji wako mwanzoni mwa mnyororo wa taka hizi, na kanira ni wazi. Fanya: fikiria warekebishaji (refurbishers) ili vifaa virejeshwe upya; tumia mifumo ya kurejesha (take-back) ya mtengenezaji au msingizaji inapokuwepo; tutenganishe taka za kielektroniki na taka nyingine; zipeleke vituoni vya kununua-upya (buy-back), vituo vya ukusanyaji au vituo vya urejesho wa vifaa; tumia mifuko au vikapu vya rangi tofauti (p.36). Usifanye: kutupa taka hizi kwa kuzikwa, kuzitupa bapa la taka, au kuziacha popote isipokuwa kituo cha ukusanyaji au kiwanda cha uchakavu kilichoidhinishwa (p.36).\n\nUhifadhi pia ni muhimu: funika vifaa na vilinde kutoka unyevu, vumbi na vyanzo vya moto, na vitenganishe kwenye vyombo vilivyoandikwa vizuri (p.37). Kenya, taasisi kama WEEE Centre zina nafasi muhimu ya ukusanyaji na uchakavu (p.13).\n\nJukumu lako: wiki hii, okoa kifaa kimoja drooni - kirekebishe, kirudishe kwa take-back, au kifikishe kituo cha ukusanyaji.",
+      "source_url": "https://nema.go.ke/wp-content/uploads/2025/11/E-WASTE-GUIDELINES.pdf",
+      "source_citation": "NEMA, E-Waste Management in Kenya - Simplified Guidelines: PDF p.32, section 4.1, Table 4.1; PDF p.36 (Users/Consumers; Generators and Handlers); PDF p.37 (Storage of E-Waste; collection rules)",
+      "content_blocks": [
+        {
+          "type": "explanation_card",
+          "heading": "Kwa nini taka za kielektroniki ni mitaro yake wenyewe",
+          "body": "Taka za kielektroniki si taka za kawaida. Sehemu zake zinahitaji kufungwa - miongozo inasema kuwa uhifadhi mwema unalinda sehemu zinazolenga kurejeshwa na husaidia kunasa vifaa vya hatari (p.37). Ndiyo maana taka hizi zinatenganishwa na taka nyingine, zinahifadhiwa chini ya masharti maalum, na zinaelekezwa vituoni vya ukusanyaji au wachakataji walioidhinishwa tu - hazikwi, hazitupwi bapa la taka, wala haziachwi."
+        },
+        {
+          "type": "visual_card",
+          "heading": "Fahamu jamii",
+          "stat": "7",
+          "stat_label": "Jamii za taka za kielektroniki zilizorekodiwa kwenye Jedwali 4.1 cha NEMA - kutoka friji na mashine za kufua hadi simu na taa (jedwali linaendelea)",
+          "body": "Jamii 3 (IT na mawasiliano: kompyuta, simu, kokotoa) ndiyo chuo kinazalisha zaidi. Jamii iwe yapi, marudio ni lile lile: kituo cha ukusanyaji au mchakataji aliyeidhinishwa - si bapa la taka.",
+          "source": "NEMA E-Waste Guidelines, PDF p.32, Table 4.1"
+        },
+        {
+          "type": "drag_sort",
+          "instruction": "Kanira za watumiaji kutoka miongozo ya NEMA: panga kila kitendo kwenye Fanya au Usifanye.",
+          "categories": [
+            { "id": "do", "label": "Fanya - wajibu wa watumiaji" },
+            { "id": "dont", "label": "Usifanye - kutupa kunakatazwa" }
+          ],
+          "items": [
+            {
+              "id": "d1",
+              "label": "Tenganisha taka za kielektroniki na taka nyingine",
+              "correct_category_id": "do",
+              "explanation": "Kutenganisha hufanikisha ukusanyaji, matibabu na uchakavu (p.36)."
+            },
+            {
+              "id": "d2",
+              "label": "Tumia mifumo ya kurejesha (take-back) ya mtengenezaji inapokuwepo",
+              "correct_category_id": "do",
+              "explanation": "Mifumo ya take-back ni njia rasmi ya watumiaji (p.36)."
+            },
+            {
+              "id": "d3",
+              "label": "Kifikisha vifaa vituo cha kununua-upya au ukusanyaji",
+              "correct_category_id": "do",
+              "explanation": "Vituo vya kununua-upya, vituo vya ukusanyaji na vituo vya urejesho wa vifaa ni malengo sahihi (p.36)."
+            },
+            {
+              "id": "d4",
+              "label": "Zika taka za kielektroniki",
+              "correct_category_id": "dont",
+              "explanation": "Kuzika imeorodheshwa wazi miongoni mwa njia za kutupa zinazokatazwa (p.36)."
+            },
+            {
+              "id": "d5",
+              "label": "Zitupa bapa la taka",
+              "correct_category_id": "dont",
+              "explanation": "Kutupa bapa la taka kunakatazwa kwa wazalidhuru na washughulikiaji wa taka hizi (p.36)."
+            },
+            {
+              "id": "d6",
+              "label": "Ziache popote urahisi",
+              "correct_category_id": "dont",
+              "explanation": "Kuacha taka popote isipokuwa kituo cha ukusanyaji au kiwanda kilichoidhinishwa kunakatazwa (p.36)."
+            }
+          ]
+        },
+        {
+          "type": "scenario_decision",
+          "situation": "Laptop yako imekufa kabisa, lakini bado ina skrini na betri zinazofanya kazi. Njia yenye uwajibikaji ni ipi?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Iweke kwenye kikapu cha taka za jumla - ni laptop moja tu.",
+              "feedback": "Inakatazwa. Taka za kielektroniki haziwezi kuachwa pamoja na taka za jumla; watumiaji wanapaswa kuzitenganisha na kutumia njia za ukusanyaji (p.36)."
+            },
+            {
+              "id": "b",
+              "label": "Angalia mfumo wa kurejesha (take-back) wa mtengenezaji au msingizaji, au kifikishe kituo cha ukusanyaji kama WEEE Centre; kwa wakati huo iweke ikiwa imewekwa funiko na kavu kwenye chombo kilichoandikwa.",
+              "feedback": "Sahihi. Kwanza take-back, kisha vituo vya ukusanyaji; uhifadhi wa muda unapaswa kuilinda dhidi ya unyevu, vumbi na vyanzo vya moto (pp.13, 36, 37)."
+            },
+            {
+              "id": "c",
+              "label": "Ihifadhi bila funiko kwenye ghala lenye unyevu hadi uamue.",
+              "feedback": "Uhifadhi mbovu unaharibu sehemu zinazoweza kurejeshwa na kuweka hatari ya kutoa vifaa vya sumu - vifaa vinapaswa kufunikwa, kukavu, na kutenganishwa kwenye vyombo vilivyoandikwa vizuri (p.37)."
+            }
+          ],
+          "best_option_id": "b",
+          "teaching_note": "Kaimisha mfuatano: ushushe upya (rejefa) - rudisha (take-back) - kifikisha (kituo cha ukusanyaji au mchakataji aliyeidhinishwa). Kanira za uhifadhi zinatumia kipindi kifaa kinangoja."
+        },
+        {
+          "type": "quiz",
+          "title": "Mazoezi ya taka za kielektroniki",
+          "practice": true,
+          "questions": [
+            {
+              "prompt": "Idara yako inabadilisha taa kumi za fluorescent. Jamii gani taa za zamani huelekea, na zinaenda wapi?",
+              "explanation": "Mwanga, ikiwemo taa za fluorescent, ni Jamii 5 (p.32); njia za kutupa ni vituo vya ukusanyaji au vituo vilivyoidhinishwa (p.36).",
+              "options": [
+                { "label": "Jamii 5 (mwanga) - kituo cha ukusanyaji au mchakataji aliyeidhinishwa.", "is_correct": true },
+                { "label": "Taka za jumla - taa haziwa madhara.", "is_correct": false },
+                { "label": "Jamii 3 (IT) - kikapu cha nje ya maabara.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Taarifa gani kuhusu wajibu wa watumiaji ni sahihi?",
+              "explanation": "Watumiaji ni wazalidhuru wa taka hizi wenye wajibu wazi (p.36); wazalidhuru wakubwa zaidi wanahitaji mikataba na washughulikiaji walioidhinishwa na NEMA.",
+              "options": [
+                { "label": "Watumiaji wanapaswa kutenganisha taka hizi na kutumia take-back inapokuwepo.", "is_correct": true },
+                { "label": "Watumiaji wanaweza kuzika vifaa vidogo.", "is_correct": false },
+                { "label": "Wazalidhuru wakubwa pekee ndio wana wajibu.", "is_correct": false }
+              ]
+            },
+            {
+              "prompt": "Ukisubiri siku ya ukusanyaji, taka hizi zinahifadhiwejepi?",
+              "explanation": "Kanira za uhifadhi zipo kulinda sehemu zinazorejeshwa na kunasa vifaa vya hatari (p.37).",
+              "options": [
+                { "label": "Zikiwa na funiko, zilindwa kutoka unyevu, vumbi na moto, zikitenganishwa kwenye vyombo vilivyoandikwa vizuri.", "is_correct": true },
+                { "label": "Bila mpangilio, nje, zikitwa na mvua.", "is_correct": false },
+                { "label": "Zikunguzwe kupunguza nafasi.", "is_correct": false }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "misconception_check",
+          "claim": "Simu moja iliyokufa kwenye kikapu cha jumla haisababishi madhara.",
+          "correction": "Si kweli. Wajibu wa watumiaji unamgusa kila kifaa: tenga taka za kielektroniki na taka nyingine na tumia take-back, kununua-upya au vituo vya ukusanyaji (NEMA E-Waste Guidelines, p.36). Kuacha taka hizi na taka za jumla kunakatazwa - na kwa mamilioni ya vifaa, 'moja tu' ndiyo tatizo."
+        },
+        {
+          "type": "reflection",
+          "prompt": "Vifaa vingapi vilivyojificha au vimekufa viko chumbani mwako sasa? Chagua kimoja na uamue njia yake - mrekebishaji, take-back, au kituo cha ukusanyaji - kabla wiki iishe."
+        },
+        {
+          "type": "mission_link",
+          "title": "Jukumu la Kukomba Droo",
+          "description": "Chukua changamoto ya Taka: fanya uwindaji wa taka za kielektroniki kwenye chumba kimoja - hesabu vifaa vilivyofifia, viainishe kwa Jedwali 4.1 cha NEMA, na rekodi kile ulichofikisha kituoni au kwa take-back.",
+          "challenge_domain": "waste"
+        }
+      ],
+      "assessment_questions": [
+        {
+          "prompt": "Jamii gani ya Jedwali 4.1 cha NEMA inafunika kompyuta, simu na kokotoa?",
+          "explanation": "Jedwali 4.1 linaorodhesha vifaa vya IT na mawasiliano kama Jamii 3 (p.32).",
+          "options": [
+            { "label": "Jamii 3 - IT na mawasiliano.", "is_correct": true },
+            { "label": "Jamii 1 - vifaa vikubwa vya nyumbani.", "is_correct": false },
+            { "label": "Jamii 5 - mwanga.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Njia zipi za kutupa zimekatazwa wazi na miongozo?",
+          "explanation": "Marufuku haya yanawalinda watu na mazingira - vituo vya ukusanyaji na vituo vilivyoidhinishwa pekee ndivyo njia halali (p.36).",
+          "options": [
+            { "label": "Kuzika, kuzitupa bapa la taka, na kuziacha popote isipokuwa kituo cha ukusanyaji.", "is_correct": true },
+            { "label": "Kutumia mifuko au vikapu vya rangi tofauti.", "is_correct": false },
+            { "label": "Kuzifikisha kwa wachakataji walioidhinishwa.", "is_correct": false }
+          ]
+        },
+        {
+          "prompt": "Kwa nini taka za kielektroniki zinahitaji utunzi maalum?",
+          "explanation": "Uhifadhi mwema unalinda sehemu zinazorejeshwa na husaidia kunasa vifaa vya hatari (p.37).",
+          "options": [
+            { "label": "Sehemu zake zinahitaji kunasa vifaa vya hatari na uhifadhi wa makini kwa ajili ya kurejeshwa.", "is_correct": true },
+            { "label": "Ni nzito kuliko mitaro mingine ya taka.", "is_correct": false },
+            { "label": "Haziwezi kuhifadhiwa kabisa.", "is_correct": false }
+          ]
+        }
+      ],
+      "misconception_check": {
+        "claim": "Vifaa vidogo vya kielektroniki vinaweza kwenda kikapuni cha jumla kwa sababu kifaa kimoja hakileti tofauti.",
+        "verdict": "myth",
+        "correction": "Miongozo inakataza kuacha taka za kielektroniki popote isipokuwa kituo cha ukusanyaji au kiwanda kilichoidhinishwa, iwe ni kikubwa au kidogo (NEMA E-Waste Guidelines, p.36). Watumiaji wanapaswa kuzitenganisha na kutumia take-back au vituo vya ukusanyaji - kwa kiwango cha kitaifa, mamilioni ya vifaa vya 'moja tu' ndiyo sababu taka hizi ni maalum."
+      },
+      "reflection_prompt": "Vifaa vingapi vilivyojificha au vimekufa viko chumbani mwako sasa? Chagua kimoja na uamue njia yake - mrekebishaji, take-back, au kituo cha ukusanyaji - kabla wiki iishe."
+    }
+  }
+}
