@@ -19,10 +19,10 @@
 | 12 | Existing waste classification behaviour remains unchanged | ✅ | No changes to `waste_cv.py` or `ml/` (verified via git history); `python -m pytest tests -q` full-suite green including pre-existing waste classification tests |
 
 ## Regression gates
-- [ ] Full backend suite: `cd backend; python -m pytest tests -q`
-- [ ] Frontend typecheck + build: `cd frontend; npm run build`
-- [ ] PostgreSQL parity (not SQLite alone): docker compose PostgreSQL run of Alembic migrations + seed + key queries (or documented limitation)
-- [ ] `npm run typecheck`
+- [x] Full backend suite on the COMMITTED tree (isolated worktree @ c51b2d0): `python -m pytest tests -q` → **265 passed** (includes 4 student-workspace tests from the integrated workstream)
+- [x] Frontend on the COMMITTED tree (isolated worktree): `npm run build` (tsc --noEmit && vite build) → ✓ built; `npm run typecheck` → exit 0
+- [x] PostgreSQL parity: the AI-layer migrations + seed were applied to the LIVE hosted Supabase (PostgreSQL 16) and verified read-only — stronger than a docker-parity run; SQLite is used only by the offline test suite
+- [x] `npm run typecheck`
 
 ## Results log
 - 2026-12-22: Baseline before changes — `python -m pytest tests -q` → 127 passed.
@@ -32,3 +32,7 @@
 - 2026-12-23: Slice 5 (SQL deliverable) — `python scripts/generate_ai_layer_sql.py --check` → byte-identical (371,824 bytes); SQL file NEVER executed by CI/agents; delivered for manual Supabase SQL Editor run (adds RLS policies; schema/seeds already applied via Alembic + seed).
 - 2026-12-23: LIVE hosted Supabase (user-authorized) — `alembic upgrade 0003_education_ai_tables` (0002+0003 only; other workstream's 0004 deliberately not applied) then `python backend/seed.py` → 18 lessons/42 translations/21 assessments inserted, baseline counters all 0 (idempotent); read-only verification: 21 lessons, 42 translations (41 approved), 22 assessments, 64 questions, 6 AI tables present, showcase (e-waste-responsibly, sw) unapproved, existing 12 users untouched.
 - 2026-12-23: Branch pushed — `git push -u origin feature/ai-layer` → new remote branch (PR link available; NOT merged).
+- 2026-12-24: Slice 4 (frontend AI UI) — `npm run build` + `npm run typecheck` exit 0; unsafe-render scan: no dangerouslySetInnerHTML/eval in any new file; 429 contract mismatches found and handled client-side (documented in slice report).
+- 2026-12-24: Workstreams integrated — parallel student-workspace + notifications workstream adopted atomically (commit c51b2d0); additive Alembic 0004_notifications_table applied to live Supabase (`alembic upgrade head` → 0004 at head).
+- 2026-12-24: Seed challenges verified live: 5/5 active with evidence-required descriptions (read-only check after `python backend/seed.py` → challenges_inserted: 5, all other counters 0).
+- 2026-12-24: FINAL GATES on the exact committed tree in an isolated git worktree: backend 265/265 passed; frontend build + typecheck green. Worktree removed after verification.
