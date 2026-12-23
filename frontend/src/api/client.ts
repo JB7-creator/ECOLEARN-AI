@@ -62,14 +62,24 @@ export const API_BASE_URL = (
 )?.replace(/\/+$/, "") || "http://localhost:8000";
 
 /** Error carrying the HTTP status so callers can distinguish
- *  401 (session invalid) from 403 (role not permitted) from 5xx (server down). */
+ *  401 (session invalid) from 403 (role not permitted) from 5xx (server down).
+ *  `code` is the backend envelope code (e.g. "RATE_LIMITED") and `body` keeps the
+ *  raw parsed envelope so feature code can inspect structured fields (e.g. the
+ *  429 quota payload) without re-fetching. */
 export class ApiError extends Error {
   readonly status: number;
+  readonly code: string | null;
+  readonly body: unknown;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, body?: unknown) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.body = body ?? null;
+    this.code =
+      typeof body === "object" && body !== null && "code" in body
+        ? String((body as { code: unknown }).code)
+        : null;
   }
 }
 
@@ -93,13 +103,21 @@ export async function apiRequest<T>(
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let body: unknown = null;
     try {
-      const err = await res.json();
-      message = err.message || err.detail || message;
+      body = await res.json();
+      const envelope = body as { message?: unknown; detail?: unknown } | null;
+      if (typeof envelope?.message === "string" && envelope.message) {
+        message = envelope.message;
+      } else if (typeof envelope?.detail === "string" && envelope.detail) {
+        // Non-string details (objects) are kept in `body` — never stringified
+        // into the display message ("[object Object]" would be dishonest noise).
+        message = envelope.detail;
+      }
     } catch {
       // Keep HTTP fallback message
     }
-    throw new ApiError(message, res.status);
+    throw new ApiError(message, res.status, body ?? undefined);
   }
   return (await res.json()) as T;
 }

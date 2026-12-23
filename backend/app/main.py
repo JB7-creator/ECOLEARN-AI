@@ -21,8 +21,10 @@ from app.modules.auth.router import router as auth_router
 from app.modules.carbon.router import router as carbon_router
 from app.modules.challenges.router import router as challenges_router
 from app.modules.education.router import router as education_router
+from app.modules.notifications.router import router as notifications_router
 from app.modules.reporting.router import router as reporting_router
 from app.modules.resources.router import router as resources_router
+from app.modules.student.router import router as student_router
 from app.modules.waste.router import router as waste_router
 from app.services.ai_gateway import AIGateway
 from app.services.waste_cv import WasteCVService
@@ -161,6 +163,8 @@ def create_app() -> FastAPI:
     app.include_router(resources_router)
     app.include_router(carbon_router)
     app.include_router(challenges_router)
+    app.include_router(notifications_router)
+    app.include_router(student_router)
     app.include_router(analytics_router)
     app.include_router(reporting_router)
 

@@ -3,44 +3,56 @@
 @tailwind utilities;
 
 :root {
-  /* 50% Deep Forest Green (Dominant) */
+  /* Light Canopy Franchise Surface System */
+  --surface-canvas: #f7f9f8;
+  --surface-card: #ffffff;
+  --surface-subtle: #eff3f0;
+  --border-hairline: #dfe6e1;
+  --border-strong: #c6d2ca;
+
+  /* Deep Forest Green (Brand Authority & Headings) */
   --color-forest-abyss: #0c241b;
   --color-canopy-surface: #143628;
   --color-canopy-deep: #1b4332;
   --color-canopy-border: #2b624a;
+  --color-canopy-soft: #e8f1ec;
 
-  /* 20% Roasted Coffee Brown (Grounded Evidence) */
-  --color-espresso-roast: #3b2418;
-  --color-espresso-deep: #29170e;
-  --color-espresso-border: #6b4531;
-
-  /* 30% Burnt Orange (High-Energy Signal & Panels) */
+  /* Burnt Orange (Energy, Primary Actions & Active Signal) */
   --color-burnt-deep: #9e3f0b;
   --color-burnt-orange: #b84e10;
-  --color-burnt-orange-hover: #cf5e18;
+  --color-burnt-orange-hover: #9e3f0b;
   --color-burnt-glow: #e87a33;
+  --color-burnt-soft: #fff2e8;
+  --color-burnt-border: #f0c29e;
 
-  /* Accessible Ink */
-  --color-parchment-mist: #edf3ef;
-  --color-lichen-muted: #b7cbc0;
-  --color-coffee-cream: #eadbd0;
+  /* Roasted Coffee Brown (Grounded Evidence & Traceability) */
+  --color-espresso-roast: #3b2418;
+  --color-espresso-deep: #29170e;
+  --color-espresso-border: #d9c4b4;
+  --color-coffee-cream: #faf5f0;
+
+  /* Accessible Ink on Light Surfaces */
+  --ink-primary: #0c241b;
+  --ink-secondary: #344a3f;
+  --ink-muted: #566b60;
+  --color-parchment-mist: #0c241b;
+  --color-lichen-muted: #566b60;
 }
 
 @layer base {
   html {
-    background-color: var(--color-forest-abyss);
-    color: var(--color-parchment-mist);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
     font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--color-forest-abyss);
-    background-image:
-      radial-gradient(58rem 36rem at 12% 0%, rgba(27, 67, 50, 0.85), transparent 64%),
-      radial-gradient(46rem 32rem at 92% 90%, rgba(184, 78, 16, 0.24), transparent 62%);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
   }
 
   h1,
@@ -52,7 +64,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-burnt-glow);
+    outline: 2px solid var(--color-burnt-orange);
     outline-offset: 2px;
   }
 }
@@ -61,48 +73,140 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom slider matching 50/30/20 Forest + Burnt Orange palette */
+/* Elevated card surface utility */
+.eco-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(12, 36, 27, 0.04), 0 4px 14px -6px rgba(12, 36, 27, 0.05);
+}
+
+.eco-card-interactive {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(12, 36, 27, 0.04), 0 4px 14px -6px rgba(12, 36, 27, 0.05);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eco-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 26px -12px rgba(12, 36, 27, 0.14), 0 2px 6px rgba(12, 36, 27, 0.04);
+}
+
+/* View & panel entrance motion */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: viewEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle horizontal scan sweep during active waste image classification */
+@keyframes scanSweep {
+  0% {
+    top: 4%;
+    opacity: 0.2;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    top: 94%;
+    opacity: 0.2;
+  }
+}
+
+.scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #e87a33, #ffffff, #e87a33, transparent);
+  box-shadow: 0 0 16px 3px rgba(232, 122, 51, 0.65);
+  animation: scanSweep 1.65s ease-in-out infinite;
+}
+
+/* Custom range slider for Carbon Calculator */
 input[type="range"].brand-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: var(--color-forest-abyss);
-  border: 1px solid var(--color-canopy-border);
+  background: #dfe6e1;
+  border: 1px solid #c6d2ca;
 }
 
 input[type="range"].brand-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
-  background: var(--color-burnt-glow);
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1px var(--color-burnt-deep);
+  background: var(--color-burnt-orange);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(12, 36, 27, 0.28);
   cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+input[type="range"].brand-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
 }
 
 input[type="range"].brand-slider::-moz-range-thumb {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
-  background: var(--color-burnt-glow);
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1px var(--color-burnt-deep);
+  background: var(--color-burnt-orange);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(12, 36, 27, 0.28);
   cursor: pointer;
 }
 
-.canopy-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 42px 42px;
+/* Smooth hairline scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c6d2ca;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9fb0a5;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  .scan-beam,
   .animate-pulse,
   .animate-spin {
     animation: none !important;
+  }
+  .eco-card-interactive,
+  .eco-card-interactive:hover {
+    transition: none !important;
+    transform: none !important;
   }
 }

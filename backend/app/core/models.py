@@ -29,6 +29,7 @@ from app.modules.education.models import (
     Topic,
     UserLessonProgress,
 )
+from app.modules.notifications.models import Notification
 from app.modules.reporting.models import GeneratedReport
 from app.modules.resources.models import (
     Meter,
@@ -76,6 +77,7 @@ __all__ = [
     "Badge",
     "UserBadge",
     "Certificate",
+    "Notification",
     "GeneratedReport",
     "AIUsageEventModel",
     "AIDailyUsageModel",

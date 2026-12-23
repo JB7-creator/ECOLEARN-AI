@@ -9,26 +9,30 @@ import {
 } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   BookOpen,
-  Bot,
   CheckCircle2,
   ChevronRight,
   Clock,
+  Globe2,
   GraduationCap,
-  Library,
+  HelpCircle,
+  Lightbulb,
   Loader2,
+  MessageSquareText,
   RefreshCw,
   Send,
-  ShieldCheck,
   Sparkles,
   Target,
   Users,
 } from "lucide-react";
 import { ApiError } from "../api/client";
 import {
-  askAssistant,
+  askTutor,
   completeLesson,
   fetchAssessment,
+  fetchCoachNext,
   fetchCohortProgress,
   fetchLesson,
   fetchProgress,
@@ -40,18 +44,29 @@ import {
   type AssessmentSubmitResult,
   type AssessmentSummary,
   type AssistantResponse,
+  type CoachNextResponse,
   type CohortProgress,
   type LessonDetail,
   type LessonSummary,
   type StudentProgress,
   type Topic,
+  type TutorAction,
 } from "../api/education";
 import { useAuth } from "../auth/AuthContext";
-import { EmptyDataState, StatusPill } from "../components/ui";
+import { EmptyDataState, PageBanner, StatusPill } from "../components/ui";
+import { getTopicVisual, sdgBadgeClass, SUSTAINABILITY_TOPICS } from "../lib/topics";
+import { BlockRenderer } from "./education/BlockRenderer";
+import { LessonTutor } from "./education/LessonTutor";
+import { AIUsagePanel } from "./education/AIUsagePanel";
+import { CoachCard } from "./education/CoachCard";
+import { LessonStudio } from "./education/LessonStudio";
+import type { WorkspaceView } from "./RoleOverview";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
+
+type StudyTab = "lessons" | "quiz" | "coach" | "cohort";
 
 const ASSESSMENT_KIND_LABELS: Record<string, string> = {
   quiz: "Quiz",
@@ -59,18 +74,49 @@ const ASSESSMENT_KIND_LABELS: Record<string, string> = {
   post_test: "Post-test",
 };
 
-const SUGGESTED_QUESTIONS = [
-  "Why is waste classification not recycling?",
-  "How should a water meter anomaly be investigated?",
-  "What makes Kenya's electricity grid renewable?",
+const TUTOR_QUICK_ACTIONS: {
+  action: TutorAction;
+  label: string;
+  prompt: string;
+  icon: typeof Lightbulb;
+}[] = [
+  {
+    action: "explain_simply",
+    label: "Explain simply",
+    prompt: "Explain the key idea of this lesson simply.",
+    icon: Lightbulb,
+  },
+  {
+    action: "hint",
+    label: "Give me a hint",
+    prompt: "Give me a guiding hint to think through this topic.",
+    icon: HelpCircle,
+  },
+  {
+    action: "example",
+    label: "Campus example",
+    prompt: "Give one practical Kenyan campus example from this lesson.",
+    icon: Sparkles,
+  },
+  {
+    action: "quiz_me",
+    label: "Practice question",
+    prompt: "Ask me a short practice question from this lesson.",
+    icon: Target,
+  },
+  {
+    action: "swahili",
+    label: "Kiswahili",
+    prompt: "Eleza wazo kuu la somo hili kwa Kiswahili.",
+    icon: Globe2,
+  },
 ];
 
-function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString();
-}
+const GENERAL_STARTER_PROMPTS = [
+  "Why does sorting waste not automatically mean it is recycled?",
+  "How can students help reduce campus electricity waste?",
+  "What steps help investigate an unusual water reading?",
+];
 
 function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined) return "—";
@@ -80,25 +126,25 @@ function formatPercent(value: number | null | undefined): string {
 function describeEducationError(err: unknown, fallback: string): string {
   if (err instanceof ApiError) {
     if (err.status === 401) {
-      return "Your session is invalid or expired. Sign in again to continue.";
+      return "Your session has expired. Please sign in again to continue.";
     }
     if (err.status === 403) {
-      return err.message || "Your role is not authorized for this resource.";
+      return err.message || "You do not have permission to open this item.";
     }
     if (err.status === 404) {
-      return err.message || "The requested item was not found or is no longer available.";
+      return err.message || "This item could not be found.";
     }
-    if (err.status === 422) {
-      return "The API rejected some of these inputs. Check your values and try again.";
+    if (err.status === 429) {
+      return "You have reached today's study coach limit. You can still read lessons and take quizzes normally.";
     }
-    return err.message || `${fallback} (HTTP ${err.status})`;
+    return err.message || fallback;
   }
   if (err instanceof Error) {
     if (err.name === "AbortError") {
-      return "The request took too long and was cancelled. No answer was generated.";
+      return "The request took too long and was cancelled. Try asking again.";
     }
     if (err.message === "Failed to fetch") {
-      return "Could not reach the EcoLearn API. Check your connection and try again.";
+      return "Could not connect right now. Check your internet connection and retry.";
     }
     return err.message || fallback;
   }
@@ -106,7 +152,7 @@ function describeEducationError(err: unknown, fallback: string): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Generic authenticated resource loader                               */
+/* Generic authenticated loader                                        */
 /* ------------------------------------------------------------------ */
 
 type ResourceState<T> = {
@@ -145,7 +191,7 @@ function useResource<T>(
         setState({
           status: "error",
           data: null,
-          error: describeEducationError(err, "Could not load data from the education API."),
+          error: describeEducationError(err, "Could not load this content."),
         });
       });
     return () => {
@@ -158,7 +204,7 @@ function useResource<T>(
 }
 
 /* ------------------------------------------------------------------ */
-/* Small presentational helpers                                        */
+/* Shared light-theme UI helpers                                       */
 /* ------------------------------------------------------------------ */
 
 function LoadingBlock({ label }: { label: string }) {
@@ -166,9 +212,9 @@ function LoadingBlock({ label }: { label: string }) {
     <div
       role="status"
       aria-busy="true"
-      className="flex items-center gap-2 rounded-[6px] border border-[#2B624A] bg-[#0C241B] px-3 py-3 text-xs text-[#B7CBC0]"
+      className="flex items-center gap-2.5 rounded-[10px] border border-[#E2E8E4] bg-[#F7F9F8] px-4 py-4 text-sm text-[#566B60]"
     >
-      <Loader2 className="h-4 w-4 animate-spin text-[#E87A33]" aria-hidden="true" />
+      <Loader2 className="h-4 w-4 animate-spin text-[#B84E10]" aria-hidden="true" />
       <span>{label}</span>
     </div>
   );
@@ -177,7 +223,7 @@ function LoadingBlock({ label }: { label: string }) {
 function ErrorBlock({
   message,
   onRetry,
-  retryLabel = "Retry",
+  retryLabel = "Try again",
 }: {
   message: string;
   onRetry?: () => void;
@@ -186,17 +232,17 @@ function ErrorBlock({
   return (
     <div
       role="alert"
-      className="rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-3 py-2.5 text-xs text-[#FFE3D1]"
+      className="rounded-[10px] border border-[#F0C29E] bg-[#FFF4EB] px-4 py-3 text-sm text-[#7A3109]"
     >
-      <div className="flex items-start gap-2">
-        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E87A33]" aria-hidden="true" />
+      <div className="flex items-start gap-2.5">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
         <div className="flex-1">
           <p>{message}</p>
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-[5px] border border-[#E5884A] bg-[#0C241B] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#143628]"
+              className="mt-2.5 inline-flex min-h-8 items-center gap-1.5 rounded-[7px] border border-[#F0C29E] bg-white px-3 py-1 text-xs font-semibold text-[#9E3F0B] transition-colors hover:bg-[#FFF8F2]"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               {retryLabel}
@@ -208,35 +254,8 @@ function ErrorBlock({
   );
 }
 
-function SectionHeading({
-  icon,
-  title,
-  description,
-  action,
-}: {
-  icon: ReactNode;
-  title: string;
-  description: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 text-[#E87A33]" aria-hidden="true">
-          {icon}
-        </span>
-        <div>
-          <h3 className="font-display text-lg font-bold text-white">{title}</h3>
-          <p className="mt-0.5 text-xs leading-relaxed text-[#B7CBC0]">{description}</p>
-        </div>
-      </div>
-      {action}
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
-/* Safe lightweight markdown renderer (no dangerouslySetInnerHTML)     */
+/* Safe lightweight markdown renderer                                  */
 /* ------------------------------------------------------------------ */
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
@@ -244,7 +263,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   return parts.filter(Boolean).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={`${keyPrefix}-${index}`} className="font-semibold text-white">
+        <strong key={`${keyPrefix}-${index}`} className="font-semibold text-[#0C241B]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -253,7 +272,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       return (
         <code
           key={`${keyPrefix}-${index}`}
-          className="rounded bg-black/25 px-1 py-0.5 text-[11px] text-[#FFCAA5]"
+          className="rounded bg-[#EFF3F0] px-1.5 py-0.5 text-[12px] font-medium text-[#1B4332]"
         >
           {part.slice(1, -1)}
         </code>
@@ -272,7 +291,10 @@ function LessonBody({ markdown }: { markdown: string }) {
     if (bullets.length === 0) return;
     const key = `ul-${blocks.length}`;
     blocks.push(
-      <ul key={key} className="my-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#EADBD0]">
+      <ul
+        key={key}
+        className="my-3 list-disc space-y-2 pl-5 text-[15px] leading-7 text-[#2E4237]"
+      >
         {bullets.map((item, index) => (
           <li key={`${key}-${index}`}>{renderInline(item, `${key}-${index}`)}</li>
         ))}
@@ -287,7 +309,7 @@ function LessonBody({ markdown }: { markdown: string }) {
     if (text) {
       const key = `p-${blocks.length}`;
       blocks.push(
-        <p key={key} className="my-2.5 text-sm leading-relaxed text-[#EADBD0]">
+        <p key={key} className="my-3 text-[15px] leading-7 text-[#2E4237]">
           {renderInline(text, key)}
         </p>
       );
@@ -308,7 +330,7 @@ function LessonBody({ markdown }: { markdown: string }) {
       flushBullets();
       const key = `h-${blocks.length}`;
       blocks.push(
-        <h3 key={key} className="mt-4 font-display text-base font-bold text-white">
+        <h3 key={key} className="mt-6 font-display text-lg font-bold text-[#0C241B]">
           {renderInline(heading[2], key)}
         </h3>
       );
@@ -325,9 +347,9 @@ function LessonBody({ markdown }: { markdown: string }) {
   flushBullets();
 
   if (blocks.length === 0) {
-    return <p className="text-sm leading-relaxed text-[#EADBD0]">{markdown}</p>;
+    return <p className="text-[15px] leading-7 text-[#2E4237]">{markdown}</p>;
   }
-  return <div>{blocks}</div>;
+  return <div className="max-w-[68ch]">{blocks}</div>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -339,14 +361,23 @@ function LessonReader({
   lessonId,
   completed,
   onCompleted,
+  onAskCoach,
+  onTakeQuiz,
+  hasQuiz,
+  onOpenLesson,
 }: {
   token: string;
   lessonId: string;
   completed: boolean;
   onCompleted: () => void;
+  onAskCoach: (title: string) => void;
+  onTakeQuiz: () => void;
+  hasQuiz: boolean;
+  onOpenLesson?: (lessonId: string) => void;
 }) {
-  const lesson = useResource<LessonDetail>(`${token}:lesson:${lessonId}`, () =>
-    fetchLesson(token, lessonId)
+  const [language, setLanguage] = useState<"en" | "sw">("en");
+  const lesson = useResource<LessonDetail>(`${token}:lesson:${lessonId}:${language}`, () =>
+    fetchLesson(token, lessonId, language)
   );
   const [submitting, setSubmitting] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
@@ -361,7 +392,7 @@ function LessonReader({
     try {
       await completeLesson(token, lessonId);
       setLocallyCompleted(true);
-      setCompletionNotice("Lesson marked complete for your account.");
+      setCompletionNotice("Lesson saved as complete.");
       onCompleted();
     } catch (err) {
       setCompletionError(describeEducationError(err, "Could not mark this lesson complete."));
@@ -370,77 +401,148 @@ function LessonReader({
     }
   };
 
+  if (lesson.status === "loading") return <LoadingBlock label="Opening lesson…" />;
+  if (lesson.status === "error" && lesson.error) {
+    return <ErrorBlock message={lesson.error} onRetry={lesson.reload} />;
+  }
+  if (!lesson.data) return null;
+
   return (
-    <div className="space-y-3">
-      {lesson.status === "loading" ? <LoadingBlock label="Loading approved lesson…" /> : null}
-      {lesson.status === "error" && lesson.error ? (
-        <ErrorBlock message={lesson.error} onRetry={lesson.reload} />
-      ) : null}
-      {lesson.status === "ready" && lesson.data ? (
-        <article className="space-y-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <StatusPill tone="forest" label="Approved lesson" />
-              <StatusPill
-                tone="coffee"
-                label={`${lesson.data.estimated_minutes} min read`}
-              />
-              {isCompleted ? <StatusPill tone="forest" label="Completed by you" /> : null}
-            </div>
-            <h3 className="mt-3 font-display text-xl font-bold text-white">
-              {lesson.data.title}
-            </h3>
-            <p className="mt-1 text-xs text-[#B7CBC0]">
-              Source: <span className="text-[#EADBD0]">{lesson.data.source_ref}</span>
-            </p>
-          </div>
-
-          <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-4">
-            <LessonBody markdown={lesson.data.body_markdown} />
-          </div>
-
-          {completionError ? <ErrorBlock message={completionError} /> : null}
-          {completionNotice ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-[6px] border border-[#2B624A] bg-[#1B4332] px-3 py-2 text-xs text-white"
-            >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFCAA5]" aria-hidden="true" />
-              <span>{completionNotice}</span>
-            </div>
+    <article className="space-y-6">
+      <div className="border-b border-[#EDF1EE] pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill tone="forest" label={`${lesson.data.estimated_minutes} min read`} />
+          {isCompleted ? <StatusPill tone="forest" label="Completed" /> : null}
+          {language === "sw" && lesson.data.language_source === "master_fallback" ? (
+            <StatusPill tone="coffee" label="English master (no approved Kiswahili version yet)" />
           ) : null}
+        </div>
+        <h2 className="mt-3 font-display text-2xl font-bold leading-snug text-[#0C241B]">
+          {lesson.data.title}
+        </h2>
+        <p className="mt-1.5 text-xs text-[#566B60]">
+          Reference: {lesson.data.source_ref}
+        </p>
+        {/* EN/SW switch driven by available_languages from the API — the backend
+            only advertises APPROVED translations, so unapproved ones never show. */}
+        {(lesson.data.available_languages ?? ["en"]).length > 1 ? (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Lesson language">
+            <span className="text-[11px] font-semibold text-[#566B60]">Language:</span>
+            {(lesson.data.available_languages ?? ["en"]).map((code) => {
+              const active = code === language;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLanguage(code === "sw" ? "sw" : "en")}
+                  className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-[#1B4332] text-white"
+                      : "border border-[#DCE3DF] bg-white text-[#344A3F] hover:border-[#B84E10]"
+                  }`}
+                >
+                  {code === "sw" ? "Kiswahili" : "English"}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
 
+      <LessonBody markdown={lesson.data.body_markdown} />
+
+      {/* Structured interactive blocks — typed components only, never raw HTML. */}
+      {(lesson.data.content_blocks ?? []).length > 0 ? (
+        <BlockRenderer blocks={lesson.data.content_blocks ?? []} token={token} />
+      ) : null}
+
+      {/* In-lesson tutor panel — anchored to THIS lesson, never a separate page. */}
+      <LessonTutor
+        token={token}
+        lessonId={lessonId}
+        lessonTitle={lesson.data.title}
+        onOpenLesson={onOpenLesson}
+      />
+
+      {lesson.data.unapproved_translation_preview ? (
+        <details className="rounded-[12px] border border-[#F0C29E] bg-[#FFF4EB] p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-[#7A3109]">
+            Admin only: unapproved Kiswahili translation preview (not shown to learners)
+          </summary>
+          <div className="mt-3 space-y-2 border-t border-[#F0C29E] pt-3">
+            <p className="text-sm font-bold text-[#0C241B]">
+              {lesson.data.unapproved_translation_preview.title}
+            </p>
+            <p className="text-xs text-[#7A3109]">
+              Status: unapproved · version {lesson.data.unapproved_translation_preview.version}
+              {lesson.data.unapproved_translation_preview.rejection_note
+                ? ` · rejection note: ${lesson.data.unapproved_translation_preview.rejection_note}`
+                : ""}
+            </p>
+            <LessonBody markdown={lesson.data.unapproved_translation_preview.body_markdown} />
+          </div>
+        </details>
+      ) : null}
+
+      {completionError ? <ErrorBlock message={completionError} /> : null}
+      {completionNotice ? (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-[10px] border border-[#C2DACB] bg-[#E8F3EC] px-4 py-2.5 text-sm font-medium text-[#143628]"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" aria-hidden="true" />
+          <span>{completionNotice}</span>
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-[#EDF1EE] pt-5">
+        <button
+          type="button"
+          onClick={() => void handleComplete()}
+          disabled={isCompleted || submitting}
+          aria-busy={submitting}
+          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-[#B84E10] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:bg-[#E8F3EC] disabled:text-[#1B4332] disabled:shadow-none"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Saving…
+            </>
+          ) : isCompleted ? (
+            <>
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              Completed
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              Mark lesson complete
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAskCoach(lesson.data!.title)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[#DCE3DF] bg-white px-4 py-2.5 text-sm font-semibold text-[#1B4332] transition-colors hover:border-[#1B4332] hover:bg-[#F5F9F6]"
+        >
+          <Sparkles className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
+          Ask Study Coach
+        </button>
+
+        {hasQuiz ? (
           <button
             type="button"
-            onClick={() => void handleComplete()}
-            disabled={isCompleted || submitting}
-            aria-busy={submitting}
-            className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={onTakeQuiz}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#52645A] transition-colors hover:text-[#B84E10]"
           >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Saving progress…
-              </>
-            ) : isCompleted ? (
-              <>
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Completed
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Mark lesson complete
-              </>
-            )}
+            Take topic quiz
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
-          <p className="text-[11px] text-[#9EB9AA]">
-            Completion is recorded for your own account only. Lesson completion does not grant
-            assessment credit or verified challenge points.
-          </p>
-        </article>
-      ) : null}
-    </div>
+        ) : null}
+      </div>
+    </article>
   );
 }
 
@@ -491,7 +593,7 @@ function QuizPanel({
       setResult(submission);
       onSubmitted();
     } catch (err) {
-      setSubmitError(describeEducationError(err, "Could not submit the assessment."));
+      setSubmitError(describeEducationError(err, "Could not submit your quiz."));
     } finally {
       setSubmitting(false);
     }
@@ -504,371 +606,178 @@ function QuizPanel({
     setValidationError(null);
   };
 
+  if (assessment.status === "loading") return <LoadingBlock label="Loading quiz…" />;
+  if (assessment.status === "error" && assessment.error) {
+    return <ErrorBlock message={assessment.error} onRetry={assessment.reload} />;
+  }
+  if (!assessment.data) return null;
+
   return (
-    <div className="space-y-4">
-      {assessment.status === "loading" ? (
-        <LoadingBlock label="Loading assessment questions…" />
-      ) : null}
-      {assessment.status === "error" && assessment.error ? (
-        <ErrorBlock message={assessment.error} onRetry={assessment.reload} />
-      ) : null}
-      {assessment.status === "ready" && assessment.data ? (
-        <>
-          <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <StatusPill
-                tone="coffee"
-                label={ASSESSMENT_KIND_LABELS[assessment.data.assessment_kind] ?? assessment.data.assessment_kind}
-              />
-              <StatusPill
-                tone="muted"
-                label={`Pass mark ${assessment.data.pass_threshold_pct}%`}
-              />
-              <StatusPill
-                tone="muted"
-                label={`${assessment.data.questions.length} question${
-                  assessment.data.questions.length === 1 ? "" : "s"
-                }`}
-              />
+    <div className="space-y-6">
+      <div className="border-b border-[#EDF1EE] pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill
+            tone="coffee"
+            label={
+              ASSESSMENT_KIND_LABELS[assessment.data.assessment_kind] ??
+              assessment.data.assessment_kind
+            }
+          />
+          <StatusPill tone="muted" label={`Pass mark ${assessment.data.pass_threshold_pct}%`} />
+          <StatusPill
+            tone="muted"
+            label={`${assessment.data.questions.length} question${
+              assessment.data.questions.length === 1 ? "" : "s"
+            }`}
+          />
+        </div>
+        <h2 className="mt-3 font-display text-2xl font-bold text-[#0C241B]">
+          {assessment.data.title}
+        </h2>
+      </div>
+
+      {result ? (
+        <div className="space-y-5 rounded-[14px] border border-[#E2E8E4] bg-[#FAFBFB] p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold text-[#566B60]">Your score</p>
+              <p className="mt-1 font-display text-4xl font-bold text-[#0C241B] tabular-nums">
+                {result.score_pct.toFixed(0)}%
+              </p>
+              <p className="mt-1 text-sm text-[#344A3F]">
+                {result.correct_count} of {result.total_questions} correct · Pass mark{" "}
+                {result.pass_threshold_pct}%
+              </p>
             </div>
-            <h3 className="mt-3 font-display text-xl font-bold text-white">
-              {assessment.data.title}
-            </h3>
-            <p className="mt-1 text-xs text-[#B7CBC0]">
-              Answers are graded on the server. Answer keys and per-question correctness are never
-              sent to the browser.
-            </p>
+            {result.passed ? (
+              <StatusPill tone="forest" label="Passed" />
+            ) : (
+              <StatusPill tone="burnt" label="Keep practicing" />
+            )}
           </div>
 
-          {result ? (
-            <div className="space-y-4 rounded-[8px] border border-[#E5884A] bg-[#29170E] p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#F6B384]">
-                    Assessment result
-                  </p>
-                  <p className="mt-1 font-display text-3xl font-bold text-white tabular-nums">
-                    {result.score_pct.toFixed(1)}%
-                  </p>
-                  <p className="mt-1 text-xs text-[#EADBD0]">
-                    {result.correct_count} of {result.total_questions} correct · pass mark{" "}
-                    {result.pass_threshold_pct}% · submitted {formatDateTime(result.submitted_at)}
-                  </p>
-                </div>
-                {result.passed ? (
-                  <StatusPill tone="forest" label="Passed" />
-                ) : (
-                  <StatusPill tone="burnt" label="Below pass mark" />
-                )}
-              </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E6ECE8]">
+            <div
+              className={`h-full rounded-full transition-all duration-700 ease-out ${
+                result.passed ? "bg-[#1B4332]" : "bg-[#B84E10]"
+              }`}
+              style={{ width: `${Math.min(100, Math.max(0, result.score_pct))}%` }}
+            />
+          </div>
 
-              <div className="h-2 w-full overflow-hidden rounded bg-[#0C241B]">
-                <div
-                  className={`h-full rounded ${result.passed ? "bg-[#3E8E6E]" : "bg-[#E87A33]"}`}
-                  style={{ width: `${Math.min(100, Math.max(0, result.score_pct))}%` }}
-                />
-              </div>
-
-              {result.recommended_lessons.length > 0 ? (
-                <div className="rounded-[6px] border border-[#6B4531] bg-[#3B2418] p-3">
-                  <p className="text-xs font-semibold text-white">
-                    Recommended learning pathway
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#EADBD0]">
-                    Added to your pathway because this attempt scored below the pass mark.
-                  </p>
-                  <ul className="mt-2 space-y-1.5">
-                    {result.recommended_lessons.map((lesson) => (
-                      <li key={lesson.id}>
-                        <button
-                          type="button"
-                          onClick={() => onOpenLesson(lesson.id)}
-                          className="flex w-full items-center justify-between gap-2 rounded-[5px] border border-[#6B4531] bg-[#0C241B] px-3 py-2 text-left text-xs font-semibold text-white transition-colors hover:border-[#E87A33]"
-                        >
-                          <span className="flex items-center gap-2">
-                            <BookOpen className="h-3.5 w-3.5 text-[#E87A33]" aria-hidden="true" />
-                            {lesson.title}
-                          </span>
-                          <ChevronRight className="h-3.5 w-3.5 text-[#B7CBC0]" aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : result.passed ? (
-                <p className="text-xs text-[#B7CBC0]">
-                  No remediation lessons were added for this attempt.
-                </p>
-              ) : (
-                <p className="text-xs text-[#B7CBC0]">
-                  No approved remediation lesson is configured for this topic yet.
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={retake}
-                className="inline-flex items-center gap-2 rounded-[6px] border border-[#2B624A] bg-[#0C241B] px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#E87A33]"
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Retake assessment
-              </button>
+          {result.recommended_lessons.length > 0 ? (
+            <div className="space-y-2.5 rounded-[12px] border border-[#E5D6C8] bg-[#FAF5F0] p-4">
+              <p className="text-sm font-semibold text-[#3B2418]">
+                Recommended next to review
+              </p>
+              <ul className="space-y-2">
+                {result.recommended_lessons.map((lesson) => (
+                  <li key={lesson.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenLesson(lesson.id)}
+                      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[9px] border border-[#E2E8E4] bg-white px-4 py-2 text-left text-sm font-medium text-[#0C241B] transition-colors hover:border-[#B84E10]"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <BookOpen className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
+                        {lesson.title}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-[#566B60]" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={retake}
+            className="inline-flex min-h-10 items-center gap-2 rounded-[9px] border border-[#DCE3DF] bg-white px-4 py-2 text-sm font-semibold text-[#0C241B] transition-colors hover:border-[#B84E10]"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Retake quiz
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          {assessment.data.questions.length === 0 ? (
+            <EmptyDataState
+              title="No questions ready yet"
+              description="This quiz does not have any published questions yet. Check back soon."
+            />
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {assessment.data.questions.length === 0 ? (
-                <EmptyDataState
-                  title="This assessment has no questions yet"
-                  description="The API returned an active assessment with zero questions. Submission is blocked until an administrator adds questions."
-                />
-              ) : (
-                assessment.data.questions.map((question, index) => (
-                  <fieldset
-                    key={question.id}
-                    className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-4"
-                  >
-                    <legend className="px-1 text-sm font-semibold text-white">
-                      {index + 1}. {question.prompt}
-                    </legend>
-                    <div className="mt-3 space-y-2">
-                      {question.options.map((option) => {
-                        const selected = answers[question.id] === option.id;
-                        return (
-                          <label
-                            key={option.id}
-                            className={`flex cursor-pointer items-start gap-2.5 rounded-[5px] border px-3 py-2 text-sm transition-colors ${
-                              selected
-                                ? "border-[#E5884A] bg-[#3B2418] text-white"
-                                : "border-[#2B624A] bg-[#143628] text-[#EADBD0] hover:border-[#E5884A]"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name={`question-${question.id}`}
-                              value={option.id}
-                              checked={selected}
-                              onChange={() =>
-                                setAnswers((previous) => ({
-                                  ...previous,
-                                  [question.id]: option.id,
-                                }))
-                              }
-                              className="mt-0.5 accent-[#E87A33]"
-                            />
-                            <span>{option.label}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                ))
-              )}
-
-              {validationError ? <ErrorBlock message={validationError} /> : null}
-              {submitError ? <ErrorBlock message={submitError} /> : null}
-
-              <button
-                type="submit"
-                disabled={submitting || assessment.data.questions.length === 0}
-                aria-busy={submitting}
-                className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
+            assessment.data.questions.map((question, index) => (
+              <fieldset
+                key={question.id}
+                className="rounded-[12px] border border-[#E2E8E4] bg-[#FAFBFB] p-5"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Grading on server…
-                  </>
-                ) : (
-                  <>
-                    <Target className="h-4 w-4" aria-hidden="true" />
-                    Submit assessment
-                  </>
-                )}
-              </button>
-            </form>
+                <legend className="px-1 font-display text-[15px] font-semibold text-[#0C241B]">
+                  {index + 1}. {question.prompt}
+                </legend>
+                <div className="mt-3 space-y-2">
+                  {question.options.map((option) => {
+                    const selected = answers[question.id] === option.id;
+                    return (
+                      <label
+                        key={option.id}
+                        className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[9px] border px-3.5 py-2.5 text-sm transition-all ${
+                          selected
+                            ? "border-[#B84E10] bg-[#FFF4EB] font-medium text-[#0C241B] shadow-sm"
+                            : "border-[#E2E8E4] bg-white text-[#344A3F] hover:border-[#C2D0C7]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`question-${question.id}`}
+                          value={option.id}
+                          checked={selected}
+                          onChange={() =>
+                            setAnswers((previous) => ({
+                              ...previous,
+                              [question.id]: option.id,
+                            }))
+                          }
+                          className="mt-1 accent-[#B84E10]"
+                        />
+                        <span>{option.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))
           )}
-        </>
-      ) : null}
+
+          {validationError ? <ErrorBlock message={validationError} /> : null}
+          {submitError ? <ErrorBlock message={submitError} /> : null}
+
+          <button
+            type="submit"
+            disabled={submitting || assessment.data.questions.length === 0}
+            aria-busy={submitting}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-[#B84E10] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Checking answers…
+              </>
+            ) : (
+              <>
+                <Target className="h-4 w-4" aria-hidden="true" />
+                Submit quiz
+              </>
+            )}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Progress panel                                                      */
-/* ------------------------------------------------------------------ */
-
-function ProgressPanel({
-  progress,
-  selectedTopic,
-  topicLessons,
-  completedSet,
-  onReload,
-  onOpenLesson,
-}: {
-  progress: ResourceState<StudentProgress> & { reload: () => void };
-  selectedTopic: Topic | null;
-  topicLessons: LessonSummary[];
-  completedSet: Set<string>;
-  onReload: () => void;
-  onOpenLesson: (lessonId: string, topicId?: string) => void;
-}) {
-  const data = progress.data;
-  const topicCompleted = selectedTopic
-    ? topicLessons.filter((lesson) => completedSet.has(lesson.id)).length
-    : 0;
-
-  return (
-    <section className="space-y-4 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-      <SectionHeading
-        icon={<GraduationCap className="h-4 w-4" />}
-        title="Your learning progress"
-        description="From GET /api/education/progress. Always scoped to your own account."
-        action={
-          <button
-            type="button"
-            onClick={onReload}
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-3 py-1.5 text-xs font-semibold text-[#EADBD0] transition-colors hover:border-[#E87A33] hover:text-white"
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Refresh
-          </button>
-        }
-      />
-
-      {progress.status === "loading" ? <LoadingBlock label="Loading your progress…" /> : null}
-      {progress.status === "error" && progress.error ? (
-        <ErrorBlock message={progress.error} onRetry={progress.reload} />
-      ) : null}
-
-      {progress.status === "ready" && data ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-              <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Completed lessons</p>
-              <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                {data.completed_lessons}
-              </p>
-            </div>
-            <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-              <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Quiz attempts</p>
-              <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                {data.attempts.length}
-              </p>
-            </div>
-            <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-              <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Open pathway items</p>
-              <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                {data.recommended_pathway.length}
-              </p>
-            </div>
-          </div>
-
-          {selectedTopic && topicLessons.length > 0 ? (
-            <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-white">
-                  {selectedTopic.title} progress
-                </span>
-                <span className="tabular-nums text-[#B7CBC0]">
-                  {topicCompleted} / {topicLessons.length} approved lessons complete
-                </span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded bg-[#143628]">
-                <div
-                  className="h-full rounded bg-[#3E8E6E]"
-                  style={{
-                    width: `${Math.round((topicCompleted / topicLessons.length) * 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#EADBD0]">
-              Recent attempts
-            </p>
-            {data.attempts.length === 0 ? (
-              <p className="mt-2 rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-3 py-3 text-xs text-[#EADBD0]">
-                No quiz attempts yet. Complete an assessment above to see your score history here.
-              </p>
-            ) : (
-              <ul className="mt-2 divide-y divide-[#2B624A]/75 rounded-[6px] border border-[#2B624A] bg-[#0C241B]">
-                {data.attempts.map((attempt) => (
-                  <li
-                    key={attempt.id}
-                    className="flex flex-wrap items-start justify-between gap-2 px-3 py-2.5 text-xs"
-                  >
-                    <div>
-                      <p className="font-semibold text-white">
-                        {attempt.assessment_title ?? "Assessment"}
-                      </p>
-                      <p className="mt-0.5 text-[#B7CBC0]">
-                        {formatDateTime(attempt.submitted_at)} · {attempt.correct_count}/
-                        {attempt.total_questions} correct
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-white tabular-nums">
-                        {attempt.score_pct.toFixed(1)}%
-                      </span>
-                      {attempt.passed ? (
-                        <StatusPill tone="forest" label="Passed" />
-                      ) : (
-                        <StatusPill tone="burnt" label="Not passed" />
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#EADBD0]">
-              Recommended learning pathway
-            </p>
-            {data.recommended_pathway.length === 0 ? (
-              <p className="mt-2 rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-3 py-3 text-xs text-[#EADBD0]">
-                No open recommendations. Recommendations appear when an assessment attempt scores
-                below its pass mark.
-              </p>
-            ) : (
-              <ul className="mt-2 space-y-2">
-                {data.recommended_pathway.map((item) => (
-                  <li
-                    key={`${item.lesson_id}-${item.reason_code}`}
-                    className="rounded-[6px] border border-[#6B4531] bg-[#3B2418] p-3 text-xs"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-white">
-                          {item.lesson_title ?? "Recommended lesson"}
-                        </p>
-                        <p className="mt-1 text-[#EADBD0]">{item.reason_text}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onOpenLesson(item.lesson_id, item.topic_id)}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border border-[#E5884A] bg-[#0C241B] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#143628]"
-                      >
-                        <BookOpen className="h-3 w-3" aria-hidden="true" />
-                        Open lesson
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Educator cohort analytics                                           */
+/* Educator cohort panel (educator & admin only)                       */
 /* ------------------------------------------------------------------ */
 
 function CohortPanel({
@@ -881,86 +790,63 @@ function CohortPanel({
   const data = cohort.data;
 
   return (
-    <section className="space-y-4 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-      <SectionHeading
-        icon={<Users className="h-4 w-4" />}
-        title="Educator cohort overview"
-        description="From GET /api/education/cohort-progress. Restricted to educators and administrators."
-        action={
-          <button
-            type="button"
-            onClick={onReload}
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-3 py-1.5 text-xs font-semibold text-[#EADBD0] transition-colors hover:border-[#E87A33] hover:text-white"
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Refresh
-          </button>
-        }
-      />
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#0C241B]">
+            Learner cohort summary
+          </h2>
+          <p className="text-xs text-[#566B60]">
+            Aggregated metrics scoped to your institution.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onReload}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-[#DCE3DF] bg-white px-3 text-xs font-semibold text-[#344A3F] hover:border-[#B84E10]"
+        >
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          Refresh
+        </button>
+      </div>
 
-      {cohort.status === "loading" ? <LoadingBlock label="Loading cohort analytics…" /> : null}
+      {cohort.status === "loading" ? <LoadingBlock label="Loading cohort summary…" /> : null}
       {cohort.status === "error" && cohort.error ? (
         <ErrorBlock message={cohort.error} onRetry={cohort.reload} />
       ) : null}
 
       {cohort.status === "ready" && data ? (
         !data.institution_scoped || data.status === "no_institution_scope" ? (
-          <div
-            role="status"
-            className="rounded-[6px] border border-[#E5884A] bg-[#3B2418] px-3 py-3 text-xs text-[#FFE3D1]"
-          >
-            <p className="font-semibold text-white">Institution scope required</p>
-            <p className="mt-1">
-              Your account is not attached to an institution. Cohort metrics are never aggregated
-              across institutions, so no cohort data is shown here.
-            </p>
-          </div>
+          <EmptyDataState
+            title="Institution scope required"
+            description="Your account is not linked to an institution yet, so cohort metrics cannot be displayed."
+          />
         ) : (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <StatusPill tone="forest" label="Institution-scoped" />
-              <StatusPill
-                tone={data.status === "ok" ? "coffee" : "muted"}
-                label={data.status === "ok" ? "Attempts recorded" : "No attempts yet"}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Attempts</p>
-                <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                  {data.total_attempts}
-                </p>
-              </div>
-              <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Learners</p>
-                <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                  {data.learners_assessed}
-                </p>
-              </div>
-              <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Average score</p>
-                <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                  {formatPercent(data.average_score_pct)}
-                </p>
-              </div>
-              <div className="rounded-[6px] border border-[#2B624A] bg-[#0C241B] p-3">
-                <p className="text-[11px] uppercase tracking-wide text-[#B7CBC0]">Pass rate</p>
-                <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
-                  {formatPercent(data.pass_rate_pct)}
-                </p>
-              </div>
-            </div>
-            {data.status !== "ok" ? (
-              <p className="text-xs text-[#B7CBC0]">
-                No assessment attempts exist for your institution yet. Metrics stay empty rather
-                than showing fabricated zeros.
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="eco-card p-4">
+              <p className="text-xs text-[#566B60]">Attempts</p>
+              <p className="mt-1 font-display text-2xl font-bold text-[#0C241B] tabular-nums">
+                {data.total_attempts}
               </p>
-            ) : (
-              <p className="text-xs text-[#B7CBC0]">
-                Aggregates include only accounts attached to your institution. Other institutions'
-                data is excluded by the backend.
+            </div>
+            <div className="eco-card p-4">
+              <p className="text-xs text-[#566B60]">Learners</p>
+              <p className="mt-1 font-display text-2xl font-bold text-[#0C241B] tabular-nums">
+                {data.learners_assessed}
               </p>
-            )}
+            </div>
+            <div className="eco-card p-4">
+              <p className="text-xs text-[#566B60]">Average score</p>
+              <p className="mt-1 font-display text-2xl font-bold text-[#0C241B] tabular-nums">
+                {formatPercent(data.average_score_pct)}
+              </p>
+            </div>
+            <div className="eco-card p-4">
+              <p className="text-xs text-[#566B60]">Pass rate</p>
+              <p className="mt-1 font-display text-2xl font-bold text-[#1B4332] tabular-nums">
+                {formatPercent(data.pass_rate_pct)}
+              </p>
+            </div>
           </div>
         )
       ) : null}
@@ -969,30 +855,25 @@ function CohortPanel({
 }
 
 /* ------------------------------------------------------------------ */
-/* Grounded learning assistant                                         */
+/* Study Coach (growth & impact tutor anchored to active lesson)       */
 /* ------------------------------------------------------------------ */
 
 type AssistantTurn = {
   id: string;
   question: string;
+  action: TutorAction;
   status: "pending" | "done" | "error";
-  slow?: boolean;
   response?: AssistantResponse;
   error?: string;
 };
 
-function assistantModeLabel(mode: string): string {
-  if (mode === "grounded_llm") return "Grounded AI answer";
-  if (mode === "extractive_fallback") return "Extractive fallback";
-  if (mode === "declined_no_approved_source") return "Declined — no approved source";
-  return mode;
-}
-
-function AssistantPanel({
+function StudyCoachPanel({
   token,
+  activeLesson,
   onOpenLesson,
 }: {
   token: string;
+  activeLesson: LessonSummary | null;
   onOpenLesson: (lessonId: string) => void;
 }) {
   const [turns, setTurns] = useState<AssistantTurn[]>([]);
@@ -1009,55 +890,49 @@ function AssistantPanel({
     };
   }, []);
 
-  const ask = async (rawQuestion: string) => {
+  const sendPrompt = async (rawQuestion: string, action: TutorAction = "ask") => {
     const question = rawQuestion.trim();
     if (question.length < 3) {
-      setValidationError("Ask a question with at least 3 characters.");
+      setValidationError("Write a short question (at least 3 characters).");
       return;
     }
     if (question.length > 600) {
-      setValidationError("Questions are limited to 600 characters.");
+      setValidationError("Please keep your question under 600 characters.");
       return;
     }
     if (askingRef.current) return;
 
     askingRef.current = true;
     setValidationError(null);
-    setInput("");
+    if (action === "ask") setInput("");
     turnCounter.current += 1;
-    const turnId = `assistant-turn-${turnCounter.current}`;
-    setTurns((previous) => [
-      ...previous,
-      { id: turnId, question, status: "pending", slow: false },
-    ]);
+    const turnId = `coach-turn-${turnCounter.current}`;
+    setTurns((prev) => [...prev, { id: turnId, question, action, status: "pending" }]);
     setAsking(true);
 
     const controller = new AbortController();
     controllerRef.current = controller;
-
-    const slowTimer = window.setTimeout(() => {
-      setTurns((previous) =>
-        previous.map((turn) => (turn.id === turnId ? { ...turn, slow: true } : turn))
-      );
-    }, 8000);
-    const abortTimer = window.setTimeout(() => controller.abort(), 100000);
+    const abortTimer = window.setTimeout(() => controller.abort(), 90000);
 
     try {
-      const response = await askAssistant(token, question, controller.signal);
-      setTurns((previous) =>
-        previous.map((turn) =>
-          turn.id === turnId ? { ...turn, status: "done", response } : turn
-        )
+      const response = await askTutor(
+        token,
+        {
+          question,
+          action,
+          lesson_id: activeLesson?.id ?? null,
+        },
+        controller.signal
+      );
+      setTurns((prev) =>
+        prev.map((turn) => (turn.id === turnId ? { ...turn, status: "done", response } : turn))
       );
     } catch (err) {
-      const message = describeEducationError(err, "The learning assistant could not answer.");
-      setTurns((previous) =>
-        previous.map((turn) =>
-          turn.id === turnId ? { ...turn, status: "error", error: message } : turn
-        )
+      const message = describeEducationError(err, "The study coach could not respond right now.");
+      setTurns((prev) =>
+        prev.map((turn) => (turn.id === turnId ? { ...turn, status: "error", error: message } : turn))
       );
     } finally {
-      window.clearTimeout(slowTimer);
       window.clearTimeout(abortTimer);
       if (controllerRef.current === controller) controllerRef.current = null;
       askingRef.current = false;
@@ -1067,243 +942,197 @@ function AssistantPanel({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    void ask(input);
+    void sendPrompt(input, "ask");
   };
 
   return (
-    <section className="space-y-4 rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-      <SectionHeading
-        icon={<Bot className="h-4 w-4" />}
-        title="Grounded learning assistant"
-        description="Retrieves approved lessons first, then routes through the backend AI Gateway (Gemini, Groq, OpenRouter, NVIDIA). Unverified citations are stripped automatically."
-        action={<StatusPill tone="coffee" label="Backend AI Gateway only" />}
-      />
-
-      <div className="rounded-[6px] border border-[#6B4531] bg-[#29170E] px-3 py-2.5 text-[11px] leading-relaxed text-[#EADBD0]">
-        <strong className="text-white">Grounding rules:</strong> answers are restricted to
-        retrieved approved lessons. If no provider is configured or every provider fails, the
-        backend returns a deterministic extractive fallback. Provider API keys stay on the server
-        and are never exposed to the browser.
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EDF1EE] pb-4">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-[#0C241B]">Study Coach</h2>
+          <p className="mt-1 text-sm text-[#566B60]">
+            Ask questions, get simple explanations, practice ideas, or real campus examples grounded in approved lessons.
+          </p>
+        </div>
+        {activeLesson ? (
+          <StatusPill tone="forest" label={`Lesson: ${activeLesson.title}`} />
+        ) : null}
       </div>
 
-      {turns.length === 0 ? (
-        <div className="space-y-3">
-          <div className="flex items-start gap-2 rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-4 py-4 text-xs text-[#EADBD0]">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#E87A33]" aria-hidden="true" />
-            <div>
-              <p className="font-semibold text-white">Start with an approved-curriculum question</p>
-              <p className="mt-1">
-                The assistant will only answer from approved EcoLearn lessons and will decline
-                topics with no approved source.
-              </p>
+      {/* One-click growth actions */}
+      <div className="flex flex-wrap gap-2">
+        {TUTOR_QUICK_ACTIONS.map(({ action, label, prompt, icon: Icon }) => (
+          <button
+            key={action}
+            type="button"
+            disabled={asking}
+            onClick={() => void sendPrompt(prompt, action)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#DCE3DF] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1B4332] transition-all hover:border-[#B84E10] hover:bg-[#FFF4EB] hover:text-[#B84E10] disabled:opacity-50"
+          >
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Conversation area */}
+      <div className="space-y-4">
+        {turns.length === 0 ? (
+          <div className="rounded-[12px] border border-dashed border-[#CFD9D2] bg-[#F7FAF8] p-6">
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8F3EC] text-[#1B4332]">
+                <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-3">
+                <div>
+                  <p className="font-display text-sm font-bold text-[#0C241B]">
+                    What would you like to understand better?
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-[#566B60]">
+                    Use any button above for instant study help, or pick a starter question below.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {GENERAL_STARTER_PROMPTS.map((starter) => (
+                    <button
+                      key={starter}
+                      type="button"
+                      disabled={asking}
+                      onClick={() => void sendPrompt(starter, "ask")}
+                      className="rounded-[8px] border border-[#DCE3DF] bg-white px-3 py-2 text-left text-xs text-[#344A3F] transition-colors hover:border-[#B84E10] hover:text-[#0C241B]"
+                    >
+                      {starter}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {SUGGESTED_QUESTIONS.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => void ask(suggestion)}
-                disabled={asking}
-                className="rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-3 py-1.5 text-left text-xs text-[#EADBD0] transition-colors hover:border-[#E87A33] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {suggestion}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <ol className="space-y-4">
-          {turns.map((turn) => (
-            <li key={turn.id} className="space-y-2">
-              <div className="flex justify-end">
-                <p className="max-w-[90%] rounded-[8px] border border-[#2B624A] bg-[#0C241B] px-3 py-2 text-sm text-white">
-                  {turn.question}
-                </p>
-              </div>
-
-              {turn.status === "pending" ? (
-                <div
-                  role="status"
-                  aria-busy="true"
-                  className="rounded-[8px] border border-[#E5884A] bg-[#3B2418] px-4 py-3 text-xs text-[#FFE3D1]"
-                >
-                  <div className="flex items-center gap-2 font-semibold text-white">
-                    <Loader2 className="h-4 w-4 animate-spin text-[#E87A33]" aria-hidden="true" />
-                    <span>Searching approved lessons and consulting configured AI providers…</span>
-                  </div>
-                  {turn.slow ? (
-                    <p className="mt-2 text-[#FFE3D1]">
-                      Still working. Slow provider responses can take up to the backend timeout;
-                      the server may fall back to an extractive answer. No answer is shown until the
-                      server responds.
-                    </p>
-                  ) : (
-                    <p className="mt-1.5 text-[#EADBD0]">
-                      Grounding and citation checks run on the server before any answer is returned.
-                    </p>
-                  )}
-                </div>
-              ) : null}
-
-              {turn.status === "error" ? (
-                <div className="space-y-2">
-                  <ErrorBlock message={turn.error ?? "The assistant request failed."} />
-                  <button
-                    type="button"
-                    onClick={() => void ask(turn.question)}
-                    disabled={asking}
-                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E5884A] bg-[#0C241B] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#143628] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                    Retry question
-                  </button>
-                </div>
-              ) : null}
-
-              {turn.status === "done" && turn.response ? (
-                <div className="space-y-3 rounded-[8px] border border-[#2B624A] bg-[#0C241B] p-4 text-sm">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <StatusPill
-                      tone={
-                        turn.response.mode === "grounded_llm"
-                          ? "forest"
-                          : turn.response.mode === "extractive_fallback"
-                            ? "coffee"
-                            : "burnt"
-                      }
-                      label={assistantModeLabel(turn.response.mode)}
-                    />
-                    <StatusPill
-                      tone={turn.response.grounded ? "forest" : "burnt"}
-                      label={turn.response.grounded ? "Grounded" : "Not grounded"}
-                    />
-                    {turn.response.provider ? (
-                      <span className="text-[11px] text-[#B7CBC0]">
-                        Provider: <strong className="text-white">{turn.response.provider}</strong>
-                        {turn.response.model ? (
-                          <>
-                            {" "}
-                            · Model: <strong className="text-white">{turn.response.model}</strong>
-                          </>
-                        ) : null}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-[#B7CBC0]">
-                        No external AI provider used
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="whitespace-pre-wrap leading-relaxed text-[#EADBD0]">
-                    {turn.response.answer}
+        ) : (
+          <ol className="space-y-4">
+            {turns.map((turn) => (
+              <li key={turn.id} className="space-y-2.5">
+                <div className="flex justify-end">
+                  <p className="max-w-[85%] rounded-[14px] rounded-tr-[4px] bg-[#1B4332] px-4 py-2.5 text-sm leading-relaxed text-white">
+                    {turn.question}
                   </p>
+                </div>
 
-                  {turn.response.warnings && turn.response.warnings.length > 0 ? (
-                    <ul className="list-disc space-y-1 rounded-[5px] border border-[#6B4531] bg-[#29170E] px-4 py-2 pl-7 text-[11px] text-[#FFE3D1]">
-                      {turn.response.warnings.map((warning) => (
-                        <li key={warning}>{warning}</li>
-                      ))}
-                    </ul>
-                  ) : null}
+                {turn.status === "pending" ? (
+                  <div
+                    role="status"
+                    aria-busy="true"
+                    className="flex items-center gap-2.5 rounded-[14px] rounded-tl-[4px] border border-[#E2E8E4] bg-[#F7F9F8] px-4 py-3 text-sm text-[#566B60]"
+                  >
+                    <Loader2 className="h-4 w-4 animate-spin text-[#B84E10]" aria-hidden="true" />
+                    <span>Thinking from your approved lessons…</span>
+                  </div>
+                ) : null}
 
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#B7CBC0]">
-                      Citations
+                {turn.status === "error" ? (
+                  <ErrorBlock
+                    message={turn.error ?? "Could not answer that question."}
+                    onRetry={() => void sendPrompt(turn.question, turn.action)}
+                  />
+                ) : null}
+
+                {turn.status === "done" && turn.response ? (
+                  <div className="space-y-3 rounded-[14px] rounded-tl-[4px] border border-[#E2E8E4] bg-white p-4 shadow-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill
+                        tone={turn.response.grounded ? "forest" : "coffee"}
+                        label={
+                          turn.response.grounded
+                            ? "Grounded in curriculum"
+                            : "Outside lesson scope"
+                        }
+                      />
+                    </div>
+                    <p className="whitespace-pre-wrap text-sm leading-7 text-[#2E4237]">
+                      {turn.response.answer}
                     </p>
-                    {turn.response.citations.length === 0 ? (
-                      <p className="mt-1 text-[11px] text-[#9EB9AA]">
-                        No citations were returned for this response.
-                      </p>
-                    ) : (
-                      <ul className="mt-2 space-y-1.5">
-                        {turn.response.citations.map((citation) => (
-                          <li key={citation.lesson_id}>
+                    {turn.response.citations.length > 0 ? (
+                      <div className="border-t border-[#EDF1EE] pt-3">
+                        <p className="mb-2 text-[11px] font-semibold text-[#566B60]">
+                          Source lessons
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {turn.response.citations.map((citation) => (
                             <button
+                              key={citation.lesson_id}
                               type="button"
                               onClick={() => onOpenLesson(citation.lesson_id)}
-                              className="flex w-full items-start justify-between gap-2 rounded-[5px] border border-[#2B624A] bg-[#143628] px-3 py-2 text-left text-xs transition-colors hover:border-[#E87A33]"
+                              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#DCE3DF] bg-[#F7F9F8] px-3 py-1.5 text-xs font-medium text-[#1B4332] transition-colors hover:border-[#B84E10] hover:text-[#B84E10]"
                             >
-                              <span>
-                                <span className="flex items-center gap-1.5 font-semibold text-white">
-                                  <BookOpen
-                                    className="h-3.5 w-3.5 shrink-0 text-[#E87A33]"
-                                    aria-hidden="true"
-                                  />
-                                  {citation.title}
-                                </span>
-                                <span className="mt-0.5 block text-[11px] text-[#B7CBC0]">
-                                  {citation.source_ref}
-                                </span>
-                              </span>
-                              <ChevronRight
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B7CBC0]"
-                                aria-hidden="true"
-                              />
+                              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                              {citation.title}
                             </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
-                </div>
-              ) : null}
-            </li>
-          ))}
-        </ol>
-      )}
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-2">
-        <label htmlFor="education-assistant-question" className="sr-only">
-          Ask the grounded learning assistant
+      {/* Input form */}
+      <form onSubmit={handleSubmit} noValidate className="space-y-2 border-t border-[#EDF1EE] pt-4">
+        <label htmlFor="study-coach-input" className="sr-only">
+          Ask your Study Coach
         </label>
-        <textarea
-          id="education-assistant-question"
-          rows={2}
-          maxLength={600}
-          value={input}
-          onChange={(event) => {
-            setInput(event.target.value);
-            if (validationError) setValidationError(null);
-          }}
-          disabled={asking}
-          placeholder="Ask about climate, waste, renewable energy, water, or biodiversity…"
-          className="w-full rounded-[6px] border border-[#2B624A] bg-[#0C241B] px-3 py-2.5 text-sm text-white placeholder:text-[#7E9C8C] focus:border-[#E87A33] focus:outline-none disabled:opacity-60"
-        />
-        {validationError ? <ErrorBlock message={validationError} /> : null}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-[#9EB9AA] tabular-nums">
-            {input.trim().length} / 600 characters
-          </span>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            id="study-coach-input"
+            type="text"
+            maxLength={600}
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value);
+              if (validationError) setValidationError(null);
+            }}
+            disabled={asking}
+            placeholder="Ask a question about sustainability or this lesson…"
+            className="min-h-11 flex-1 rounded-[10px] border border-[#DCE3DF] bg-white px-4 text-sm text-[#0C241B] placeholder:text-[#7D8F85] transition-colors focus:border-[#B84E10] focus:outline-none disabled:opacity-60"
+          />
           <button
             type="submit"
             disabled={asking || input.trim().length < 3}
-            aria-busy={asking}
-            className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5884A] bg-[#B84E10] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#B84E10] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-55"
           >
             {asking ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Processing…
-              </>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <>
-                <Send className="h-4 w-4" aria-hidden="true" />
-                Ask assistant
-              </>
+              <Send className="h-4 w-4" aria-hidden="true" />
             )}
+            <span>Ask</span>
           </button>
         </div>
+        {validationError ? <ErrorBlock message={validationError} /> : null}
+        <p className="text-[11px] text-[#687C71]">
+          Practice hints never affect your official quiz grades.
+        </p>
       </form>
-    </section>
+    </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Main feature component                                              */
+/* Main Education Experience                                           */
 /* ------------------------------------------------------------------ */
 
-export function EducationExperience() {
+export function EducationExperience({
+  initialTopicSlug,
+  onClearInitialTopic,
+  onNavigate,
+}: {
+  initialTopicSlug?: string | null;
+  onClearInitialTopic?: () => void;
+  onNavigate?: (view: WorkspaceView, topicSlug?: string) => void;
+} = {}) {
   const { user } = useAuth();
   const token = user?.token ?? null;
   const canViewCohort = user?.role === "educator" || user?.role === "admin";
@@ -1311,6 +1140,7 @@ export function EducationExperience() {
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [selectedAssessmentId, setSelectedAssessmentId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<StudyTab>("lessons");
 
   const topics = useResource<Topic[]>(token ? `${token}:topics` : null, () =>
     fetchTopics(token as string)
@@ -1326,6 +1156,10 @@ export function EducationExperience() {
   const progress = useResource<StudentProgress>(token ? `${token}:progress` : null, () =>
     fetchProgress(token as string)
   );
+  const coach = useResource<CoachNextResponse>(
+    token && !canViewCohort ? `${token}:coach-next` : null,
+    () => fetchCoachNext(token as string)
+  );
   const cohort = useResource<CohortProgress>(
     token && canViewCohort ? `${token}:cohort` : null,
     () => fetchCohortProgress(token as string)
@@ -1336,60 +1170,52 @@ export function EducationExperience() {
     [topics.data, selectedTopicId]
   );
 
+  const activeLesson = useMemo(
+    () => topicLessons.data?.find((lesson) => lesson.id === selectedLessonId) ?? null,
+    [topicLessons.data, selectedLessonId]
+  );
+
   const completedSet = useMemo(
     () => new Set(progress.data?.completed_lesson_ids ?? []),
     [progress.data]
   );
 
-  // Auto-select the first approved lesson/assessment when a topic loads.
-  // Guard against stale cached data from the previously selected topic.
   useEffect(() => {
     if (topicLessons.status !== "ready" || !topicLessons.data) return;
     if (!selectedTopicId || selectedLessonId) return;
-    const belongsToTopic = topicLessons.data.filter(
-      (lesson) => lesson.topic_id === selectedTopicId
-    );
-    if (belongsToTopic.length > 0) {
-      setSelectedLessonId(belongsToTopic[0].id);
-    }
+    const belongs = topicLessons.data.filter((l) => l.topic_id === selectedTopicId);
+    if (belongs.length > 0) setSelectedLessonId(belongs[0].id);
   }, [topicLessons.status, topicLessons.data, selectedTopicId, selectedLessonId]);
 
   useEffect(() => {
     if (topicAssessments.status !== "ready" || !topicAssessments.data) return;
     if (!selectedTopicId || selectedAssessmentId) return;
-    const belongsToTopic = topicAssessments.data.filter(
-      (assessment) => assessment.topic_id === selectedTopicId
-    );
-    if (belongsToTopic.length > 0) {
-      setSelectedAssessmentId(belongsToTopic[0].id);
-    }
-  }, [
-    topicAssessments.status,
-    topicAssessments.data,
-    selectedTopicId,
-    selectedAssessmentId,
-  ]);
+    const belongs = topicAssessments.data.filter((a) => a.topic_id === selectedTopicId);
+    if (belongs.length > 0) setSelectedAssessmentId(belongs[0].id);
+  }, [topicAssessments.status, topicAssessments.data, selectedTopicId, selectedAssessmentId]);
 
-  // Default to the first topic that actually has approved content so learners
-  // land on something they can study immediately.
+  // Honor deep-links from Overview / My Progress
   useEffect(() => {
-    if (topics.status !== "ready" || !topics.data) return;
-    if (selectedTopicId) return;
-    if (topics.data.length > 0) {
-      const withContent = topics.data.find(
-        (topic) => topic.lesson_count > 0 || topic.assessment_count > 0
-      );
-      setSelectedTopicId((withContent ?? topics.data[0]).id);
+    if (topics.status !== "ready" || !topics.data || !initialTopicSlug) return;
+    const match = topics.data.find((topic) => topic.slug === initialTopicSlug);
+    if (match) {
+      setSelectedTopicId(match.id);
+      setSelectedLessonId(null);
+      setSelectedAssessmentId(null);
+      setActiveTab("lessons");
     }
-  }, [topics.status, topics.data, selectedTopicId]);
+    onClearInitialTopic?.();
+  }, [topics.status, topics.data, initialTopicSlug, onClearInitialTopic]);
 
   const selectTopic = (topicId: string) => {
     setSelectedTopicId(topicId);
     setSelectedLessonId(null);
     setSelectedAssessmentId(null);
+    setActiveTab("lessons");
   };
 
   const openLesson = (lessonId: string, topicId?: string) => {
+    setActiveTab("lessons");
     if (topicId) {
       if (topicId !== selectedTopicId) {
         setSelectedTopicId(topicId);
@@ -1398,14 +1224,12 @@ export function EducationExperience() {
       setSelectedLessonId(lessonId);
       return;
     }
-    if (topicLessons.data?.some((lesson) => lesson.id === lessonId)) {
+    if (topicLessons.data?.some((l) => l.id === lessonId)) {
       setSelectedLessonId(lessonId);
       return;
     }
     setSelectedLessonId(lessonId);
     if (!token) return;
-    // Cited/recommended lessons may belong to another topic: resolve its topic
-    // so the sidebar and workspace stay consistent.
     void fetchLesson(token, lessonId)
       .then((detail) => {
         if (detail.topic_id !== selectedTopicId) {
@@ -1414,347 +1238,296 @@ export function EducationExperience() {
         }
       })
       .catch(() => {
-        // The lesson reader renders the authoritative error state.
+        // LessonReader shows authoritative error state.
       });
   };
 
+  // Coach review links need topic + assessment selection together.
+  const openAssessment = (assessmentId: string, topicId?: string) => {
+    if (topicId) {
+      setSelectedTopicId(topicId);
+      setSelectedLessonId(null);
+    }
+    setSelectedAssessmentId(assessmentId);
+    setActiveTab("quiz");
+  };
+
+  const isEducatorOrAdmin = user?.role === "educator" || user?.role === "admin";
+
+  // Preview mode: crisp photographic topic catalogue with clear sign-in notice
   if (!user || !token) {
     return (
-      <div className="space-y-4">
-        <div className="border-b border-[#2B624A] pb-4">
-          <h2 className="font-display text-2xl font-bold text-white">
-            Sustainability education and assistant
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Approved lessons, server-graded assessments, personal progress, and grounded AI
-            explanations require an authenticated EcoLearn API session.
-          </p>
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E3E9E4] pb-4">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-[#0C241B]">
+              Sustainability learning library
+            </h1>
+            <p className="mt-1 text-sm text-[#566B60]">
+              Seven SDG-aligned topics designed to turn sustainability knowledge into campus action.
+            </p>
+          </div>
+          <StatusPill tone="coffee" label="Preview catalogue" />
+        </header>
+
+        <div className="rounded-[10px] border border-[#E6C7AE] bg-[#FAF3ED] px-4 py-3 text-sm text-[#4A2E1F]">
+          <span className="font-semibold text-[#3B2418]">Sign in to start learning.</span>{" "}
+          Approved lessons, quizzes, progress tracking, and the Study Coach open as soon as you sign in.
         </div>
-        <div
-          role="status"
-          className="rounded-[8px] border border-[#E5884A] bg-[#3B2418] p-5 text-sm text-[#FFE3D1]"
-        >
-          <p className="font-semibold text-white">Live authenticated session required</p>
-          <p className="mt-2">
-            {user?.previewOnly
-              ? "Preview mode has no real access token, so education APIs cannot be called. Sign in with a real account to browse approved lessons, take assessments, track progress, and use the grounded assistant."
-              : "Your session is missing an access token. Sign in again to use the education module."}
-          </p>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {SUSTAINABILITY_TOPICS.map((topic) => {
+            const Icon = topic.icon;
+            return (
+              <article key={topic.slug} className="eco-card-interactive flex flex-col overflow-hidden">
+                <div className="relative h-36 w-full overflow-hidden bg-[#E8F1EC]">
+                  <img
+                    src={topic.image}
+                    alt={topic.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                  <span
+                    className={`absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full shadow-md ${topic.accentBg} ${topic.accentText}`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <h2 className="font-display text-[15px] font-bold text-[#0C241B]">{topic.title}</h2>
+                  <p className="mt-1.5 flex-1 text-xs leading-5 text-[#566B60]">{topic.description}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {topic.sdgTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`rounded-[5px] border px-2 py-0.5 text-[10.5px] font-semibold ${sdgBadgeClass(tag)}`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B624A] pb-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-white">
-            Sustainability education and assistant
-          </h2>
-          <p className="mt-1 text-sm text-[#B7CBC0]">
-            Approved cited lessons, server-graded quizzes, personal progress, and grounded AI
-            explanations from the EcoLearn backend.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <StatusPill tone="forest" label="Answer keys stripped server-side" />
-          <StatusPill tone="coffee" label="AI Gateway via backend" />
-        </div>
-      </header>
+  // Focused Study Workspace when a topic is opened
+  if (selectedTopic) {
+    const visual = getTopicVisual(selectedTopic.slug, selectedTopic.title);
+    const topicLessonsList = topicLessons.data ?? [];
+    const topicAssessmentsList = topicAssessments.data ?? [];
+    const topicCompletedCount = topicLessonsList.filter((l) => completedSet.has(l.id)).length;
 
-      {/* 1. Topic catalogue */}
-      <section className="space-y-4">
-        <SectionHeading
-          icon={<Library className="h-4 w-4" />}
-          title="Topic catalogue"
-          description="From GET /api/education/topics. Counts include approved lessons and active assessments only."
-          action={
+    const tabs: { key: StudyTab; label: string; icon: typeof BookOpen }[] = [
+      { key: "lessons", label: `Lessons (${topicLessonsList.length})`, icon: BookOpen },
+      { key: "quiz", label: `Quiz (${topicAssessmentsList.length})`, icon: Target },
+      { key: "coach", label: "Study Coach", icon: Sparkles },
+      ...(canViewCohort ? [{ key: "cohort" as const, label: "Cohort", icon: Users }] : []),
+    ];
+
+    return (
+      <div className="space-y-5">
+        {/* Back button + quick topic banner */}
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedTopicId(null);
+              setSelectedLessonId(null);
+              setSelectedAssessmentId(null);
+            }}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-[9px] border border-[#DCE3DF] bg-white px-3.5 text-xs font-semibold text-[#344A3F] transition-colors hover:border-[#B84E10] hover:text-[#B84E10]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All topics
+          </button>
+
+          {onNavigate && !canViewCohort ? (
             <button
               type="button"
-              onClick={topics.reload}
-              className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2B624A] bg-[#0C241B] px-3 py-1.5 text-xs font-semibold text-[#EADBD0] transition-colors hover:border-[#E87A33] hover:text-white"
+              onClick={() => onNavigate("progress")}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B4332] hover:text-[#B84E10]"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Refresh
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              View my progress
             </button>
-          }
-        />
+          ) : null}
+        </div>
 
-        {topics.status === "loading" ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map((index) => (
-              <div
-                key={index}
-                className="h-36 animate-pulse rounded-[8px] border border-[#2B624A] bg-[#143628]"
-              />
+        <PageBanner
+          eyebrow="Sustainability topic"
+          title={selectedTopic.title}
+          description={selectedTopic.description}
+          imageSrc={visual.image}
+          imageAlt={visual.imageAlt}
+          caption={
+            topicLessonsList.length > 0
+              ? `${topicCompletedCount} of ${topicLessonsList.length} lessons completed`
+              : undefined
+          }
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {selectedTopic.sdg_tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-white/25 bg-[#0B1F17]/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#E8F3EC] backdrop-blur-sm"
+              >
+                {tag}
+              </span>
             ))}
           </div>
-        ) : null}
+        </PageBanner>
 
-        {topics.status === "error" && topics.error ? (
-          <ErrorBlock message={topics.error} onRetry={topics.reload} />
-        ) : null}
+        {/* Focused 3-Tab Study Switcher */}
+        <div
+          role="tablist"
+          aria-label="Study workspace sections"
+          className="flex flex-wrap gap-2 border-b border-[#E3E9E4] pb-3"
+        >
+          {tabs.map(({ key, label, icon: Icon }) => {
+            const selected = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(key)}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-all ${
+                  selected
+                    ? "bg-[#B84E10] text-white shadow-sm"
+                    : "border border-[#DCE3DF] bg-white text-[#344A3F] hover:border-[#B84E10]/60 hover:text-[#0C241B]"
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
 
-        {topics.status === "ready" && topics.data ? (
-          topics.data.length === 0 ? (
-            <EmptyDataState
-              title="No topics available yet"
-              description="The education API returned no topics. An administrator must seed or create the curriculum before learners can browse lessons."
-            />
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {topics.data.map((topic) => {
-                const active = topic.id === selectedTopicId;
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => selectTopic(topic.id)}
-                    className={`group flex flex-col rounded-[8px] border p-4 text-left transition-colors ${
-                      active
-                        ? "border-[#E5884A] bg-gradient-to-br from-[#B84E10] to-[#9E3F0B] text-white"
-                        : "border-[#2B624A] bg-[#143628] text-white hover:border-[#E87A33]"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="flex items-center gap-2 font-display text-base font-bold text-white">
-                        <BookOpen
-                          className={`h-4 w-4 shrink-0 ${
-                            active ? "text-[#FFE3D1]" : "text-[#E87A33]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        {topic.title}
-                      </span>
-                      {active ? <StatusPill tone="coffee" label="Selected" /> : null}
-                    </div>
-                    <p
-                      className={`mt-1.5 flex-1 text-xs leading-relaxed ${
-                        active ? "text-[#FFF0E5]" : "text-[#B7CBC0]"
-                      }`}
-                    >
-                      {topic.description}
-                    </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                      {topic.sdg_tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className={`rounded-[4px] border px-2 py-0.5 text-[10px] font-semibold ${
-                            active
-                              ? "border-white/35 bg-black/20 text-[#FFE3D1]"
-                              : "border-[#6B4531] bg-[#3B2418] text-[#F6B384]"
-                          }`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <div
-                      className={`mt-3 flex flex-wrap items-center gap-3 border-t pt-2.5 text-[11px] ${
-                        active
-                          ? "border-white/25 text-[#FFE3D1]"
-                          : "border-[#2B624A] text-[#B7CBC0]"
-                      }`}
-                    >
-                      <span className="inline-flex items-center gap-1">
-                        <BookOpen className="h-3 w-3" aria-hidden="true" />
-                        {topic.lesson_count} approved lesson
-                        {topic.lesson_count === 1 ? "" : "s"}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Target className="h-3 w-3" aria-hidden="true" />
-                        {topic.assessment_count} active assessment
-                        {topic.assessment_count === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )
-        ) : null}
-      </section>
-
-      {/* 2. Learning workspace for selected topic */}
-      {selectedTopic ? (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B624A] pb-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#F6B384]">
-                Learning workspace
-              </p>
-              <h3 className="font-display text-xl font-bold text-white">
-                {selectedTopic.title}
-              </h3>
-            </div>
-            <StatusPill
-              tone="muted"
-              label={`${selectedTopic.lesson_count} lessons · ${selectedTopic.assessment_count} assessments`}
-            />
-          </div>
-
+        {/* Tab 1: Lessons */}
+        {activeTab === "lessons" ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            {/* Sidebar: lessons + assessments */}
-            <div className="space-y-5 lg:col-span-5">
-              <div className="overflow-hidden rounded-[8px] border border-[#2B624A] bg-[#143628]">
-                <div className="flex items-center gap-2 border-b border-[#2B624A] px-4 py-3 text-sm font-semibold text-white">
-                  <BookOpen className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-                  <span>Approved lessons</span>
-                </div>
-                <div className="p-3">
-                  {topicLessons.status === "loading" ? (
-                    <LoadingBlock label="Loading approved lessons…" />
-                  ) : null}
-                  {topicLessons.status === "error" && topicLessons.error ? (
-                    <ErrorBlock message={topicLessons.error} onRetry={topicLessons.reload} />
-                  ) : null}
-                  {topicLessons.status === "ready" && topicLessons.data ? (
-                    topicLessons.data.length === 0 ? (
-                      <p className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-3 py-4 text-xs text-[#EADBD0]">
-                        No approved lessons for this topic yet. Unapproved drafts are never shown to
-                        learners.
-                      </p>
-                    ) : (
-                      <ul className="space-y-1.5">
-                        {topicLessons.data.map((lesson) => {
-                          const active = lesson.id === selectedLessonId;
-                          const done = completedSet.has(lesson.id);
-                          return (
-                            <li key={lesson.id}>
-                              <button
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => setSelectedLessonId(lesson.id)}
-                                className={`flex w-full items-start justify-between gap-2 rounded-[6px] border px-3 py-2.5 text-left text-xs transition-colors ${
-                                  active
-                                    ? "border-[#E5884A] bg-[#3B2418]"
-                                    : "border-[#2B624A] bg-[#0C241B] hover:border-[#E87A33]"
-                                }`}
-                              >
-                                <span>
-                                  <span className="block font-semibold text-white">
-                                    {lesson.title}
-                                  </span>
-                                  <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#B7CBC0]">
-                                    <span className="inline-flex items-center gap-1">
-                                      <Clock className="h-3 w-3" aria-hidden="true" />
-                                      {lesson.estimated_minutes} min
-                                    </span>
-                                    {done ? (
-                                      <span className="inline-flex items-center gap-1 text-[#9FE0BF]">
-                                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                                        Completed
-                                      </span>
-                                    ) : null}
-                                  </span>
-                                </span>
-                                <ChevronRight
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B7CBC0]"
-                                  aria-hidden="true"
-                                />
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )
-                  ) : null}
-                </div>
+            <aside className="eco-card overflow-hidden lg:col-span-4">
+              <div className="border-b border-[#EDF1EE] px-4 py-3 text-xs font-semibold text-[#52645A]">
+                Lessons in this topic
               </div>
-
-              <div className="overflow-hidden rounded-[8px] border border-[#2B624A] bg-[#143628]">
-                <div className="flex items-center gap-2 border-b border-[#2B624A] px-4 py-3 text-sm font-semibold text-white">
-                  <Target className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-                  <span>Active assessments</span>
-                </div>
-                <div className="p-3">
-                  {topicAssessments.status === "loading" ? (
-                    <LoadingBlock label="Loading active assessments…" />
-                  ) : null}
-                  {topicAssessments.status === "error" && topicAssessments.error ? (
-                    <ErrorBlock
-                      message={topicAssessments.error}
-                      onRetry={topicAssessments.reload}
-                    />
-                  ) : null}
-                  {topicAssessments.status === "ready" && topicAssessments.data ? (
-                    topicAssessments.data.length === 0 ? (
-                      <p className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-3 py-4 text-xs text-[#EADBD0]">
-                        No active assessments for this topic yet. Inactive assessments are never
-                        listed.
-                      </p>
-                    ) : (
-                      <ul className="space-y-1.5">
-                        {topicAssessments.data.map((assessment) => {
-                          const active = assessment.id === selectedAssessmentId;
-                          return (
-                            <li key={assessment.id}>
-                              <button
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => setSelectedAssessmentId(assessment.id)}
-                                className={`flex w-full items-start justify-between gap-2 rounded-[6px] border px-3 py-2.5 text-left text-xs transition-colors ${
-                                  active
-                                    ? "border-[#E5884A] bg-[#3B2418]"
-                                    : "border-[#2B624A] bg-[#0C241B] hover:border-[#E87A33]"
-                                }`}
-                              >
-                                <span>
-                                  <span className="block font-semibold text-white">
-                                    {assessment.title}
-                                  </span>
-                                  <span className="mt-1 block text-[11px] text-[#B7CBC0]">
-                                    {ASSESSMENT_KIND_LABELS[assessment.assessment_kind] ??
-                                      assessment.assessment_kind}{" "}
-                                    · {assessment.question_count} question
-                                    {assessment.question_count === 1 ? "" : "s"} · pass{" "}
-                                    {assessment.pass_threshold_pct}%
-                                  </span>
-                                </span>
-                                <ChevronRight
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B7CBC0]"
-                                  aria-hidden="true"
-                                />
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
-            {/* Main content: lesson reader + quiz */}
-            <div className="space-y-5 lg:col-span-7">
-              <div className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-                  <BookOpen className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-                  <span>Lesson reader</span>
-                </div>
-                {selectedLessonId ? (
-                  <LessonReader
-                    key={selectedLessonId}
-                    token={token}
-                    lessonId={selectedLessonId}
-                    completed={completedSet.has(selectedLessonId)}
-                    onCompleted={progress.reload}
-                  />
-                ) : (
-                  <p className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-3 py-4 text-xs text-[#EADBD0]">
-                    Select an approved lesson from the list to start reading.
+              <div className="p-3">
+                {topicLessons.status === "loading" ? (
+                  <LoadingBlock label="Loading lessons…" />
+                ) : topicLessons.status === "error" && topicLessons.error ? (
+                  <ErrorBlock message={topicLessons.error} onRetry={topicLessons.reload} />
+                ) : topicLessonsList.length === 0 ? (
+                  <p className="px-2 py-4 text-sm text-[#566B60]">
+                    No approved lessons are published for this topic yet.
                   </p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {topicLessonsList.map((lesson, index) => {
+                      const active = lesson.id === selectedLessonId;
+                      const done = completedSet.has(lesson.id);
+                      return (
+                        <li key={lesson.id}>
+                          <button
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setSelectedLessonId(lesson.id)}
+                            className={`flex w-full items-start gap-3 rounded-[10px] border px-3 py-3 text-left transition-all ${
+                              active
+                                ? "border-[#B84E10] bg-[#FFF4EB]"
+                                : "border-transparent hover:bg-[#F5F8F6]"
+                            }`}
+                          >
+                            <span
+                              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                                done
+                                  ? "bg-[#1B4332] text-white"
+                                  : active
+                                    ? "bg-[#B84E10] text-white"
+                                    : "bg-[#E6ECE8] text-[#344A3F]"
+                              }`}
+                            >
+                              {done ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold leading-snug text-[#0C241B]">
+                                {lesson.title}
+                              </span>
+                              <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#566B60]">
+                                <Clock className="h-3 w-3" aria-hidden="true" />
+                                {lesson.estimated_minutes} min
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
               </div>
+            </aside>
 
-              <div className="rounded-[8px] border border-[#2B624A] bg-[#143628] p-5">
-                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-                  <Target className="h-4 w-4 text-[#E87A33]" aria-hidden="true" />
-                  <span>Assessment</span>
-                </div>
+            <section className="eco-card p-6 sm:p-8 lg:col-span-8">
+              {selectedLessonId ? (
+                <LessonReader
+                  key={selectedLessonId}
+                  token={token}
+                  lessonId={selectedLessonId}
+                  completed={completedSet.has(selectedLessonId)}
+                  onCompleted={progress.reload}
+                  onAskCoach={() => setActiveTab("coach")}
+                  onTakeQuiz={() => setActiveTab("quiz")}
+                  hasQuiz={topicAssessmentsList.length > 0}
+                  onOpenLesson={(lessonId) => openLesson(lessonId)}
+                />
+              ) : (
+                <EmptyDataState
+                  title="Select a lesson"
+                  description="Choose any lesson from the list to start reading."
+                />
+              )}
+            </section>
+          </div>
+        ) : null}
+
+        {/* Tab 2: Quiz */}
+        {activeTab === "quiz" ? (
+          <section className="eco-card mx-auto max-w-3xl p-6 sm:p-8">
+            {topicAssessments.status === "loading" ? (
+              <LoadingBlock label="Loading quizzes…" />
+            ) : topicAssessments.status === "error" && topicAssessments.error ? (
+              <ErrorBlock message={topicAssessments.error} onRetry={topicAssessments.reload} />
+            ) : topicAssessmentsList.length === 0 ? (
+              <EmptyDataState
+                title="No quiz available for this topic yet"
+                description="Read the lessons or practice with the Study Coach while quizzes are being prepared."
+              />
+            ) : (
+              <div className="space-y-6">
+                {topicAssessmentsList.length > 1 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {topicAssessmentsList.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => setSelectedAssessmentId(a.id)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          a.id === selectedAssessmentId
+                            ? "bg-[#1B4332] text-white"
+                            : "border border-[#DCE3DF] bg-[#F7F9F8] text-[#344A3F]"
+                        }`}
+                      >
+                        {a.title}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 {selectedAssessmentId ? (
                   <QuizPanel
                     key={selectedAssessmentId}
@@ -1763,54 +1536,182 @@ export function EducationExperience() {
                     onSubmitted={progress.reload}
                     onOpenLesson={(lessonId) => openLesson(lessonId)}
                   />
-                ) : (
-                  <p className="rounded-[6px] border border-dashed border-[#6B4531] bg-[#29170E]/70 px-3 py-4 text-xs text-[#EADBD0]">
-                    Select an active assessment from the list to begin a server-graded quiz.
-                  </p>
-                )}
+                ) : null}
               </div>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <EmptyDataState
-          title="Choose a topic to begin"
-          description="Select a topic card above to discover its approved lessons, read them, and take active assessments. No lesson or assessment content is invented in the browser."
-        />
-      )}
+            )}
+          </section>
+        ) : null}
 
-      {/* 3. Progress + educator cohort */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
-        <div className={canViewCohort ? "xl:col-span-7" : "xl:col-span-12"}>
-          <ProgressPanel
-            progress={progress}
-            selectedTopic={selectedTopic}
-            topicLessons={topicLessons.data ?? []}
-            completedSet={completedSet}
-            onReload={progress.reload}
-            onOpenLesson={openLesson}
-          />
-        </div>
-        {canViewCohort ? (
-          <div className="xl:col-span-5">
+        {/* Tab 3: Study Coach */}
+        {activeTab === "coach" ? (
+          <section className="eco-card mx-auto max-w-3xl p-6 sm:p-8">
+            <StudyCoachPanel
+              token={token}
+              activeLesson={activeLesson}
+              onOpenLesson={(lessonId) => openLesson(lessonId)}
+            />
+          </section>
+        ) : null}
+
+        {/* Tab 4 (Educators / Admins only): Cohort */}
+        {activeTab === "cohort" && canViewCohort ? (
+          <div className="eco-card p-6">
             <CohortPanel cohort={cohort} onReload={cohort.reload} />
           </div>
         ) : null}
       </div>
+    );
+  }
 
-      {/* 4. Grounded assistant */}
-      <AssistantPanel token={token} onOpenLesson={(lessonId) => openLesson(lessonId)} />
+  // Default clean Topic Library landing view
+  const coachRec = coach.data?.recommendation ?? null;
 
-      <div className="flex items-start gap-2 rounded-[8px] border border-[#6B4531] bg-[#29170E]/70 px-4 py-3 text-xs text-[#EADBD0]">
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E87A33]" aria-hidden="true" />
-        <p>
-          <strong className="text-white">Security &amp; honesty:</strong> lesson completion and
-          progress are scoped to your own account; assessment answer keys are never sent to the
-          browser; educator cohort metrics are scoped to your institution; assistant answers are
-          grounded in approved lessons and fall back to extractive citations when no AI provider is
-          available.
-        </p>
-      </div>
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E3E9E4] pb-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-[#0C241B]">
+            Learning <span className="text-[#1B4332]">library</span>
+          </h1>
+          <p className="mt-1 text-sm text-[#566B60]">
+            Choose a topic to read approved lessons, check your understanding, and study with the coach.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={topics.reload}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-[9px] border border-[#DCE3DF] bg-white px-3.5 text-xs font-semibold text-[#344A3F] transition-colors hover:border-[#B84E10] hover:text-[#B84E10]"
+        >
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          Refresh
+        </button>
+      </header>
+
+      {/* Deterministic Personal Coach: next best action (kind + evidence) + due reviews */}
+      <CoachCard
+        token={token}
+        recommendation={coachRec}
+        onOpenLesson={openLesson}
+        onOpenAssessment={openAssessment}
+      />
+
+      {/* Photographic Topic Cards */}
+      {topics.status === "loading" ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+            <div key={index} className="eco-card h-72 animate-pulse bg-[#EFF3F0]" />
+          ))}
+        </div>
+      ) : null}
+
+      {topics.status === "error" && topics.error ? (
+        <ErrorBlock message={topics.error} onRetry={topics.reload} />
+      ) : null}
+
+      {topics.status === "ready" && topics.data ? (
+        topics.data.length === 0 ? (
+          <EmptyDataState
+            title="No topics published yet"
+            description="Sustainability topics will appear here once approved lessons are added."
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {topics.data.map((topic) => {
+              const visual = getTopicVisual(topic.slug, topic.title);
+              const Icon = visual.icon;
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => selectTopic(topic.id)}
+                  className="eco-card-interactive group flex flex-col overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B84E10]"
+                >
+                  <div className="relative h-36 w-full overflow-hidden bg-[#E8F1EC]">
+                    <img
+                      src={visual.image}
+                      alt={visual.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+                    />
+                    <span
+                      className={`absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full shadow-md ${visual.accentBg} ${visual.accentText}`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h2 className="font-display text-[15px] font-bold leading-snug text-[#0C241B] transition-colors group-hover:text-[#B84E10]">
+                      {topic.title}
+                    </h2>
+                    <p className="mt-1.5 flex-1 text-xs leading-5 text-[#566B60]">
+                      {topic.description}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {topic.sdg_tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`rounded-[5px] border px-2 py-0.5 text-[10.5px] font-semibold ${sdgBadgeClass(tag)}`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-3.5 flex items-center justify-between border-t border-[#EDF1EE] pt-3 text-xs">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#1B4332] group-hover:text-[#B84E10]">
+                        Open topic
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
+                      <span className="text-[#566B60] tabular-nums">
+                        {topic.lesson_count} lesson{topic.lesson_count === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )
+      ) : null}
+
+      {/* Lesson Studio: educators draft + submit; admins review per language */}
+      {isEducatorOrAdmin && topics.data && topics.data.length > 0 ? (
+        <LessonStudio
+          token={token}
+          role={user?.role === "admin" ? "admin" : "educator"}
+          topics={topics.data}
+          onOpenLesson={openLesson}
+        />
+      ) : null}
+
+      {/* Personal AI quota (own usage only, Africa/Nairobi reset) */}
+      <AIUsagePanel />
+
+      {/* Educator cohort section (hidden from students) */}
+      {canViewCohort ? (
+        <div className="eco-card p-6">
+          <CohortPanel cohort={cohort} onReload={cohort.reload} />
+        </div>
+      ) : onNavigate ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E2E8E4] bg-white px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E8F3EC] text-[#1B4332]">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p className="text-sm text-[#344A3F]">
+              Review completed lessons, quiz scores, and your learning history in <strong className="text-[#0C241B]">My progress</strong>.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate("progress")}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#B84E10] hover:text-[#9E3F0B]"
+          >
+            Open My progress
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -4,10 +4,6 @@ import { SELF_SELECTABLE_ROLES, type SelfSelectableRole } from "../api/client";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, useAuth } from "../auth/AuthContext";
 import { BrandWordmark } from "../components/ui";
 
-/** Blocking one-time step for freshly provisioned accounts (OAuth signups):
- *  the workspace stays unreachable until a non-privileged workspace role is
- *  chosen. The backend validates the choice, allows it exactly once, and
- *  audits it — administrator access is never self-selectable. */
 export function RoleSelection() {
   const { user, submitWorkspaceRole, signOut, loading, authError } = useAuth();
   const [selectedRole, setSelectedRole] = useState<SelfSelectableRole | null>(null);
@@ -28,41 +24,44 @@ export function RoleSelection() {
   };
 
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-[#0C241B] px-4 py-10 text-[#EDF3EF]">
-      <div className="w-full max-w-xl">
+    <main className="flex min-h-[100dvh] items-center justify-center bg-[#F7F9F8] px-4 py-10 text-[#0C241B]">
+      <div className="view-enter w-full max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
-          <BrandWordmark width={220} />
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#2B624A] bg-[#143628] px-3 py-1.5 text-[11px] font-semibold text-[#B7D6A4]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <BrandWordmark tone="light" width={220} />
+          <p className="inline-flex items-center gap-2 rounded-full border border-[#C2DACB] bg-[#E8F3EC] px-3 py-1 text-xs font-semibold text-[#143628]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#1B4332]" aria-hidden="true" />
             One-time account setup
           </p>
         </div>
 
-        <div className="mt-6 rounded-[14px] border border-[#2B624A] bg-[#143628] p-5 shadow-[0_24px_80px_rgba(7,24,15,0.38)] sm:p-7">
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Choose your workspace role</h1>
-          <p className="mt-2 text-sm leading-5 text-[#B7CBC0]">
+        <div className="eco-card mt-6 p-6 sm:p-8">
+          <h1 className="font-display text-2xl font-bold text-[#0C241B] sm:text-3xl">
+            Choose your workspace role
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-[#52645A]">
             Welcome{user?.displayName ? `, ${user.displayName}` : ""}. Pick the workspace that fits what you do —
-            this choice is saved once. You can explore the other workspaces later, and an administrator can adjust
-            your role if your work changes.
+            this choice is saved once. An administrator can adjust your role later if your responsibilities change.
           </p>
 
           {errorMessage ? (
-            <div role="alert" className="mt-5 flex items-start gap-2 rounded-[7px] border border-[#E5884A] bg-[#29170E] px-3 py-2.5 text-sm text-[#FFCAA5]">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E87A33]" aria-hidden="true" />
+            <div role="alert" className="mt-5 flex items-start gap-2 rounded-[8px] border border-[#E6B993] bg-[#FFF4EB] px-3.5 py-2.5 text-sm text-[#7A3109]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B84E10]" aria-hidden="true" />
               <span>{errorMessage}</span>
             </div>
           ) : null}
 
           <fieldset className="mt-5" disabled={loading || submitted}>
-            <legend className="text-sm font-semibold text-[#EDF3EF]">Workspace role</legend>
-            <div className="mt-3 space-y-2">
+            <legend className="text-sm font-semibold text-[#0C241B]">Workspace role</legend>
+            <div className="mt-3 space-y-2.5">
               {SELF_SELECTABLE_ROLES.map((role) => {
                 const selected = selectedRole === role;
                 return (
                   <label
                     key={role}
-                    className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[7px] border px-3 py-2.5 transition-colors hover:border-[#E87A33]/60 has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[#E87A33] ${
-                      selected ? "border-[#E87A33] bg-[#29170E]" : "border-[#2B624A] bg-[#0C241B]"
+                    className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-[10px] border px-4 py-3 transition-all ${
+                      selected
+                        ? "border-[#B84E10] bg-[#FFF4EB] shadow-sm"
+                        : "border-[#DFE6E1] bg-white hover:border-[#B6C5BC] hover:bg-[#F7F9F8]"
                     }`}
                   >
                     <input
@@ -70,14 +69,17 @@ export function RoleSelection() {
                       name="onboarding-workspace-role"
                       value={role}
                       checked={selected}
-                      onChange={() => { setSelectedRole(role); setLocalError(null); }}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#E87A33]"
+                      onChange={() => {
+                        setSelectedRole(role);
+                        setLocalError(null);
+                      }}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#B84E10]"
                     />
                     <span className="min-w-0">
-                      <span className={`block text-sm font-semibold ${selected ? "text-white" : "text-[#EDF3EF]"}`}>
+                      <span className="block text-sm font-semibold text-[#0C241B]">
                         {ROLE_LABELS[role]}
                       </span>
-                      <span className="mt-0.5 block text-xs leading-4 text-[#B7CBC0]">
+                      <span className="mt-0.5 block text-xs leading-5 text-[#566B60]">
                         {ROLE_DESCRIPTIONS[role]}
                       </span>
                     </span>
@@ -87,8 +89,8 @@ export function RoleSelection() {
             </div>
           </fieldset>
 
-          <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-[#9EB9AA]">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B7D6A4]" aria-hidden="true" />
+          <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-[#566B60]">
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1B4332]" aria-hidden="true" />
             <span>
               Administrator accounts are provisioned by the institution and cannot be selected here. This choice is
               recorded in the audit log.
@@ -99,7 +101,7 @@ export function RoleSelection() {
             type="button"
             disabled={loading || submitted || !selectedRole}
             onClick={() => void handleConfirm()}
-            className="mt-5 min-h-11 w-full rounded-[7px] bg-[#B84E10] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9E3F0B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87A33] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-5 min-h-11 w-full rounded-[10px] bg-[#B84E10] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3F0B] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading || submitted
               ? "Saving your workspace…"
@@ -112,7 +114,7 @@ export function RoleSelection() {
             type="button"
             disabled={loading || submitted}
             onClick={() => void signOut()}
-            className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-[7px] text-sm font-semibold text-[#B7CBC0] transition-colors hover:bg-[#1B4332] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-[10px] text-sm font-semibold text-[#566B60] transition-colors hover:bg-[#EFF3F0] hover:text-[#0C241B] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             Sign out instead
