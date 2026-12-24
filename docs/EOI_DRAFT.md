@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Pre-Submission Verification Required (Deadline: 30 December 2026)**  
 > This draft reflects the Ministry of Education invitation letter, team concept note, and Product Specification (`docs/PRODUCT_SPEC.md`). The referenced **official conference concept note and exhibition guidelines were not attached**; verify eligibility requirements, word limits, formatting rules, institutional endorsement steps, and submission portal details **before submitting**.  
-> All proposed capabilities and evaluation metrics are stated strictly as **development targets**, not claims of an already implemented or validated system.
+> Claim integrity rule: capabilities in the **Implementation Status Snapshot** are implemented and verified (tests/live checks cited); everything else remains a **development target** — evaluation metrics (P/R/F1, SUS) are **not yet produced** and must never be phrased as existing results.
 
 ---
 
@@ -15,15 +15,29 @@
 - **Expression of Interest Deadline:** **30 December 2026**
 - **Institution:** Mama Ngina University College (MNUC)
 - **Department:** Department of Computing and Information Technology
-- **Development Status:** Active MVP design & planned prototype development (targeting exhibition-ready prototype by January 2027)
+- **Development Status:** **Working prototype implemented and under hardening** — backend (FastAPI + PostgreSQL) with 265 passing automated tests, bilingual curriculum live in a hosted database, AI assistance live with grounding/approval governance; exhibition-ready build targeted by 9 January 2027 (see Implementation Status Snapshot below).
 
 ---
 
 ## Abstract
 
-EcoLearn AI is a proposed artificial intelligence-powered platform designed to advance Education for Sustainable Development through interactive learning, intelligent waste classification, carbon footprint estimation, resource consumption prediction, and personalized sustainability recommendations. The platform integrates machine learning, computer vision, data analytics, and gamification to facilitate environmental literacy and encourage responsible behavioural practices among students, educators, and communities.
+EcoLearn AI is an artificial intelligence-powered platform (working prototype, currently under hardening) designed to advance Education for Sustainable Development through interactive bilingual learning, intelligent waste classification, carbon footprint estimation, resource-consumption monitoring with anomaly detection, and personalized sustainability recommendations. The platform integrates machine learning, computer vision, data analytics, and gamification to facilitate environmental literacy and encourage responsible behavioural practices among students, educators, and communities.
 
-The innovation adopts a whole-institution approach to sustainability by connecting educational activities with institutional environmental performance. An interactive decision-support dashboard enables stakeholders to monitor sustainability indicators, identify resource utilization inefficiencies, and develop evidence-based interventions.
+The innovation adopts a whole-institution approach to sustainability by connecting educational activities with institutional environmental performance. An interactive decision-support dashboard enables stakeholders to monitor sustainability indicators, identify resource utilization inefficiencies, and develop evidence-based interventions. A defining design principle is **AI accountability**: every AI answer is grounded in human-approved sources (with per-language approval for English and Kiswahili), every emissions value comes from documented deterministic formulas, and institutional metrics are traceable to their source, period, and calculation method — missing data is labelled, never silently shown as zero.
+
+### Implementation Status Snapshot (24 December 2026)
+
+**Implemented and verified** (265 automated backend tests passing; frontend type-safe production build; live hosted PostgreSQL):
+- Six-role RBAC enforced server-side, with negative (denial) test coverage and immutable audit logging for administrative actions.
+- Bilingual sustainability curriculum (7 topics, 21 lessons, 42 lesson translations) with **per-language human approval gating** — no translation publishes without a separate human decision.
+- Grounded AI learning assistant constrained to approved lesson content, with hint-first tutoring, simple-language Kiswahili support, and honest refusal outside approved knowledge; DB-backed daily usage limits (Africa/Nairobi reset).
+- Educator AI Lesson Studio: AI-drafted bilingual lesson + quiz proposals with source-inspection transparency, educator editing, and administrator approval workflow.
+- Water/electricity metering (manual, IoT-ready schema) with statistical anomaly detection; anomalies presented strictly as **indicators for investigation** with AI-generated investigation checklists.
+- Institutional dashboard with traceable KPIs, explicit synthetic-data flagging, and no-silent-zero missing-data handling.
+- Green challenges with strict self-reported vs staff-verified separation, universal no-self-verification, and an immutable points ledger.
+- Deterministic carbon footprint calculator using documented, versioned emission factors.
+
+**Still under development (stated as targets, not achievements):** trained waste-classification model with held-out precision/recall/F1 and calibration metrics; usability (SUS) pilot results; certificate issuance UI; multi-institution onboarding; smart-meter/IoT integrations.
 
 The project directly contributes to Sustainable Development Goal 4, particularly Target 4.7, while supporting clean water and sanitation, affordable and clean energy, responsible consumption and production, sustainable communities, and climate action. EcoLearn AI is envisioned as a scalable, adaptable, and cost-effective solution for educational institutions, particularly within resource-constrained environments.
 
@@ -125,5 +139,6 @@ Proposed research title: *An Explainable Artificial Intelligence Framework for S
 | Confirm abstract word limit, team eligibility, ethics/consent rules & institutional endorsement steps | Member 3 | 22 Dec 2026 | Pending |
 | Insert full team names, affiliations, contact emails & faculty supervisor details | Member 3 | 27 Dec 2026 | Pending |
 | Audit every claim to confirm target capabilities are not phrased as completed/validated | All | 28 Dec 2026 | Pending |
+| Attach AI-governance evidence pack: audit-trail sample, per-language approval record, test summary (265 passing), live deployment links | All | 28 Dec 2026 | Pending |
 | Attach genuine development prototype screenshots (captioned *Development Prototype*) | Member 1 + Member 3 | 28 Dec 2026 | Pending |
 | Convert to required submission format, submit & archive receipt | Member 3 | 30 Dec 2026 | Pending |
