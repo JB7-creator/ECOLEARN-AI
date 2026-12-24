@@ -71,9 +71,9 @@ const NAV_ITEMS: {
 
 const ROLE_NAV: Record<UserRole, ViewKey[]> = {
   student: ["dashboard", "education", "waste", "carbon", "challenges", "progress"],
-  educator: ["dashboard", "education"],
+  educator: ["dashboard", "education", "challenges"],
   waste_staff: ["dashboard", "waste", "challenges"],
-  facilities_staff: ["dashboard", "resources", "carbon"],
+  facilities_staff: ["dashboard", "resources", "carbon", "challenges"],
   management: ["dashboard", "education", "waste", "resources", "carbon", "challenges"],
   admin: ["dashboard", "admin_users", "education", "waste", "resources", "carbon", "challenges"],
 };

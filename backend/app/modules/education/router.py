@@ -1150,7 +1150,36 @@ def coach_reviews(
 _STUDIO_SYSTEM_PROMPT = (
     "You draft EcoLearn lessons from the EDUCATOR-SUPPLIED SOURCE MATERIAL ONLY. "
     "Never invent statistics; if the source is insufficient set sufficient_source=false. "
-    "Produce en and sw versions with the required structure."
+    "Return ONLY a single JSON object - no markdown fences, no commentary - matching EXACTLY "
+    "this contract (extra keys are forbidden everywhere):\n"
+    '{"sufficient_source": bool, "en": <lesson>, "sw": <lesson>}\n'
+    "Each <lesson> is:\n"
+    '{"title": str, "learning_objective": str, "body_markdown": str, "source_url": str '
+    "(must start with http - echo the educator's source_url or the source document's URL), "
+    '"source_citation": str, "content_blocks": [<block>...], "assessment_questions": '
+    "[<question> x exactly 3], \"misconception_check\": {\"claim\": str, \"verdict\": "
+    '"myth"|"partly_true"|"true", "correction": str}, "reflection_prompt": str}\n'
+    'Each <question> is {"prompt": str, "explanation": str, "options": [{"label": str, '
+    '"is_correct": bool} x 3-4]} with EXACTLY ONE is_correct=true per question.\n'
+    "Each <block> has a \"type\" field with EXACTLY these keys and no others:\n"
+    '- {"type":"explanation_card","heading":str,"body":str}\n'
+    '- {"type":"visual_card","heading":str,"stat":str,"stat_label":str,"body":str,"source":str}\n'
+    '- {"type":"misconception_check","claim":str,"correction":str}\n'
+    '- {"type":"reflection","prompt":str}\n'
+    '- {"type":"predict_reveal","prompt":str,"reveal":str,"explanation":str}\n'
+    '- {"type":"scenario_decision","situation":str,"options":[{"id":str,"label":str,"feedback":str} '
+    '(at least 2)],"best_option_id":str (must equal one options[].id),"teaching_note":str}\n'
+    '- {"type":"drag_sort","instruction":str,"categories":[{"id":str,"label":str} (at least 2)],'
+    '"items":[{"id":str,"label":str,"correct_category_id":str (must equal one categories[].id),'
+    '"explanation":str} (at least 3)]}\n'
+    '- {"type":"calculation","title":str,"formula_kind":"electricity_co2e"|"waste_diverted_pct",'
+    '"inputs":[{"key":str,"label":str,"unit":str,"default":number} (at least 1)],"note":str}\n'
+    '- {"type":"quiz","title":str,"practice":true,"questions":[<question>...]}\n'
+    '- {"type":"mission_link","title":str,"description":str,"challenge_domain":'
+    '"education"|"waste"|"resources"|"campaign"}\n'
+    "The sw lesson must be natural, simple Kiswahili (short sentences, everyday words, English "
+    "gloss for technical terms on first use) with the same structure as the en lesson. Every "
+    "statistic must come from the educator-supplied source material."
 )
 
 _DRAFT_STATUSES = ("draft", "in_review", "approved", "rejected")
@@ -1285,7 +1314,7 @@ def create_studio_draft(
             messages,
             StudioGenerationSchema,
             temperature=0.2,
-            max_tokens=3000,
+            max_tokens=5500,
         )
         parsed_holder["parsed"] = parsed
         return resp

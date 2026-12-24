@@ -10,6 +10,8 @@
 #   SUPABASE_JWT_SECRET, AUTH_JWT_AUDIENCE, AUTH_JWT_ISSUER,
 #   ALLOWED_ORIGINS (must include the Vercel production + preview domains),
 #   AI_GATEWAY_ENABLED, GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY,
+#   AI_REQUEST_TIMEOUT_SECONDS (75 recommended — Lesson Studio deep generation
+#   exceeds the 20s default and will 503), AI_FAILOVER_BUDGET_SECONDS (180),
 #   DEMO_MODE, FIRST_ADMIN_EMAIL, FIRST_ADMIN_PASSWORD
 
 [build]

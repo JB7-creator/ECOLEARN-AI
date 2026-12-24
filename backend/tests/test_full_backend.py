@@ -392,6 +392,24 @@ class TestFullBackendFoundation(unittest.TestCase):
             )
         self.assertEqual(ctx3.exception.status_code, 409)
 
+        # Verified-resubmission farming guard: a NEW submission for the SAME
+        # challenge must not award points again (each resubmission mints a new
+        # source_id, which the ledger UNIQUE constraint alone cannot catch).
+        farm_sub = submit_participation(
+            UUID(ch["id"]),
+            SubmissionCreateRequest(summary_note="Sorted 5 more bottles again."),
+            self.student,
+            self.db,
+        )
+        with self.assertRaises(HTTPException) as ctx4:
+            verify_submission(
+                UUID(farm_sub["id"]),
+                VerifySubmissionRequest(decision="verified"),
+                self.waste_staff,
+                self.db,
+            )
+        self.assertEqual(ctx4.exception.status_code, 409)
+
         board = leaderboard(self.student, self.db)
         self.assertEqual(len(board), 1)
         self.assertEqual(board[0]["verified_points"], 50)

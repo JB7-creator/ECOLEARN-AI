@@ -227,6 +227,33 @@ def verify_submission(
 
     points_awarded = 0
     if payload.decision == "verified":
+        # Honesty guard: at most ONE award per (user, challenge). New submissions
+        # mint new submission ids, so the ledger UNIQUE(source_type, source_id,
+        # user_id) alone cannot stop verified-resubmission farming. Rejected
+        # submissions never award points, so blocking on ANY prior award for the
+        # same challenge still lets a rejected->resubmitted->verified flow earn
+        # its first (and only) award.
+        prior_source_ids = db.execute(
+            select(PointLedger.source_id).where(
+                PointLedger.user_id == sub.user_id,
+                PointLedger.source_type == "challenge_submission",
+            )
+        ).scalars().all()
+        if prior_source_ids:
+            prior_same_challenge = db.execute(
+                select(ChallengeSubmission.id).where(
+                    ChallengeSubmission.challenge_id == sub.challenge_id,
+                    ChallengeSubmission.id.in_([UUID(s) for s in prior_source_ids]),
+                )
+            ).scalar_one_or_none()
+            if prior_same_challenge is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        "Points for this challenge were already awarded to this learner — "
+                        "repeat submissions earn no additional points."
+                    ),
+                )
         ledger = PointLedger(
             user_id=sub.user_id,
             source_type="challenge_submission",
