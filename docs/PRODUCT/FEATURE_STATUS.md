@@ -17,6 +17,9 @@ Purpose: one honest page stating what exists, what is verified, and what remains
 | Demo data (labeled) | ✅ 4 meters, 364 readings (100% `synthetic_demo`), 5 detector-found anomalies (open), 252 collections, 216 recoveries, per-demo-user attempts/submissions | live read-only count check |
 | 5 demo accounts (all roles) | ✅ provisioned + rotated | `scripts/create_test_users.py` output |
 | Deploy | 🟡 Railway fixed (`railway.toml`→`backend/Dockerfile`), **awaiting PR merge**; Vercel auto | `railway.toml`, `.dockerignore` |
+| **Round-2 live spec-journey tests** | ✅ journeys A–F verified live (2026-12-24) — see `docs/ai-layer/VERIFICATION.md` | carbon deterministic (factors+version+citation), reading→series loop, ledger honesty, 6 denials, admin validation, studio per-language approval |
+| **Studio AI drafting (demo flagship)** | ✅ FIXED + live-verified (prompt contract + 5500 tokens + 75s timeout; Railway needs `AI_REQUEST_TIMEOUT_SECONDS=75`, `AI_FAILOVER_BUDGET_SECONDS=180`) | was 503/422; now 201→submit→approve EN/hold SW |
+| **Verified-points farming guard** | ✅ FIXED (409 on second award per user+challenge; test extended) | was farmable via resubmission |
 
 ---
 
