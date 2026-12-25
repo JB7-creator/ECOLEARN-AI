@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import desc, func, select
 from sqlalchemy.exc import IntegrityError
@@ -28,9 +28,18 @@ from app.core.security import (
     get_current_user,
     require_roles,
 )
+from app.core.storage import StorageRouter, validate_and_sanitize_image
 from app.modules.ai.service import AIGovernor, AIRateLimitedError
 from app.modules.auth.models import User
-from app.modules.challenges.models import Badge, Challenge, ChallengeSubmission, PointLedger, UserBadge
+from app.modules.challenges.awards import sync_user_awards
+from app.modules.challenges.models import (
+    Badge,
+    Certificate,
+    Challenge,
+    ChallengeSubmission,
+    PointLedger,
+    UserBadge,
+)
 from app.modules.education.models import Assessment, AssessmentAttempt, Topic, UserLessonProgress
 from app.modules.notifications.router import create_notification
 from app.services.ai_gateway import (
@@ -106,6 +115,23 @@ def create_challenge(
     return {"id": str(ch.id), "title": ch.title, "points_reward": ch.points_reward}
 
 
+@router.post("/evidence", status_code=status.HTTP_201_CREATED)
+def upload_challenge_evidence(
+    request: Request,
+    file: UploadFile = File(...),
+    _: AuthenticatedUser = Depends(get_current_user),
+) -> dict:
+    """Upload sanitized JPEG/PNG/WEBP photo evidence to private storage."""
+    raw = file.file.read()
+    clean = validate_and_sanitize_image(raw)
+    storage: StorageRouter = request.app.state.storage_router
+    stored = storage.store_image(clean.data, namespace="challenges")
+    return {
+        "evidence_storage_backend": stored.backend,
+        "evidence_storage_key": stored.key,
+    }
+
+
 @router.post("/{challenge_id}/submit", status_code=status.HTTP_201_CREATED)
 def submit_participation(
     challenge_id: UUID,
@@ -127,6 +153,33 @@ def submit_participation(
         verification_status="self_reported",
     )
     db.add(sub)
+    db.flush()
+
+    # Notify authorized domain verifiers (excluding the submitter).
+    target_roles = set(ch.allowed_verifier_roles or [])
+    if target_roles:
+        verifiers = (
+            db.execute(
+                select(User.id).where(
+                    User.role.in_(list(target_roles)),
+                    User.is_active.is_(True),
+                    User.id != user.id,
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for v_id in verifiers:
+            create_notification(
+                db,
+                recipient_user_id=v_id,
+                notification_type="challenge_pending_review",
+                title="New submission awaiting review",
+                message=f"A participant submitted evidence for \"{ch.title}\".",
+                related_resource_type="challenge_submission",
+                related_resource_id=str(sub.id),
+            )
+
     db.commit()
     db.refresh(sub)
     return {"id": str(sub.id), "verification_status": sub.verification_status, "points_awarded": 0}
@@ -143,12 +196,27 @@ def my_submissions(user: AuthenticatedUser = Depends(get_current_user), db: Sess
         .scalars()
         .all()
     )
+    ledger_by_source = {
+        str(entry.source_id): int(entry.points)
+        for entry in db.execute(
+            select(PointLedger).where(
+                PointLedger.user_id == user.id,
+                PointLedger.source_type == "challenge_submission",
+            )
+        )
+        .scalars()
+        .all()
+    }
     return [
         {
             "id": str(s.id),
             "challenge_id": str(s.challenge_id),
             "verification_status": s.verification_status,
             "summary_note": s.summary_note,
+            "verification_note": s.verification_note,
+            "evidence_storage_key": s.evidence_storage_key,
+            "points_awarded": ledger_by_source.get(str(s.id), 0),
+            "verified_at": s.verified_at.isoformat() if s.verified_at else None,
             "created_at": s.created_at.isoformat(),
         }
         for s in rows
@@ -157,6 +225,7 @@ def my_submissions(user: AuthenticatedUser = Depends(get_current_user), db: Sess
 
 @router.get("/submissions")
 def verification_queue(
+    request: Request,
     status_filter: str = Query(default="self_reported", alias="status"),
     _: AuthenticatedUser = Depends(
         require_roles(Role.EDUCATOR, Role.WASTE_STAFF, Role.FACILITIES_STAFF, Role.ADMIN)
@@ -165,25 +234,39 @@ def verification_queue(
 ) -> list[dict]:
     rows = (
         db.execute(
-            select(ChallengeSubmission)
+            select(ChallengeSubmission, User.full_name, User.email)
+            .join(User, User.id == ChallengeSubmission.user_id)
             .where(ChallengeSubmission.verification_status == status_filter)
             .order_by(ChallengeSubmission.created_at)
             .limit(100)
         )
-        .scalars()
         .all()
     )
-    return [
-        {
-            "id": str(s.id),
-            "challenge_id": str(s.challenge_id),
-            "user_id": str(s.user_id),
-            "verification_status": s.verification_status,
-            "summary_note": s.summary_note,
-            "created_at": s.created_at.isoformat(),
-        }
-        for s in rows
-    ]
+    storage: StorageRouter | None = getattr(request.app.state, "storage_router", None)
+    items: list[dict] = []
+    for s, full_name, email in rows:
+        evidence_url: str | None = None
+        if storage and s.evidence_storage_key and s.evidence_storage_backend:
+            try:
+                adapter = storage.adapter_for("image")
+                if adapter.name == s.evidence_storage_backend:
+                    evidence_url = adapter.signed_url(s.evidence_storage_key, expires_in=300, resource_type="image")
+            except Exception:
+                evidence_url = None
+        items.append(
+            {
+                "id": str(s.id),
+                "challenge_id": str(s.challenge_id),
+                "user_id": str(s.user_id),
+                "display_name": full_name or email.split("@")[0],
+                "verification_status": s.verification_status,
+                "summary_note": s.summary_note,
+                "evidence_storage_key": s.evidence_storage_key,
+                "evidence_url": evidence_url,
+                "created_at": s.created_at.isoformat(),
+            }
+        )
+    return items
 
 
 @router.post("/submissions/{submission_id}/verify")
@@ -271,17 +354,7 @@ def verify_submission(
                 detail="Points already awarded for this submission.",
             ) from exc
         points_awarded = ch.points_reward
-
-        total_verified = (
-            db.execute(select(func.sum(PointLedger.points)).where(PointLedger.user_id == sub.user_id)).scalar() or 0
-        )
-        eligible = db.execute(select(Badge).where(Badge.min_verified_points <= total_verified)).scalars().all()
-        for b in eligible:
-            exists = db.execute(
-                select(UserBadge).where(UserBadge.user_id == sub.user_id, UserBadge.badge_id == b.id)
-            ).scalar_one_or_none()
-            if exists is None:
-                db.add(UserBadge(user_id=sub.user_id, badge_id=b.id))
+        sync_user_awards(db, sub.user_id, notify=True)
 
     if payload.decision == "verified":
         create_notification(
@@ -347,6 +420,215 @@ def leaderboard(_: AuthenticatedUser = Depends(get_current_user), db: Session = 
         }
         for idx, r in enumerate(rows)
     ]
+
+
+@router.get("/badges")
+def list_badges_with_progress(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Badge catalog paired strictly with the calling user's earned state."""
+    total_points = int(
+        db.execute(
+            select(func.sum(PointLedger.points)).where(PointLedger.user_id == user.id)
+        ).scalar()
+        or 0
+    )
+    badges = (
+        db.execute(select(Badge).order_by(Badge.min_verified_points, Badge.title))
+        .scalars()
+        .all()
+    )
+    earned_rows = {
+        row.badge_id: row
+        for row in db.execute(select(UserBadge).where(UserBadge.user_id == user.id))
+        .scalars()
+        .all()
+    }
+    items = []
+    for badge in badges:
+        earned = earned_rows.get(badge.id)
+        target = max(1, int(badge.min_verified_points))
+        items.append(
+            {
+                "id": str(badge.id),
+                "code": badge.code,
+                "title": badge.title,
+                "description": badge.description,
+                "min_points": badge.min_verified_points,
+                "earned": earned is not None,
+                "awarded_at": earned.awarded_at.isoformat() if earned and earned.awarded_at else None,
+                "progress_pct": min(100, round((total_points / target) * 100)) if earned is None else 100,
+                "current_points": total_points,
+            }
+        )
+    return {"total_points": total_points, "items": items}
+
+
+@router.get("/points/ledger/mine")
+def my_point_ledger(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Itemized points ledger belonging strictly to the calling user."""
+    entries = (
+        db.execute(
+            select(PointLedger)
+            .where(PointLedger.user_id == user.id)
+            .order_by(desc(PointLedger.created_at))
+            .limit(100)
+        )
+        .scalars()
+        .all()
+    )
+    sub_ids: list[UUID] = []
+    assess_ids: list[UUID] = []
+    for entry in entries:
+        try:
+            parsed = UUID(str(entry.source_id))
+        except ValueError:
+            continue
+        if entry.source_type == "challenge_submission":
+            sub_ids.append(parsed)
+        elif entry.source_type == "assessment_pass":
+            assess_ids.append(parsed)
+
+    challenge_titles_by_sub: dict[str, str] = {}
+    if sub_ids:
+        rows = db.execute(
+            select(ChallengeSubmission.id, Challenge.title)
+            .join(Challenge, Challenge.id == ChallengeSubmission.challenge_id)
+            .where(ChallengeSubmission.id.in_(sub_ids))
+        ).all()
+        for sid, title in rows:
+            challenge_titles_by_sub[str(sid)] = title
+
+    assess_titles: dict[str, str] = {}
+    if assess_ids:
+        for a in db.execute(select(Assessment).where(Assessment.id.in_(assess_ids))).scalars().all():
+            assess_titles[str(a.id)] = a.title
+
+    items = []
+    challenge_points = 0
+    quiz_points = 0
+    for entry in entries:
+        pts = int(entry.points)
+        if entry.source_type == "assessment_pass":
+            quiz_points += pts
+            source_label = f"Quiz passed: {assess_titles.get(str(entry.source_id), 'Sustainability quiz')}"
+            award_kind = "quiz_pass"
+        elif entry.source_type == "challenge_submission":
+            challenge_points += pts
+            source_label = f"Challenge verified: {challenge_titles_by_sub.get(str(entry.source_id), 'Campus challenge')}"
+            award_kind = "staff_verified"
+        else:
+            source_label = entry.source_type.replace("_", " ").title()
+            award_kind = entry.source_type
+
+        items.append(
+            {
+                "id": str(entry.id),
+                "source_type": entry.source_type,
+                "award_kind": award_kind,
+                "label": source_label,
+                "points": pts,
+                "created_at": entry.created_at.isoformat() if entry.created_at else None,
+            }
+        )
+
+    return {
+        "total_points": challenge_points + quiz_points,
+        "challenge_points": challenge_points,
+        "quiz_points": quiz_points,
+        "items": items,
+    }
+
+
+@router.get("/certificates/mine")
+def my_certificates(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Digital certificates issued strictly to the calling user."""
+    rows = (
+        db.execute(
+            select(Certificate)
+            .where(Certificate.user_id == user.id)
+            .order_by(desc(Certificate.issued_at))
+        )
+        .scalars()
+        .all()
+    )
+    return [
+        {
+            "id": str(cert.id),
+            "title": cert.title,
+            "verification_code": cert.verification_code,
+            "issued_at": cert.issued_at.isoformat() if cert.issued_at else None,
+        }
+        for cert in rows
+    ]
+
+
+@router.get("/standing/me")
+def my_standing(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Personal standing snapshot without exposing other learners' private records."""
+    ranked = db.execute(
+        select(PointLedger.user_id, func.sum(PointLedger.points).label("total"))
+        .group_by(PointLedger.user_id)
+        .order_by(desc("total"))
+    ).all()
+    total_participants = len(ranked)
+    rank: int | None = None
+    total_points = 0
+    for idx, row in enumerate(ranked):
+        if row.user_id == user.id:
+            rank = idx + 1
+            total_points = int(row.total)
+            break
+
+    challenge_pts = int(
+        db.execute(
+            select(func.sum(PointLedger.points)).where(
+                PointLedger.user_id == user.id,
+                PointLedger.source_type == "challenge_submission",
+            )
+        ).scalar()
+        or 0
+    )
+    quiz_pts = int(
+        db.execute(
+            select(func.sum(PointLedger.points)).where(
+                PointLedger.user_id == user.id,
+                PointLedger.source_type == "assessment_pass",
+            )
+        ).scalar()
+        or 0
+    )
+    badge_count = int(
+        db.execute(
+            select(func.count(UserBadge.id)).where(UserBadge.user_id == user.id)
+        ).scalar()
+        or 0
+    )
+    cert_count = int(
+        db.execute(
+            select(func.count(Certificate.id)).where(Certificate.user_id == user.id)
+        ).scalar()
+        or 0
+    )
+    return {
+        "rank": rank,
+        "total_participants": total_participants,
+        "total_points": total_points,
+        "challenge_points": challenge_pts,
+        "quiz_points": quiz_pts,
+        "badge_count": badge_count,
+        "certificate_count": cert_count,
+    }
 
 
 # ------------------------------------------------------------------------------

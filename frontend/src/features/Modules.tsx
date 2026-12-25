@@ -37,6 +37,7 @@ import {
   TraceabilityLine,
 } from "../components/ui";
 import { EducationExperience } from "./EducationExperience";
+import { ReportsExportPanel } from "../components/ReportsExportPanel";
 import { AIInsightsPanel } from "./management/AIInsightsPanel";
 import type { WorkspaceView } from "./RoleOverview";
 export { ResourcesModule } from "./ResourcesModule";
@@ -679,6 +680,9 @@ export function DashboardModule({
       {/* AI recommendations — grounded strictly on the KPI envelopes above */}
       <AIInsightsPanel />
 
+      {/* Authorized formula-safe CSV sustainability reports */}
+      <ReportsExportPanel token={token} defaultIncludeSynthetic={includeSynthetic} />
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="lg:col-span-8">
           {numericKpis.length > 0 ? (
@@ -696,7 +700,7 @@ export function DashboardModule({
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#344A3F" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ borderRadius: 8, borderColor: "#DFE6E1", fontSize: 12 }} />
-                    <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                    <Bar dataKey="value" radius={[6, 6, 0, 0]} animationDuration={650} animationEasing="ease-out">
                       {numericKpis.map((entry, idx) => (
                         <Cell key={entry.name} fill={idx % 2 === 0 ? "#1B4332" : "#B84E10"} />
                       ))}

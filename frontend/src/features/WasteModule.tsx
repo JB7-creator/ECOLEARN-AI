@@ -785,7 +785,7 @@ export function WasteModule() {
                           <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: "#566B60" }} axisLine={false} tickLine={false} />
                           <YAxis type="category" dataKey="name" width={92} tick={{ fontSize: 11, fill: "#0C241B" }} axisLine={false} tickLine={false} />
                           <Tooltip formatter={(v: number) => [`${v.toFixed(1)}%`, "Confidence"]} contentStyle={{ borderRadius: 8, fontSize: 12 }} />
-                          <Bar dataKey="pct" radius={[0, 6, 6, 0]}>
+                          <Bar dataKey="pct" radius={[0, 6, 6, 0]} animationDuration={650} animationEasing="ease-out">
                             {topProbabilities.map(([category], idx) => (
                               <Cell key={category} fill={idx === 0 ? "#B84E10" : "#1B4332"} />
                             ))}

@@ -26,6 +26,9 @@ from app.core.database import get_db
 from app.core.security import AuthenticatedUser, Role, get_current_user, require_roles
 from app.modules.ai.service import AIGovernor, AIRateLimitedError
 from app.modules.auth.models import User
+from app.modules.challenges.awards import sync_user_awards
+from app.modules.challenges.models import PointLedger
+from app.modules.notifications.router import create_notification
 from app.modules.education.models import (
     Assessment,
     AssessmentAttempt,
@@ -602,6 +605,35 @@ def submit_assessment(
                 )
             recommended_lessons.append({"id": str(lesson.id), "title": lesson.title})
 
+    points_awarded = 0
+    awards: dict[str, list[str]] = {"badges": [], "certificates": []}
+    if passed:
+        existing_award = db.execute(
+            select(PointLedger.id).where(
+                PointLedger.user_id == user.id,
+                PointLedger.source_type == "assessment_pass",
+                PointLedger.source_id == str(assessment.id),
+            )
+        ).scalar_one_or_none()
+        if existing_award is None:
+            db.add(
+                PointLedger(
+                    user_id=user.id,
+                    source_type="assessment_pass",
+                    source_id=str(assessment.id),
+                    points=3,
+                    awarded_by=user.id,
+                )
+            )
+            try:
+                db.flush()
+                points_awarded = 3
+            except IntegrityError:
+                db.rollback()
+                # Re-read attempt safety isn't needed for normal flow; skip duplicate award.
+                points_awarded = 0
+        awards = sync_user_awards(db, user.id, notify=True)
+
     db.commit()
     return {
         "attempt_id": str(attempt_id),
@@ -612,6 +644,9 @@ def submit_assessment(
         "correct_count": correct,
         "total_questions": total,
         "passed": passed,
+        "points_awarded": points_awarded,
+        "newly_earned_badges": awards["badges"],
+        "newly_issued_certificates": awards["certificates"],
         "submitted_at": submitted_at.isoformat(),
         "recommended_lessons": recommended_lessons,
     }
@@ -1509,6 +1544,25 @@ def submit_studio_draft(
         after_state={"status": "in_review"},
         request_id=getattr(request.state, "request_id", None),
     )
+    admins = (
+        db.execute(
+            select(User.id).where(User.role == Role.ADMIN.value, User.is_active.is_(True))
+        )
+        .scalars()
+        .all()
+    )
+    for admin_id in admins:
+        if admin_id == user.id:
+            continue
+        create_notification(
+            db,
+            recipient_user_id=admin_id,
+            notification_type="studio_draft_submitted",
+            title="Lesson draft awaiting review",
+            message=f"A draft titled \"{draft.title}\" was submitted for per-language approval.",
+            related_resource_type="lesson_draft",
+            related_resource_id=str(draft.id),
+        )
     db.commit()
     db.refresh(draft)
     return _draft_detail(db, draft)

@@ -313,6 +313,138 @@ class TestStudentWorkspaceBackend(unittest.TestCase):
         self.assertIsNone(overview["carbon"]["latest_total_kg_co2e"])
         self.assertNotIn("institutional", str(overview).lower())
 
+    def test_gamification_quiz_three_points_badges_ledger_and_certificates(self):
+        from app.core.models import Assessment, Badge, Certificate, Question, QuestionOption
+        from app.modules.challenges.awards import sync_user_awards
+        from app.modules.challenges.router import (
+            list_badges_with_progress,
+            my_certificates,
+            my_point_ledger,
+            my_standing,
+            my_submissions,
+        )
+        from app.modules.education.router import AssessmentSubmitRequest, submit_assessment
+
+        topic = Topic(slug="climate-change", title="Climate Change", description="GHG", sdg_tags=["SDG 13"])
+        self.db.add(topic)
+        self.db.flush()
+        lesson = Lesson(
+            topic_id=topic.id,
+            slug="climate-101",
+            title="Climate 101",
+            body_markdown="Content.",
+            source_ref="IPCC",
+            is_approved=True,
+            estimated_minutes=5,
+        )
+        badge = Badge(
+            code="first_verified",
+            title="Action Starter",
+            description="First points earned",
+            min_verified_points=1,
+        )
+        assess = Assessment(
+            topic_id=topic.id,
+            title="Climate Quiz",
+            assessment_kind="quiz",
+            pass_threshold_pct=70.0,
+            is_active=True,
+        )
+        self.db.add_all([lesson, badge, assess])
+        self.db.flush()
+        q = Question(assessment_id=assess.id, prompt="What warms Earth?", sort_order=1)
+        self.db.add(q)
+        self.db.flush()
+        opt_ok = QuestionOption(question_id=q.id, label="Greenhouse gases", is_correct=True)
+        opt_no = QuestionOption(question_id=q.id, label="Nothing", is_correct=False)
+        self.db.add_all([opt_ok, opt_no])
+        self.db.add(
+            UserLessonProgress(
+                user_id=self.student.id,
+                lesson_id=lesson.id,
+                completed=True,
+                completed_at=datetime.now(timezone.utc),
+            )
+        )
+        self.db.commit()
+
+        # First pass -> awards +3 pts, unlocks badge AND topic mastery certificate
+        first = submit_assessment(
+            assess.id,
+            AssessmentSubmitRequest(answers={str(q.id): str(opt_ok.id)}),
+            self.student_actor,
+            self.db,
+        )
+        self.assertTrue(first["passed"])
+        self.assertEqual(first["points_awarded"], 3)
+        self.assertIn("Action Starter", first["newly_earned_badges"])
+        self.assertEqual(len(first["newly_issued_certificates"]), 1)
+
+        # Retake pass -> 0 duplicate points, 0 duplicate awards
+        second = submit_assessment(
+            assess.id,
+            AssessmentSubmitRequest(answers={str(q.id): str(opt_ok.id)}),
+            self.student_actor,
+            self.db,
+        )
+        self.assertEqual(second["points_awarded"], 0)
+        self.assertEqual(second["newly_earned_badges"], [])
+        self.assertEqual(second["newly_issued_certificates"], [])
+
+        badges_res = list_badges_with_progress(self.student_actor, self.db)
+        self.assertEqual(badges_res["total_points"], 3)
+        self.assertTrue(badges_res["items"][0]["earned"])
+
+        ledger = my_point_ledger(self.student_actor, self.db)
+        self.assertEqual(ledger["quiz_points"], 3)
+        self.assertEqual(ledger["challenge_points"], 0)
+        self.assertEqual(ledger["items"][0]["award_kind"], "quiz_pass")
+
+        certs = my_certificates(self.student_actor, self.db)
+        self.assertEqual(len(certs), 1)
+        self.assertTrue(certs[0]["verification_code"].startswith("TOP-"))
+
+        standing = my_standing(self.student_actor, self.db)
+        self.assertEqual(standing["rank"], 1)
+        self.assertEqual(standing["total_points"], 3)
+        self.assertEqual(standing["badge_count"], 1)
+        self.assertEqual(standing["certificate_count"], 1)
+
+        # Verify submission note is visible in my_submissions
+        ch = Challenge(
+            title="Reuse Check",
+            description="Submit note",
+            domain="waste",
+            points_reward=20,
+            allowed_verifier_roles=["waste_staff"],
+            created_by=self.waste_staff.id,
+        )
+        self.db.add(ch)
+        self.db.flush()
+        sub = ChallengeSubmission(
+            challenge_id=ch.id,
+            user_id=self.student.id,
+            summary_note="Missing photo",
+            verification_status="self_reported",
+        )
+        self.db.add(sub)
+        self.db.commit()
+        verify_submission(
+            sub.id,
+            VerifySubmissionRequest(decision="rejected", verification_note="Please add clear photo."),
+            self.staff_actor,
+            self.db,
+        )
+        mine = my_submissions(self.student_actor, self.db)
+        self.assertEqual(mine[0]["verification_note"], "Please add clear photo.")
+        self.assertEqual(mine[0]["points_awarded"], 0)
+
+        # Idempotent sync safety
+        again = sync_user_awards(self.db, self.student.id, notify=False)
+        self.assertEqual(again["badges"], [])
+        self.assertEqual(again["certificates"], [])
+        self.assertEqual(self.db.query(Certificate).count(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

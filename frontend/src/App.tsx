@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AuthProvider, ROLE_LABELS, useAuth } from "./auth/AuthContext";
 import type { UserRole } from "./api/client";
+import { NotificationBell } from "./components/NotificationBell";
 import { StudentShell } from "./components/StudentShell";
 import { BrandWordmark, StatusPill } from "./components/ui";
 import { AuthEntry } from "./features/AuthEntry";
@@ -326,6 +327,7 @@ function WorkspaceShell() {
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <NotificationBell onNavigate={(view) => navigateTo(view)} />
             {user.previewOnly ? (
               <div className="flex items-center gap-2">
                 <label htmlFor="role-preview-switcher" className="sr-only">Preview workspace role</label>

@@ -95,6 +95,9 @@ export interface AssessmentSubmitResult {
   correct_count: number;
   total_questions: number;
   passed: boolean;
+  points_awarded?: number;
+  newly_earned_badges?: string[];
+  newly_issued_certificates?: string[];
   submitted_at: string;
   recommended_lessons: RecommendedLesson[];
 }

@@ -137,7 +137,7 @@ function BreakdownCharts({ breakdown }: { breakdown: Record<string, number> }) {
                 fontSize: "12px",
               }}
             />
-            <Bar dataKey="value" radius={[0, 6, 6, 0]}>
+            <Bar dataKey="value" radius={[0, 6, 6, 0]} animationDuration={650} animationEasing="ease-out">
               {data.map((entry) => (
                 <Cell key={entry.category} fill={entry.fill} />
               ))}
@@ -156,6 +156,8 @@ function BreakdownCharts({ breakdown }: { breakdown: Record<string, number> }) {
                 innerRadius={36}
                 outerRadius={58}
                 paddingAngle={2}
+                animationDuration={700}
+                animationEasing="ease-out"
               >
                 {data.map((entry) => (
                   <Cell key={entry.category} fill={entry.fill} />

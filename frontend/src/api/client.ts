@@ -164,6 +164,7 @@ export function fetchAdminUsers(token: string, page: number = 1, pageSize: numbe
 export interface UserRoleUpdate {
   role?: UserRole;
   is_active?: boolean;
+  reason?: string;
 }
 
 export interface AdminUserUpdateResponse {

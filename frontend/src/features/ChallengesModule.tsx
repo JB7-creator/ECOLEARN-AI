@@ -1,4 +1,5 @@
 import {
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Info,
@@ -6,10 +7,11 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
+  Trash2,
   Trophy,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -27,6 +29,7 @@ import {
   fetchMySubmissions,
   fetchVerificationQueue,
   submitChallengeParticipation,
+  uploadChallengeEvidence,
   verifyChallengeSubmission,
   type Challenge,
   type ChallengeDomain,
@@ -85,6 +88,8 @@ export function ChallengesModule() {
 
   const [submitTarget, setSubmitTarget] = useState<Challenge | null>(null);
   const [summaryNote, setSummaryNote] = useState("");
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+  const [evidencePreview, setEvidencePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [verifyNoteById, setVerifyNoteById] = useState<Record<string, string>>({});
 
@@ -93,7 +98,25 @@ export function ChallengesModule() {
   const [newDesc, setNewDesc] = useState("");
   const [newDomain, setNewDomain] = useState<ChallengeDomain>("waste");
   const [newPoints, setNewPoints] = useState("25");
-  const [newVerifierRole, setNewVerifierRole] = useState<UserRole>("waste_staff");
+  const [newVerifierRoles, setNewVerifierRoles] = useState<UserRole[]>(["waste_staff"]);
+
+  useEffect(() => {
+    return () => {
+      if (evidencePreview) URL.revokeObjectURL(evidencePreview);
+    };
+  }, [evidencePreview]);
+
+  const handleEvidenceSelect = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    if (selected.size > 5 * 1024 * 1024) {
+      setError("Evidence photo must be 5 MB or smaller.");
+      return;
+    }
+    setError(null);
+    setEvidenceFile(selected);
+    setEvidencePreview(URL.createObjectURL(selected));
+  };
 
   const loadData = useCallback(async () => {
     if (!token || isPreview) return;
@@ -130,12 +153,27 @@ export function ChallengesModule() {
     setError(null);
     setNotice(null);
     try {
-      await submitChallengeParticipation(token, submitTarget.id, summaryNote.trim());
+      let uploadedEvidence: { backend: string; key: string } | null = null;
+      if (evidenceFile) {
+        const up = await uploadChallengeEvidence(token, evidenceFile);
+        uploadedEvidence = {
+          backend: up.evidence_storage_backend,
+          key: up.evidence_storage_key,
+        };
+      }
+      await submitChallengeParticipation(
+        token,
+        submitTarget.id,
+        summaryNote.trim(),
+        uploadedEvidence
+      );
       setNotice(
         `Submitted "${submitTarget.title}" as self-reported (0 points awarded until verified by another authorized role).`
       );
       setSubmitTarget(null);
       setSummaryNote("");
+      setEvidenceFile(null);
+      setEvidencePreview(null);
       await loadData();
       setTab("mine");
     } catch (err) {
@@ -174,7 +212,7 @@ export function ChallengesModule() {
         description: newDesc.trim(),
         domain: newDomain,
         points_reward: Math.max(1, Math.min(500, Number(newPoints) || 25)),
-        allowed_verifier_roles: [newVerifierRole],
+        allowed_verifier_roles: newVerifierRoles.length > 0 ? newVerifierRoles : ["admin"],
       });
       setNotice(`Challenge "${created.title}" created (${created.points_reward} pts).`);
       setShowCreate(false);
@@ -365,16 +403,34 @@ export function ChallengesModule() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#344A3F]">Allowed verifier role</label>
-                <select
-                  value={newVerifierRole}
-                  onChange={(e) => setNewVerifierRole(e.target.value as UserRole)}
-                  className="mt-1 min-h-10 w-full rounded-[8px] border border-[#DCE3DF] bg-white px-2.5 text-sm text-[#0C241B]"
-                >
-                  {VERIFIER_ROLES.map((role) => (
-                    <option key={role} value={role}>{ROLE_LABELS[role]}</option>
-                  ))}
-                </select>
+                <p className="block text-xs font-medium text-[#344A3F]">Allowed verifier roles</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {VERIFIER_ROLES.map((role) => {
+                    const checked = newVerifierRoles.includes(role);
+                    return (
+                      <label
+                        key={role}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+                          checked
+                            ? "border-[#1B4332] bg-[#E8F3EC] text-[#143628]"
+                            : "border-[#DCE3DF] bg-white text-[#566B60]"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setNewVerifierRoles((prev) =>
+                              checked ? prev.filter((r) => r !== role) : [...prev, role]
+                            )
+                          }
+                          className="accent-[#1B4332]"
+                        />
+                        {ROLE_LABELS[role]}
+                      </label>
+                    );
+                  })}
+                </div>
               </div>
               <div className="flex items-end">
                 <button
@@ -449,6 +505,39 @@ export function ChallengesModule() {
                       placeholder="Describe what you completed, location, and observable impact."
                       className="w-full rounded-[8px] border border-[#DCE3DF] bg-white p-3 text-sm text-[#0C241B] focus:border-[#B84E10] focus:outline-none"
                     />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-[8px] border border-[#DCE3DF] bg-white px-3.5 text-xs font-semibold text-[#1B4332] hover:border-[#1B4332]">
+                        <Camera className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
+                        <span>{evidenceFile ? "Change evidence photo" : "Attach evidence photo (optional)"}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          capture="environment"
+                          onChange={handleEvidenceSelect}
+                          className="sr-only"
+                        />
+                      </label>
+                      {evidenceFile ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEvidenceFile(null);
+                            setEvidencePreview(null);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#9E3F0B] hover:underline"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Remove
+                        </button>
+                      ) : null}
+                    </div>
+                    {evidencePreview ? (
+                      <img
+                        src={evidencePreview}
+                        alt="Evidence preview"
+                        className="h-32 w-48 rounded-[8px] border border-[#E2E8E4] object-cover"
+                      />
+                    ) : null}
                     <div className="flex gap-2">
                       <button
                         type="submit"
@@ -485,24 +574,43 @@ export function ChallengesModule() {
             ) : (
               <div className="space-y-3">
                 {mySubmissions.map((s) => (
-                  <div key={s.id} className="eco-card flex flex-wrap items-start justify-between gap-3 p-4">
-                    <div>
-                      <p className="font-semibold text-[#0C241B]">{challengeTitleById(s.challenge_id)}</p>
-                      <p className="mt-1 text-sm text-[#566B60]">{s.summary_note}</p>
-                      <p className="mt-1 text-xs text-[#687C71]">
-                        {new Date(s.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })}
-                      </p>
+                  <div key={s.id} className="eco-card space-y-2 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-[#0C241B]">{challengeTitleById(s.challenge_id)}</p>
+                        <p className="mt-1 text-sm text-[#566B60]">{s.summary_note}</p>
+                        <p className="mt-1 text-xs text-[#687C71]">
+                          Submitted {new Date(s.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })}
+                          {s.evidence_storage_key ? " · Photo evidence attached" : ""}
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1.5">
+                        <StatusPill
+                          tone={
+                            s.verification_status === "verified"
+                              ? "forest"
+                              : s.verification_status === "rejected"
+                              ? "burnt"
+                              : "coffee"
+                          }
+                          label={s.verification_status.replace("_", " ")}
+                        />
+                        {s.verification_status === "verified" && (s.points_awarded ?? 0) > 0 ? (
+                          <span className="font-display text-xs font-bold text-[#1B4332] tabular-nums">
+                            +{s.points_awarded} pts awarded
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
-                    <StatusPill
-                      tone={
-                        s.verification_status === "verified"
-                          ? "forest"
-                          : s.verification_status === "rejected"
-                          ? "burnt"
-                          : "coffee"
-                      }
-                      label={s.verification_status.replace("_", " ")}
-                    />
+                    {s.verification_note ? (
+                      <div className={`rounded-[8px] border px-3 py-2 text-xs ${
+                        s.verification_status === "rejected"
+                          ? "border-[#F0C29E] bg-[#FFF4EB] text-[#7A3109]"
+                          : "border-[#C2DACB] bg-[#F3F8F5] text-[#143628]"
+                      }`}>
+                        <span className="font-semibold">Verifier note:</span> {s.verification_note}
+                      </div>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -520,12 +628,35 @@ export function ChallengesModule() {
                 {queue.map((s) => (
                   <div key={s.id} className="eco-card border-[#DEC8B7] bg-[#FAF5F0] p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 text-sm font-semibold text-[#0C241B]">
                           <ClipboardCheck className="h-4 w-4 text-[#B84E10]" aria-hidden="true" />
                           <span>{challengeTitleById(s.challenge_id)}</span>
                         </div>
+                        {s.display_name ? (
+                          <p className="mt-0.5 text-xs font-medium text-[#52645A]">
+                            Participant: {s.display_name}
+                          </p>
+                        ) : null}
                         <p className="mt-1 text-sm text-[#344A3F]">{s.summary_note}</p>
+                        {s.evidence_url ? (
+                          <a
+                            href={s.evidence_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-block"
+                          >
+                            <img
+                              src={s.evidence_url}
+                              alt="Participant submitted evidence"
+                              className="h-28 w-44 rounded-[8px] border border-[#E2E8E4] object-cover transition-transform hover:scale-[1.03]"
+                            />
+                          </a>
+                        ) : s.evidence_storage_key ? (
+                          <p className="mt-1.5 text-xs text-[#687C71]">
+                            Evidence file stored: <code>{s.evidence_storage_key}</code>
+                          </p>
+                        ) : null}
                       </div>
                       <StatusPill tone="coffee" label="self reported" />
                     </div>
@@ -584,7 +715,7 @@ export function ChallengesModule() {
                         <XAxis type="number" tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
                         <YAxis type="category" dataKey="display_name" width={100} tick={{ fontSize: 11, fill: "#0C241B" }} axisLine={false} tickLine={false} />
                         <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
-                        <Bar dataKey="verified_points" radius={[0, 6, 6, 0]}>
+                        <Bar dataKey="verified_points" radius={[0, 6, 6, 0]} animationDuration={650} animationEasing="ease-out">
                           {leaderboard.slice(0, 8).map((entry, idx) => (
                             <Cell key={entry.user_id} fill={idx === 0 ? "#B84E10" : "#1B4332"} />
                           ))}

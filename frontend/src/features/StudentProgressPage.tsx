@@ -23,8 +23,19 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  fetchBadges,
+  fetchMyCertificates,
+  fetchMyPointLedger,
+  fetchMyStanding,
+  type BadgeItem,
+  type CertificateItem,
+  type PointLedgerResponse,
+  type StandingResponse,
+} from "../api/challenges";
 import { fetchStudentOverview, type StudentOverviewResponse } from "../api/student";
 import { useAuth } from "../auth/AuthContext";
+import { AwardsShowcase } from "../components/AwardsShowcase";
 import { EmptyDataState, StatusPill } from "../components/ui";
 import { getTopicVisual } from "../lib/topics";
 import type { WorkspaceView } from "./RoleOverview";
@@ -44,6 +55,10 @@ export function StudentProgressPage({
   const { user } = useAuth();
   const token = user && !user.previewOnly ? user.token : null;
   const [data, setData] = useState<StudentOverviewResponse | null>(null);
+  const [badges, setBadges] = useState<BadgeItem[]>([]);
+  const [ledger, setLedger] = useState<PointLedgerResponse | null>(null);
+  const [certificates, setCertificates] = useState<CertificateItem[]>([]);
+  const [standing, setStanding] = useState<StandingResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,8 +67,18 @@ export function StudentProgressPage({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchStudentOverview(token);
-      setData(res);
+      const [overviewRes, badgeRes, ledgerRes, certRes, standingRes] = await Promise.all([
+        fetchStudentOverview(token),
+        fetchBadges(token).catch(() => ({ total_points: 0, items: [] })),
+        fetchMyPointLedger(token).catch(() => null),
+        fetchMyCertificates(token).catch(() => []),
+        fetchMyStanding(token).catch(() => null),
+      ]);
+      setData(overviewRes);
+      setBadges(badgeRes.items);
+      setLedger(ledgerRes);
+      setCertificates(certRes);
+      setStanding(standingRes);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load your progress summary.");
     } finally {
@@ -232,6 +257,9 @@ export function StudentProgressPage({
                   endAngle={-270}
                   stroke="none"
                   cornerRadius={8}
+                  isAnimationActive
+                  animationDuration={700}
+                  animationEasing="ease-out"
                 >
                   <Cell fill="#1B4332" />
                   <Cell fill="#E6ECE8" />
@@ -272,8 +300,8 @@ export function StudentProgressPage({
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#344A3F" }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ borderRadius: 8, borderColor: "#DFE6E1", fontSize: 12 }} />
-                  <Bar dataKey="total" name="Approved lessons" fill="#DCE5DF" radius={[5, 5, 0, 0]} />
-                  <Bar dataKey="completed" name="Completed" fill="#1B4332" radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="total" name="Approved lessons" fill="#DCE5DF" radius={[5, 5, 0, 0]} animationDuration={650} animationEasing="ease-out" />
+                  <Bar dataKey="completed" name="Completed" fill="#1B4332" radius={[5, 5, 0, 0]} animationDuration={750} animationEasing="ease-out" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -364,6 +392,15 @@ export function StudentProgressPage({
           </div>
         </div>
       </div>
+
+      {/* Awards, Badges, Certificates & Itemized Points Ledger */}
+      <AwardsShowcase
+        standing={standing}
+        badges={badges}
+        ledger={ledger}
+        certificates={certificates}
+        recipientName={user?.displayName || data.profile.full_name || data.profile.email}
+      />
 
       {/* Activity timeline */}
       <details open className="eco-card group overflow-hidden">

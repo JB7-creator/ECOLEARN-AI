@@ -361,9 +361,9 @@ export function ResourcesModule() {
                   <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: "#566B60" }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ borderRadius: 8, borderColor: "#DFE6E1", fontSize: 12 }} />
-                  <Area type="monotone" dataKey="water" stroke="#1C6E8C" strokeWidth={2} fill="url(#resWaterGrad)" name="Water (m³)" />
-                  <Line type="monotone" dataKey="power" stroke="#B84E10" strokeWidth={2.5} dot={{ r: 3 }} name="Power (kWh)" />
-                  <Line type="monotone" dataKey="upper" stroke="#1B4332" strokeDasharray="5 4" strokeWidth={1.5} dot={false} name="95% upper bound" />
+                  <Area type="monotone" dataKey="water" stroke="#1C6E8C" strokeWidth={2} fill="url(#resWaterGrad)" name="Water (m³)" animationDuration={700} animationEasing="ease-out" />
+                  <Line type="monotone" dataKey="power" stroke="#B84E10" strokeWidth={2.5} dot={{ r: 3 }} name="Power (kWh)" animationDuration={750} animationEasing="ease-out" />
+                  <Line type="monotone" dataKey="upper" stroke="#1B4332" strokeDasharray="5 4" strokeWidth={1.5} dot={false} name="95% upper bound" animationDuration={650} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -521,7 +521,7 @@ export function ResourcesModule() {
                           <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#566B60" }} axisLine={false} tickLine={false} />
                           <YAxis tick={{ fontSize: 10, fill: "#566B60" }} axisLine={false} tickLine={false} />
                           <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
-                          <Area type="monotone" dataKey="delta" stroke="#1B4332" strokeWidth={2} fill="url(#meterDeltaGrad)" />
+                          <Area type="monotone" dataKey="delta" stroke="#1B4332" strokeWidth={2} fill="url(#meterDeltaGrad)" animationDuration={700} animationEasing="ease-out" />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>

@@ -41,6 +41,7 @@ class UserPatchRequest(BaseModel):
     role: Role | None = None
     is_active: bool | None = None
     full_name: str | None = Field(default=None, max_length=180)
+    reason: str | None = Field(default=None, max_length=300)
 
 
 class OrgCreateRequest(BaseModel):
@@ -466,7 +467,12 @@ def update_user(
         entity_type="user",
         entity_id=str(target.id),
         before_state=before,
-        after_state={"role": target.role, "is_active": target.is_active, "full_name": target.full_name},
+        after_state={
+            "role": target.role,
+            "is_active": target.is_active,
+            "full_name": target.full_name,
+            "reason": (payload.reason or "").strip() or None,
+        },
         request_id=getattr(request.state, "request_id", None),
     )
     db.commit()

@@ -329,7 +329,7 @@ export function StudentShell({
         aria-label="Quick student navigation"
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#E3E9E4] bg-white/95 px-1 py-1.5 backdrop-blur-md lg:hidden"
       >
-        {STUDENT_NAV.slice(0, 5).map(({ key, mobileLabel, icon: Icon }) => {
+        {STUDENT_NAV.map(({ key, mobileLabel, icon: Icon }) => {
           const selected = active === key;
           return (
             <button
@@ -337,12 +337,12 @@ export function StudentShell({
               type="button"
               onClick={() => onNavigate(key)}
               aria-current={selected ? "page" : undefined}
-              className={`flex min-h-11 min-w-[56px] flex-col items-center justify-center rounded-[10px] px-1.5 text-[10.5px] font-medium transition-colors ${
+              className={`flex min-h-11 min-w-[48px] flex-1 flex-col items-center justify-center rounded-[10px] px-1 text-[10px] font-medium transition-colors ${
                 selected ? "text-[#B84E10]" : "text-[#566B60]"
               }`}
             >
-              <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
-              <span className="mt-0.5">{mobileLabel}</span>
+              <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span className="mt-0.5 truncate">{mobileLabel}</span>
             </button>
           );
         })}

@@ -650,11 +650,28 @@ function QuizPanel({
               </p>
             </div>
             {result.passed ? (
-              <StatusPill tone="forest" label="Passed" />
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusPill tone="forest" label="Passed" />
+                {(result.points_awarded ?? 0) > 0 ? (
+                  <StatusPill tone="burnt" label={`+${result.points_awarded} quiz pts`} />
+                ) : null}
+              </div>
             ) : (
               <StatusPill tone="burnt" label="Keep practicing" />
             )}
           </div>
+          {(result.newly_earned_badges?.length ?? 0) > 0 ||
+          (result.newly_issued_certificates?.length ?? 0) > 0 ? (
+            <div className="rounded-[10px] border border-[#C2DACB] bg-[#E8F3EC] px-4 py-3 text-xs text-[#143628]">
+              <p className="font-semibold">New awards unlocked!</p>
+              {result.newly_earned_badges?.length ? (
+                <p className="mt-1">Badges: {result.newly_earned_badges.join(", ")}</p>
+              ) : null}
+              {result.newly_issued_certificates?.length ? (
+                <p className="mt-1">Certificates: {result.newly_issued_certificates.join(", ")}</p>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E6ECE8]">
             <div
